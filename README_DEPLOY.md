@@ -10,7 +10,7 @@
 
 | 경로 | 내용 |
 | --- | --- |
-| `index.html` | **Ai KingDom 스튜디오 포털(임시 랜딩)** — 3종 도구 링크 카드. 외부 라이브러리·외부 통신 0 |
+| `index.html` | **Ai KingDom 스튜디오 포털** — 3종 도구 링크 카드 + 4팀 상태 바 + C.홍보 홍보 배너(UTM). D.디자인실 시안 반영판(v1.1, 2026-12-09). 외부 라이브러리·외부 통신 0 |
 | `editor/index.html` | 1호 「이미지 글자 바로수정 웹」 — `miniapps/inline-text-editor/index.html` **복사본(바이트 동일)** |
 | `studio-169/index.html` | 2호 「Ai KingDom 스튜디오(16:9)」 — `miniapps/kingdom-studio/index.html` 복사본 |
 | `poster-916/index.html` | 2호 「9:16 포스터 쇼츠 스튜디오」 — `miniapps/poster-916/index.html` 복사본 |
