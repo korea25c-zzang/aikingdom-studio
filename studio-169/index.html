@@ -299,6 +299,7 @@
   .stage-mid {
     position: relative;
     flex: 1;
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -470,6 +471,9 @@
     font-weight: 700;
     margin-top: 4px;
     color: #e2e8f0;
+    text-align: center;
+    word-break: keep-all;
+    line-height: 1.2;
   }
 
   .stage-bot {
@@ -486,6 +490,8 @@
     font-weight: 800;
     padding: 3px 8px;
     border-radius: 999px;
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
   .clover-chip.hidden { opacity: 0.22; text-decoration: line-through; }
   .time-safe {
@@ -495,6 +501,93 @@
     padding: 2px 6px;
     border-radius: 4px;
     border: 1px dashed rgba(255,255,255,0.25);
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* ── 모바일(좁은 화면) 미리보기 압축: 16:9 박스 안에 상단바·카피·배지·하단이 모두 들어가도록 ── */
+  @media (max-width: 560px) {
+    .preview-panel { padding: 12px; }
+    .stage { padding: 8px; border-radius: 12px; }
+    .canvas-box { border-width: 1.5px; }
+    .slogan-bar {
+      font-size: 8.5px;
+      line-height: 1.25;
+      padding: 2px 6px;
+      letter-spacing: -0.03em;
+    }
+    .stage-mid {
+      padding: 5px 7px;
+      gap: 4px;
+    }
+    .copy-area {
+      max-width: 58%;
+      margin-top: 0;
+    }
+    .copy-main {
+      font-size: 16.5px;
+      line-height: 1.12;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.75);
+    }
+    .copy-main .hl {
+      text-decoration-thickness: 2px;
+      text-underline-offset: 2px;
+    }
+    .price-tag {
+      font-size: 8.5px;
+      line-height: 1.2;
+      padding: 2px 6px;
+      margin-top: 4px;
+      border-radius: 4px;
+    }
+    .actor-card {
+      min-width: 0;
+      padding: 4px 5px;
+      border-radius: 8px;
+      border-width: 1px;
+    }
+    .actor-svg { width: 28px; height: 28px; }
+    .actor-name {
+      font-size: 8.5px;
+      line-height: 1.15;
+      margin-top: 1px;
+    }
+    .speech-bubble {
+      font-size: 8px;
+      line-height: 1.15;
+      padding: 1.5px 6px;
+      border-width: 1px;
+      max-width: 92px;
+    }
+    .speech-bubble.top { margin-bottom: 2px; }
+    .speech-bubble.mid, .speech-bubble.bot { margin-top: 2px; }
+    .stage-bot {
+      padding: 2px 6px;
+      font-size: 8px;
+      gap: 4px;
+    }
+    .clover-chip { padding: 1.5px 5px; }
+    .time-safe { padding: 1px 4px; }
+    .sig-badge {
+      font-size: 9px;
+      padding: 1px 5px;
+      top: 4px;
+      left: 6px;
+      border-radius: 4px;
+    }
+    .wm-top-right {
+      font-size: 7px;
+      padding: 1px 4px;
+      top: 4px;
+      right: 6px;
+      letter-spacing: 0.08em;
+    }
+    .actor-photo-wrap {
+      width: 58px;
+      height: 58px;
+      right: 7px;
+      top: 16px;
+    }
   }
 
   /* Controls */
@@ -972,6 +1065,41 @@
     return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
   }
 
+  // 좁은 화면에서 16:9 박스 높이가 150~180px밖에 되지 않아 카피·배지가 넘치는 것을 막는다.
+  // 넘칠 때만 넘친 비율만큼 해당 요소를 미세 축소하고, 넓은 화면에서는 기존 크기를 그대로 둔다.
+  function fitPreview() {
+    const box = document.getElementById("canvasBox");
+    const mid = document.querySelector(".stage-mid");
+    const copyArea = document.querySelector(".copy-area");
+    const actorCard = document.querySelector(".actor-card");
+    if (!box || !mid || !copyArea || !actorCard) return;
+
+    copyArea.style.zoom = "";
+    actorCard.style.zoom = "";
+
+    const sloganEl = document.getElementById("sloganBar");
+    const botEl = document.querySelector(".stage-bot");
+    const cs = getComputedStyle(mid);
+    const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    const sloganH = (sloganEl && !sloganEl.classList.contains("hidden")) ? sloganEl.offsetHeight : 0;
+    const botH = botEl ? botEl.offsetHeight : 0;
+    const availH = box.clientHeight - sloganH - botH - padY;
+    if (!(availH > 8)) return;
+
+    const shrink = (el) => {
+      let z = 1;
+      for (let i = 0; i < 8; i++) {
+        const h = el.getBoundingClientRect().height;
+        if (h <= availH + 0.5) break;
+        z = Math.max(0.45, z * ((availH - 1) / h));
+        el.style.zoom = String(z);
+        if (z <= 0.45) break;
+      }
+    };
+    shrink(copyArea);
+    shrink(actorCard);
+  }
+
   function render() {
     const tpl = getVal("tpl");
     const copy = getVal("copy");
@@ -1091,6 +1219,9 @@
     document.querySelectorAll("[data-char]").forEach(b => b.classList.toggle("active", chars.includes(b.dataset.char)));
     document.querySelectorAll("[data-voice]").forEach(b => b.classList.toggle("active", b.dataset.voice === voice));
     document.querySelectorAll("[data-color]").forEach(b => b.classList.toggle("active", b.dataset.color === color));
+
+    // 16:9 박스 안에서 하단(카피·배지·캐릭터 카드)이 잘리지 않도록 자동 맞춤
+    fitPreview();
   }
 
   document.querySelectorAll("[data-tpl]").forEach(btn => {
@@ -1448,6 +1579,13 @@
   }
 
   render();
+
+  // 화면 회전·창 크기 변경 때 미리보기 맞춤을 다시 계산
+  let fitResizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(fitResizeTimer);
+    fitResizeTimer = setTimeout(fitPreview, 120);
+  });
 })();
 </script>
 </body>
