@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>9:16 포스터 쇼츠 스튜디오</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --surface: #141b2d;
+    --surface-2: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+    --gold: #fde047;
+    --shadow: 0 16px 40px rgba(0,0,0,0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: Pretendard, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { padding: 14px 14px calc(92px + env(safe-area-inset-bottom)); }
+  .wrap { max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 14px;
+  }
+  .top-title { font-family: "Black Han Sans", "Do Hyeon", sans-serif; font-size: 18px; color: var(--gold); }
+  .top-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .tag-badge {
+    font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px;
+    background: rgba(253,224,71,0.15); color: var(--gold); border: 1px solid rgba(253,224,71,0.35);
+  }
+
+  /* 9:16 Stage */
+  .stage-card {
+    background: #000; border-radius: 16px; padding: 12px;
+    border: 2px solid var(--border); box-shadow: var(--shadow);
+  }
+  .poster-box {
+    position: relative;
+    width: 100%; max-width: 280px; aspect-ratio: 9 / 16;
+    margin: 0 auto; border-radius: 10px; overflow: hidden;
+    background: #0f172a;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+    border: 1px solid #475569;
+    user-select: none;
+  }
+  .poster-bg-img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; background: #090d16; z-index: 0;
+    transform-origin: center center; transition: transform 0.05s linear;
+  }
+  .poster-box.has-bg1 {
+    touch-action: none; cursor: grab;
+  }
+  .poster-box.has-bg1:active { cursor: grabbing; }
+  .p-img2-wrap {
+    position: absolute; right: 14px; top: 38px;
+    width: 96px; height: 96px; border-radius: 10px;
+    overflow: hidden; border: 2px solid var(--gold);
+    display: none; background: rgba(9,13,22,0.75);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.7);
+    z-index: 4; pointer-events: auto; touch-action: none; cursor: grab;
+  }
+  .p-img2-wrap:active { cursor: grabbing; }
+  .p-img2-wrap.cutout { border-color: transparent; background: transparent; box-shadow: none; }
+  .p-img2-wrap img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .pin-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer;
+  }
+  .pin-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .poster-bg-overlay {
+    position: absolute; inset: 0; z-index: 1;
+  }
+
+  /* Default rich backgrounds per template when no custom photo */
+  .poster-box.tpl-senior .poster-bg-overlay {
+    background: linear-gradient(180deg, rgba(30,64,175,0.28) 0%, rgba(15,23,42,0.52) 48%, rgba(2,6,23,0.72) 100%);
+  }
+  .poster-box.tpl-digital .poster-bg-overlay {
+    background: linear-gradient(180deg, rgba(29,78,216,0.35) 0%, rgba(15,23,42,0.55) 55%, rgba(2,6,23,0.75) 100%);
+  }
+  .poster-box.tpl-candle .poster-bg-overlay {
+    background: linear-gradient(180deg, rgba(30,27,75,0.45) 0%, rgba(120,53,15,0.45) 58%, rgba(2,6,23,0.8) 100%);
+  }
+  .poster-box.tpl-versus {
+    background: #0b0f17;
+  }
+
+  /* Fallback ambient scenery */
+  .poster-default-art {
+    position: absolute; inset: 0; z-index: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .poster-box.tpl-senior .poster-default-art {
+    background: radial-gradient(circle at 50% 22%, #60a5fa 0%, #1d4ed8 45%, #0f172a 100%);
+  }
+  .poster-box.tpl-digital .poster-default-art {
+    background: radial-gradient(circle at 50% 24%, #38bdf8 0%, #1e40af 45%, #090d16 100%);
+  }
+  .poster-box.tpl-candle .poster-default-art {
+    background: radial-gradient(circle at 50% 55%, #f59e0b 0%, #78350f 40%, #090d16 100%);
+  }
+
+  /* Heavy outline text helper */
+  .stroke-text {
+    font-family: "Black Han Sans", sans-serif;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 3.5px #000;
+    text-shadow: 0 4px 8px rgba(0,0,0,0.85);
+    line-height: 1.08;
+    word-break: keep-all;
+  }
+
+  /* --- TEMPLATE 1: SENIOR (노인일자리 118만 개!) --- */
+  .layout-senior {
+    position: relative; z-index: 2; height: 100%;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+    padding: 16px 10px 24px; text-align: center;
+  }
+  .senior-year { font-size: 28px; color: #ffffff; margin-bottom: 2px; }
+  .senior-title { font-size: 35px; color: #ffffff; margin-bottom: 2px; }
+  .senior-big { font-size: 48px; color: #fde047; margin-bottom: 10px; transform: rotate(-1.5deg); }
+  .senior-red-ribbon {
+    background: linear-gradient(90deg, #dc2626, #ef4444, #dc2626);
+    color: #ffffff;
+    font-family: "Black Han Sans", sans-serif;
+    font-size: 21px;
+    padding: 7px 18px;
+    border-radius: 10px;
+    border: 2px solid #ffffff;
+    box-shadow: 0 5px 14px rgba(220,38,38,0.65);
+    transform: rotate(-1.8deg);
+    margin-bottom: 10px;
+    width: 88%;
+  }
+  .senior-money-box {
+    background: rgba(15, 23, 42, 0.94);
+    border: 2.5px solid #facc15;
+    border-radius: 10px;
+    padding: 7px 16px;
+    font-family: "Black Han Sans", sans-serif;
+    font-size: 22px;
+    color: #fde047;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+    width: 88%;
+  }
+
+  /* --- TEMPLATE 2: DIGITAL (2026 AI 디지털배움터) --- */
+  .layout-digital {
+    position: relative; z-index: 2; height: 100%;
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
+    padding: 52px 10px 20px; text-align: center;
+  }
+  .dig-pill {
+    background: linear-gradient(90deg, #1d4ed8, #2563eb);
+    color: #ffffff;
+    font-family: "Do Hyeon", sans-serif;
+    font-size: 14.5px;
+    padding: 5px 18px;
+    border-radius: 999px;
+    border: 1.5px solid #93c5fd;
+    margin-bottom: 8px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+  }
+  .dig-year { font-size: 46px; color: #fde047; transform: rotate(-2deg); line-height: 0.98; }
+  .dig-main { font-size: 35px; color: #ffffff; margin: 4px 0 10px; line-height: 1.08; }
+  .dig-main .hl { color: #fde047; }
+  .dig-red-bar {
+    background: linear-gradient(90deg, #dc2626, #b91c1c);
+    color: #fde047;
+    font-family: "Black Han Sans", sans-serif;
+    font-size: 22px;
+    padding: 7px 18px;
+    border-radius: 8px;
+    border: 1.5px solid #fecaca;
+    transform: rotate(-1.5deg);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    margin-bottom: 12px;
+  }
+  .dig-period-bar {
+    background: rgba(255,255,255,0.96);
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 12.5px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 2px solid #1d4ed8;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+  }
+
+  /* --- TEMPLATE 3: CANDLE (단 1만개의 캔들?!) --- */
+  .layout-candle {
+    position: relative; z-index: 2; height: 100%;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: 22px 10px 26px; text-align: center;
+  }
+  .can-top { margin-top: 2px; }
+  .can-sub { font-family: "Do Hyeon", sans-serif; font-size: 21px; color: #f8fafc; text-shadow: 0 2px 6px #000; }
+  .can-eng { font-size: 10.5px; letter-spacing: 0.14em; color: #cbd5e1; margin-top: 3px; }
+  .can-mid { margin: 8px 0; transform: rotate(-2.5deg); }
+  .can-main1 { font-size: 36px; color: #fde047; line-height: 1.08; }
+  .can-main2 { font-size: 48px; color: #ffffff; line-height: 1.08; }
+  .can-bot { width: 92%; display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(0,0,0,0.68); padding: 9px 12px; border-radius: 12px; border: 1.5px solid rgba(250,204,21,0.6); }
+  .can-price { font-size: 32px; color: #ef4444; -webkit-text-stroke: 2.5px #fff; flex-shrink: 0; }
+  .can-desc { font-family: "Do Hyeon", sans-serif; font-size: 13.5px; color: #fde047; text-align: left; line-height: 1.25; word-break: keep-all; }
+  .txt-movable { display: inline-block; touch-action: none; user-select: none; transform-origin: center center; }
+
+  /* ===== Speech Bubbles (왼쪽/오른쪽 2종류 · 드래그 · 크기 조절) ===== */
+  .p-bubble {
+    position: absolute; z-index: 25; max-width: 72%;
+    background: #ffffff; color: #0f172a;
+    border: 2.5px solid #0f172a; border-radius: 16px;
+    padding: 7px 12px; font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 14px; font-weight: 800; line-height: 1.25;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.42);
+    cursor: grab; touch-action: none; user-select: none;
+    transform-origin: center center; white-space: pre-wrap; text-align: center;
+  }
+  .p-bubble:active { cursor: grabbing; }
+  .p-bubble-left::after {
+    content: ""; position: absolute; bottom: -9px; left: 16px;
+    border-width: 10px 10px 0 0; border-style: solid;
+    border-color: #ffffff transparent transparent transparent;
+  }
+  .p-bubble-left::before {
+    content: ""; position: absolute; bottom: -13px; left: 14px;
+    border-width: 13px 13px 0 0; border-style: solid;
+    border-color: #0f172a transparent transparent transparent;
+  }
+  .p-bubble-right::after {
+    content: ""; position: absolute; bottom: -9px; right: 16px;
+    border-width: 10px 0 0 10px; border-style: solid;
+    border-color: #ffffff transparent transparent transparent;
+  }
+  .p-bubble-right::before {
+    content: ""; position: absolute; bottom: -13px; right: 14px;
+    border-width: 13px 0 0 13px; border-style: solid;
+    border-color: #0f172a transparent transparent transparent;
+  }
+
+  /* --- TEMPLATE 4: VERSUS (구룡포 과메기 vs 해남배추 보쌈) --- */
+  .layout-versus {
+    position: relative; z-index: 2; height: 100%;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    background: #090c12;
+  }
+  .vs-top-box { padding: 12px 10px 6px; text-align: center; width: 100%; }
+  .vs-pill {
+    display: inline-block; font-size: 11px; color: #cbd5e1;
+    border: 1px solid #475569; padding: 2px 10px; border-radius: 999px; margin-bottom: 4px;
+  }
+  .vs-title1 { font-family: "Do Hyeon", sans-serif; font-size: 27px; color: #fde047; line-height: 1.12; }
+  .vs-title2 { font-family: "Do Hyeon", sans-serif; font-size: 27px; color: #f8fafc; margin-top: 2px; line-height: 1.12; }
+  .vs-title2 .vs-red { color: #ef4444; text-shadow: 0 0 8px rgba(239,68,68,0.45); font-weight: 900; }
+  .vs-frame {
+    position: relative; width: 100%; flex: 1; min-height: 220px;
+    overflow: hidden; background: #1e293b; border-top: 1px solid #334155; border-bottom: 1px solid #334155;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .vs-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .vs-frame-txt { position: relative; z-index: 2; font-size: 36px; color: #fde047; transform: rotate(-2deg); text-align: center; line-height: 1.15; }
+  .vs-frame-sub { position: relative; z-index: 2; font-family: "Do Hyeon", sans-serif; font-size: 14px; color: #f1f5f9; text-shadow: 0 2px 4px #000; margin-top: 5px; }
+  .vs-bot-box { padding: 8px 10px 14px; text-align: center; width: 100%; }
+  .vs-bot1 { font-family: "Do Hyeon", sans-serif; font-size: 24px; color: #fde047; line-height: 1.15; }
+  .vs-bot2 { font-size: 13px; font-weight: 700; color: #e2e8f0; margin-top: 3px; }
+
+  /* Controls */
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  .panel-title { font-family: "Do Hyeon", sans-serif; font-size: 15px; color: var(--gold); margin-bottom: 10px; }
+
+  .tpl-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tpl-btn {
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 10px; padding: 9px 10px; text-align: left; cursor: pointer; font-family: inherit;
+  }
+  .tpl-btn.active { border-color: var(--gold); background: rgba(253,224,71,0.12); }
+  .tpl-btn-title { display: block; font-weight: 800; font-size: 12.5px; }
+  .tpl-btn-sub { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .bg-upload-row { display: flex; gap: 8px; align-items: center; }
+  .btn-upload {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: #2563eb; color: #fff; font-weight: 800; font-size: 13.5px;
+    padding: 11px 12px; border-radius: 10px; cursor: pointer; text-align: center;
+  }
+  .btn-clear-bg {
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 11px 12px; border-radius: 10px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .field input {
+    width: 100%; padding: 9px 11px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: var(--surface-2);
+    color: #fff; font-size: 13.5px; font-family: inherit;
+  }
+  .field input:focus { outline: none; border-color: var(--gold); }
+
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); z-index: 30;
+  }
+  .dock-inner { max-width: 600px; margin: 0 auto; display: flex; gap: 8px; }
+  .btn-submit {
+    flex: 1; background: linear-gradient(90deg, #fde047, #eab308); color: #000;
+    text-decoration: none; font-weight: 900; font-size: 14.5px;
+    padding: 13px; border-radius: 10px; text-align: center;
+  }
+  .btn-reset {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    padding: 12px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="topbar">
+    <div>
+      <div class="top-title">9:16 포스터 쇼츠 스튜디오</div>
+      <div class="top-sub">글자 스타일·위치 그대로, 뒷배경 사진만 교체</div>
+    </div>
+    <span class="tag-badge">종전 명작 4종</span>
+  </header>
+
+  <!-- 1. TEMPLATE SELECTOR -->
+  <section class="panel">
+    <div class="panel-title">1. 종전 스타일 틀 고르기 (4종)</div>
+    <div class="tpl-list">
+      <button type="button" class="tpl-btn active" data-tpl="senior">
+        <span class="tpl-btn-title">👴 노인일자리 118만</span>
+        <span class="tpl-btn-sub">초대형 노란 글씨 · 빨간 마감</span>
+      </button>
+      <button type="button" class="tpl-btn" data-tpl="digital">
+        <span class="tpl-btn-title">🎓 AI 디지털배움터</span>
+        <span class="tpl-btn-sub">파란 뱃지 · 빨간 띠지 · 기간</span>
+      </button>
+      <button type="button" class="tpl-btn" data-tpl="candle">
+        <span class="tpl-btn-title">🕯️ 만개의 캔들?!</span>
+        <span class="tpl-btn-sub">사선 타이틀 · 붉은 0원 강조</span>
+      </button>
+      <button type="button" class="tpl-btn" data-tpl="versus">
+        <span class="tpl-btn-title">🐟 과메기 vs 보쌈</span>
+        <span class="tpl-btn-sub">위아래 블랙 레터박스 대결</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- LIVE POSTER (1번과 2번 사이) -->
+  <section class="stage-card">
+    <div class="poster-box tpl-senior" id="posterBox">
+      <div class="poster-default-art" id="defaultArt"></div>
+      <img class="poster-bg-img" id="customBgImg" style="display:none" alt="배경">
+      <div class="poster-bg-overlay" id="bgOverlay"></div>
+      <div class="p-img2-wrap" id="pImg2Wrap"><img id="pImg2" alt="2번"></div>
+      <div id="bubbleLayer"></div>
+      <div id="posterLayout" style="position:relative;height:100%;z-index:3;"></div>
+    </div>
+    <div id="quickLockBar" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px;width:100%">
+      <button type="button" class="pin-btn" id="qLock1">🔓 1번 배경</button>
+      <button type="button" class="pin-btn" id="qLock2">🔓 2번 스티커</button>
+      <button type="button" class="pin-btn" id="qLockTxt">🔓 글자</button>
+      <button type="button" class="pin-btn" id="qLockBub">🔓 말풍선</button>
+    </div>
+  </section>
+
+  <!-- 2. BACKGROUND & STICKER PHOTO SWAP -->
+  <section class="panel">
+    <div class="panel-title">2. 내 PC/폰 사진 넣기 (1번 배경 + 2번 누끼 스티커)</div>
+    <div class="bg-upload-row">
+      <label class="btn-upload">
+        🖼️ 1번 배경 사진 넣기
+        <input type="file" id="bgFileInput" accept="image/*" style="display:none">
+      </label>
+      <button type="button" class="btn-clear-bg" id="clearBgBtn">기본 배경</button>
+    </div>
+    <div id="p1Controls" style="display:none;margin-top:8px;padding:10px;background:var(--surface-2);border-radius:10px;border:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;gap:6px">
+        <span>🔍 1번 크기 (<span id="p1ScaleVal">100</span>%)</span>
+        <div style="display:flex;gap:5px">
+          <button type="button" class="pin-btn" id="lockP1Btn">🔓 이동 가능</button>
+          <button type="button" class="pin-btn" id="resetP1Pos">초기화</button>
+        </div>
+      </div>
+      <input type="range" id="p1Scale" min="50" max="250" value="100" style="width:100%;accent-color:#2563eb">
+    </div>
+
+    <div class="bg-upload-row" style="margin-top:10px">
+      <label class="btn-upload" style="background:#059669">
+        🧑 2번 인물/상품 사진 넣기
+        <input type="file" id="bg2FileInput" accept="image/*" style="display:none">
+      </label>
+      <button type="button" class="btn-clear-bg" id="clearBg2Btn">제거</button>
+    </div>
+    <div id="p2Controls" style="display:none;margin-top:8px;padding:10px;background:var(--surface-2);border-radius:10px;border:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;gap:6px">
+        <span>🔍 2번 크기 (<span id="p2ScaleVal">100</span>%)</span>
+        <div style="display:flex;gap:5px">
+          <button type="button" class="pin-btn" id="lockP2Btn">🔓 이동 가능</button>
+          <button type="button" class="pin-btn" id="resetP2Pos">초기화</button>
+        </div>
+      </div>
+      <input type="range" id="p2Scale" min="50" max="250" value="100" style="width:100%;accent-color:#059669">
+      <div style="display:flex;align-items:center;gap:6px;margin-top:8px">
+        <button type="button" class="pin-btn" id="pCutoutBtn" style="flex:1;padding:6px 8px">✂️ 배경 누끼 따기 OFF</button>
+      </div>
+      <div id="pCutoutTolWrap" style="display:none;margin-top:6px">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:3px">누끼 민감도 (<span id="pCutoutTolVal">38</span>) — 모서리 색 기준</div>
+        <input type="range" id="pCutoutTol" min="10" max="95" value="38" style="width:100%;accent-color:#059669">
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. TEXT INPUTS -->
+  <section class="panel">
+    <div class="panel-title">3. 글자 크기 · 내용 수정하기</div>
+    <div style="margin-bottom:10px;padding:10px;background:var(--surface-2);border-radius:10px;border:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px;gap:6px">
+        <span>🔠 전체 글자 크기 (<span id="txtScaleVal">100</span>%)</span>
+        <div style="display:flex;gap:5px">
+          <button type="button" class="pin-btn" id="lockTxtBtn">🔓 이동 가능</button>
+          <button type="button" class="pin-btn" id="resetTxtScale">초기화</button>
+        </div>
+      </div>
+      <input type="range" id="txtScale" min="70" max="150" value="100" style="width:100%;accent-color:var(--gold)">
+    </div>
+    <div class="field"><label id="lbl1">1행</label><input id="inp1" type="text" maxlength="28"></div>
+    <div class="field"><label id="lbl2">2행</label><input id="inp2" type="text" maxlength="28"></div>
+    <div class="field"><label id="lbl3">3행</label><input id="inp3" type="text" maxlength="28"></div>
+    <div class="field"><label id="lbl4">4행</label><input id="inp4" type="text" maxlength="28"></div>
+    <div class="field"><label id="lbl5">5행</label><input id="inp5" type="text" maxlength="34"></div>
+  </section>
+
+  <!-- 4. SPEECH BUBBLES (LEFT & RIGHT) -->
+  <section class="panel">
+    <div class="panel-title">4. 💬 말풍선 달기 (왼쪽·오른쪽 · 크기 · 드래그 이동)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+      <button type="button" class="tpl-btn" id="togBubL">💬 왼쪽 꼬리 켜기</button>
+      <button type="button" class="tpl-btn" id="togBubR">💬 오른쪽 꼬리 켜기</button>
+    </div>
+    <div id="bubInputs" style="display:none;flex-direction:column;gap:8px">
+      <div class="field" id="bubLRow" style="display:none">
+        <label>왼쪽 꼬리 말풍선 대사 (화면에서 손가락으로 끌어 이동)</label>
+        <input id="bubLText" type="text" value="이거 진짜예요?">
+      </div>
+      <div class="field" id="bubRRow" style="display:none">
+        <label>오른쪽 꼬리 말풍선 대사 (화면에서 손가락으로 끌어 이동)</label>
+        <input id="bubRText" type="text" value="오늘 당장 가보자!">
+      </div>
+      <div style="padding:8px 10px;background:var(--surface-2);border-radius:10px;border:1px solid var(--border)">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;gap:6px">
+          <span>💬 말풍선 크기 (<span id="bubScaleVal">100</span>%)</span>
+          <div style="display:flex;gap:5px">
+            <button type="button" class="pin-btn" id="lockBubBtn">🔓 이동 가능</button>
+            <button type="button" class="pin-btn" id="resetBubBtn">초기화</button>
+          </div>
+        </div>
+        <input type="range" id="bubScale" min="65" max="165" value="100" style="width:100%;accent-color:var(--gold)">
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ONE-CLICK PIPELINE -->
+  <section class="panel">
+    <div class="panel-title">5. 🚀 체크한 대로 실장님이 바로 진행하기</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
+      <label style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">
+        <span>✍️ 시나리오 · 성우 대본 쓰기</span>
+        <input type="checkbox" id="pipeScript" checked style="width:18px;height:18px;accent-color:var(--gold)">
+      </label>
+      <label style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">
+        <span>📝 블로그 자동 글 올리기 (korea24c)</span>
+        <input type="checkbox" id="pipeBlog" style="width:18px;height:18px;accent-color:var(--gold)">
+      </label>
+      <label style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">
+        <span>📺 유튜브 자동 배포 (@goodlife4066)</span>
+        <input type="checkbox" id="pipeYoutube" checked style="width:18px;height:18px;accent-color:var(--gold)">
+      </label>
+    </div>
+    <div class="field">
+      <label>💬 실장님께 전달할 소재/지시 메모 (선택)</label>
+      <input id="pipeNote" type="text" maxlength="80" placeholder="예: 타입캐스트 정봉 성우로 재밌게 써주세요">
+    </div>
+  </section>
+</div>
+
+<div class="dock">
+  <div class="dock-inner">
+    <button type="button" class="btn-reset" id="resetBtn">초기화</button>
+    <a class="btn-submit" href="prompt:9대16 포스터 쇼츠 스튜디오에서 고른 틀과 문구로 종전 스타일 쇼츠 제작해 주세요.">
+      🚀 이 틀 그대로 쇼츠 제작하기
+    </a>
+  </div>
+</div>
+
+<script>
+(function() {
+  const PRESETS = {
+    senior: {
+      labels: ["상단 연도 (흰색)", "메인 제목 (흰색)", "초대형 숫자 (노랑)", "빨간 마감 띠지", "하단 금액 박스"],
+      v1: "2027년", v2: "노인일자리", v3: "118만 개!", v4: "⏰ 12월 24일 마감!", v5: "월 29만~77만 원"
+    },
+    digital: {
+      labels: ["상단 파란 뱃지", "연도 (노랑)", "메인 제목 (흰색)", "빨간 띠지 문구", "하단 기간 안내"],
+      v1: "수영구 평생학습관", v2: "2026", v3: "AI 디지털배움터", v4: "12월 교육과정 안내", v5: "기간 2026. 12. 1.(화) ~ 12. 10.(목)"
+    },
+    candle: {
+      labels: ["상단 행사명", "영문 부제", "사선 메인 1행 (노랑)", "사선 메인 2행 (흰색)", "하단 무료/문구 (예: 0원 | 주말, 부산에서!)"],
+      v1: "만개의 캔들 콘서트", v2: "10,000 CANDLES CONCERT", v3: "단 1만개의", v4: "캔들?!", v5: "0원 | 주말, 부산에서 만나보세요!"
+    },
+    versus: {
+      labels: ["상단 작은 뱃지", "상단 제목 1행", "상단 제목 2행 (VS 찐빨강 자동)", "가운데 문구 (| 뒤에 흰색 부제)", "하단 2줄 (| 또는 · 로 두 줄 분리)"],
+      v1: "2026 겨울 제철 대결", v2: "구룡포 과메기", v3: "VS 해남배추 보쌈", v4: "과메기 VS 족발 | 둘 다 이겨! 겁나게 맛있어 버려~", v5: "둘 다 이겨! · 겨울 바다의 맛"
+    }
+  };
+
+  const KEY = "kdk_poster_v2";
+  let state = { tpl: "senior", v1: PRESETS.senior.v1, v2: PRESETS.senior.v2, v3: PRESETS.senior.v3, v4: PRESETS.senior.v4, v5: PRESETS.senior.v5 };
+  try {
+    const s = localStorage.getItem(KEY);
+    if (s) state = Object.assign({}, state, JSON.parse(s));
+  } catch(e) {}
+
+  let customBgData = "";
+  let p1Scale = 100, p1X = 0, p1Y = 0, p1Locked = false;
+  let customBg2Data = "";
+  let cutoutImg2 = "", cutoutOn = false, cutoutTol = 38;
+  let p2Scale = 100, p2X = 0, p2Y = 0, p2Locked = false;
+  let txtScale = 100, txtX = 0, txtY = 0, txtLocked = false;
+  let txt2X = 0, txt2Y = 0, txt3X = 0, txt3Y = 0, txt4X = 0, txt4Y = 0;
+  let bubLOn = false, bubLText = "이거 진짜예요?", bubLX = 18, bubLY = 110;
+  let bubROn = false, bubRText = "오늘 당장 가보자!", bubRX = 120, bubRY = 175;
+  let bubScale = 100, bubLocked = false;
+
+  function makeCutout(src, tol, cb) {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 520;
+      const scale = Math.min(1, maxW / img.width);
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h);
+      const d = data.data;
+      const samples = [
+        [d[0], d[1], d[2]],
+        [d[(w - 1) * 4], d[(w - 1) * 4 + 1], d[(w - 1) * 4 + 2]],
+        [d[((h - 1) * w) * 4], d[((h - 1) * w) * 4 + 1], d[((h - 1) * w) * 4 + 2]],
+        [d[((h * w) - 1) * 4], d[((h * w) - 1) * 4 + 1], d[((h * w) - 1) * 4 + 2]]
+      ];
+      const br = Math.round((samples[0][0] + samples[1][0] + samples[2][0] + samples[3][0]) / 4);
+      const bg = Math.round((samples[0][1] + samples[1][1] + samples[2][1] + samples[3][1]) / 4);
+      const bb = Math.round((samples[0][2] + samples[1][2] + samples[2][2] + samples[3][2]) / 4);
+      const thr = tol * 2.2;
+      for (let i = 0; i < d.length; i += 4) {
+        const dist = Math.sqrt((d[i] - br) ** 2 + (d[i + 1] - bg) ** 2 + (d[i + 2] - bb) ** 2);
+        if (dist < thr) d[i + 3] = 0;
+        else if (dist < thr + 20) d[i + 3] = Math.round(((dist - thr) / 20) * 255);
+      }
+      ctx.putImageData(data, 0, 0);
+      cb(c.toDataURL("image/png"));
+    };
+    img.src = src;
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+  }
+  function esc(s) {
+    return (s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  function render() {
+    const p = PRESETS[state.tpl] || PRESETS.senior;
+    const box = document.getElementById("posterBox");
+    box.className = "poster-box tpl-" + state.tpl;
+
+    const bgImg = document.getElementById("customBgImg");
+    const defArt = document.getElementById("defaultArt");
+    const overlay = document.getElementById("bgOverlay");
+    const p1Ctrl = document.getElementById("p1Controls");
+
+    if (state.tpl === "versus") {
+      bgImg.style.display = "none";
+      defArt.style.display = "none";
+      overlay.style.display = "none";
+      if (customBgData) {
+        box.classList.add("has-bg1");
+        p1Ctrl.style.display = "block";
+        document.getElementById("p1ScaleVal").textContent = p1Scale;
+        document.getElementById("p1Scale").value = p1Scale;
+      } else {
+        box.classList.remove("has-bg1");
+        p1Ctrl.style.display = "none";
+      }
+    } else {
+      defArt.style.display = customBgData ? "none" : "flex";
+      bgImg.style.display = customBgData ? "block" : "none";
+      if (customBgData) {
+        bgImg.src = customBgData;
+        bgImg.style.transform = `translate(${p1X}px, ${p1Y}px) scale(${p1Scale / 100})`;
+        box.classList.add("has-bg1");
+        p1Ctrl.style.display = "block";
+        document.getElementById("p1ScaleVal").textContent = p1Scale;
+        document.getElementById("p1Scale").value = p1Scale;
+      } else {
+        box.classList.remove("has-bg1");
+        p1Ctrl.style.display = "none";
+      }
+      overlay.style.display = "block";
+    }
+
+    const p2Wrap = document.getElementById("pImg2Wrap");
+    const p2Img = document.getElementById("pImg2");
+    const p2Ctrl = document.getElementById("p2Controls");
+    if (customBg2Data) {
+      p2Img.src = (cutoutOn && cutoutImg2) ? cutoutImg2 : customBg2Data;
+      p2Wrap.classList.toggle("cutout", cutoutOn);
+      p2Wrap.style.transform = `translate(${p2X}px, ${p2Y}px) scale(${p2Scale / 100})`;
+      p2Wrap.style.display = "block";
+      p2Ctrl.style.display = "block";
+      document.getElementById("p2ScaleVal").textContent = p2Scale;
+      document.getElementById("p2Scale").value = p2Scale;
+      document.getElementById("pCutoutBtn").classList.toggle("active", cutoutOn);
+      document.getElementById("pCutoutBtn").textContent = cutoutOn ? "✂️ 누끼 따기 ON (배경 투명)" : "✂️ 배경 누끼 따기 OFF";
+      document.getElementById("pCutoutTolWrap").style.display = cutoutOn ? "block" : "none";
+      document.getElementById("pCutoutTolVal").textContent = cutoutTol;
+    } else {
+      p2Wrap.style.display = "none";
+      p2Ctrl.style.display = "none";
+    }
+
+    const layout = document.getElementById("posterLayout");
+    layout.style.zoom = "1";
+    const lock1Btn = document.getElementById("lockP1Btn");
+    if (lock1Btn) {
+      lock1Btn.classList.toggle("active", p1Locked);
+      lock1Btn.textContent = p1Locked ? "🔒 위치 고정됨" : "🔓 이동 가능";
+    }
+    const lock2Btn = document.getElementById("lockP2Btn");
+    if (lock2Btn) {
+      lock2Btn.classList.toggle("active", p2Locked);
+      lock2Btn.textContent = p2Locked ? "🔒 위치 고정됨" : "🔓 이동 가능";
+    }
+    const lockTxtBtn = document.getElementById("lockTxtBtn");
+    if (lockTxtBtn) {
+      lockTxtBtn.classList.toggle("active", txtLocked);
+      lockTxtBtn.textContent = txtLocked ? "🔒 위치 고정됨" : "🔓 이동 가능";
+    }
+    const lockBubBtn = document.getElementById("lockBubBtn");
+    if (lockBubBtn) {
+      lockBubBtn.classList.toggle("active", bubLocked);
+      lockBubBtn.textContent = bubLocked ? "🔒 위치 고정됨" : "🔓 이동 가능";
+    }
+    // Quick lock bar sync
+    const ql1 = document.getElementById("qLock1");
+    const ql2 = document.getElementById("qLock2");
+    const qlT = document.getElementById("qLockTxt");
+    const qlB = document.getElementById("qLockBub");
+    if (ql1) { ql1.classList.toggle("active", p1Locked); ql1.textContent = (p1Locked ? "🔒 " : "🔓 ") + "1번 배경"; ql1.style.display = customBgData ? "inline-block" : "none"; }
+    if (ql2) { ql2.classList.toggle("active", p2Locked); ql2.textContent = (p2Locked ? "🔒 " : "🔓 ") + "2번 스티커"; ql2.style.display = customBg2Data ? "inline-block" : "none"; }
+    if (qlT) { qlT.classList.toggle("active", txtLocked); qlT.textContent = (txtLocked ? "🔒 " : "🔓 ") + "글자"; }
+    if (qlB) { qlB.classList.toggle("active", bubLocked); qlB.textContent = (bubLocked ? "🔒 " : "🔓 ") + "말풍선"; qlB.style.display = (bubLOn || bubROn) ? "inline-block" : "none"; }
+
+    p2Wrap.style.pointerEvents = p2Locked ? "none" : "auto";
+    p2Wrap.style.cursor = p2Locked ? "default" : "grab";
+    pBox.style.cursor = p1Locked ? "default" : (customBgData ? "grab" : "default");
+
+    const layoutEl = document.getElementById("posterLayout");
+    layoutEl.style.pointerEvents = txtLocked ? "none" : "auto";
+    layoutEl.style.touchAction = "auto";
+    layoutEl.style.cursor = "default";
+    layoutEl.style.transform = "none";
+    document.getElementById("bubbleLayer").style.pointerEvents = bubLocked ? "none" : "auto";
+
+    document.getElementById("txtScaleVal").textContent = txtScale;
+    document.getElementById("txtScale").value = txtScale;
+    const movableStyle = `transform:translate(${txtX}px,${txtY}px) scale(${txtScale / 100});cursor:${txtLocked ? "default" : "grab"};pointer-events:${txtLocked ? "none" : "auto"};`;
+    const movable2Style = `transform:translate(${txt2X}px,${txt2Y}px) scale(${txtScale / 100});cursor:${txtLocked ? "default" : "grab"};pointer-events:${txtLocked ? "none" : "auto"};`;
+    const movable3Style = `transform:translate(${txt3X}px,${txt3Y}px) scale(${txtScale / 100});cursor:${txtLocked ? "default" : "grab"};pointer-events:${txtLocked ? "none" : "auto"};`;
+    const movable4Style = `transform:translate(${txt4X}px,${txt4Y}px) scale(${txtScale / 100});cursor:${txtLocked ? "default" : "grab"};pointer-events:${txtLocked ? "none" : "auto"};`;
+
+    // Speech Bubbles render
+    const bLayer = document.getElementById("bubbleLayer");
+    bLayer.innerHTML = "";
+    const sc = bubScale / 100;
+    if (bubLOn) {
+      const bl = document.createElement("div");
+      bl.className = "p-bubble p-bubble-left";
+      bl.style.left = bubLX + "px";
+      bl.style.top = bubLY + "px";
+      bl.style.transform = `scale(${sc})`;
+      bl.style.pointerEvents = bubLocked ? "none" : "auto";
+      bl.style.cursor = bubLocked ? "default" : "grab";
+      bl.textContent = bubLText;
+      bl.dataset.side = "L";
+      bLayer.appendChild(bl);
+    }
+    if (bubROn) {
+      const br = document.createElement("div");
+      br.className = "p-bubble p-bubble-right";
+      br.style.left = bubRX + "px";
+      br.style.top = bubRY + "px";
+      br.style.transform = `scale(${sc})`;
+      br.style.pointerEvents = bubLocked ? "none" : "auto";
+      br.style.cursor = bubLocked ? "default" : "grab";
+      br.textContent = bubRText;
+      br.dataset.side = "R";
+      bLayer.appendChild(br);
+    }
+    const togL = document.getElementById("togBubL");
+    const togR = document.getElementById("togBubR");
+    togL.classList.toggle("active", bubLOn);
+    togL.textContent = bubLOn ? "💬 왼쪽 꼬리 켜짐 ✓" : "💬 왼쪽 꼬리 켜기";
+    togR.classList.toggle("active", bubROn);
+    togR.textContent = bubROn ? "💬 오른쪽 꼬리 켜짐 ✓" : "💬 오른쪽 꼬리 켜기";
+    document.getElementById("bubInputs").style.display = (bubLOn || bubROn) ? "flex" : "none";
+    document.getElementById("bubLRow").style.display = bubLOn ? "flex" : "none";
+    document.getElementById("bubRRow").style.display = bubROn ? "flex" : "none";
+    document.getElementById("bubScaleVal").textContent = bubScale;
+    document.getElementById("bubScale").value = bubScale;
+    if (state.tpl === "senior") {
+      layout.innerHTML = `
+        <div class="layout-senior" style="justify-content:space-between;padding-top:40px;padding-bottom:24px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div class="txt-movable" id="txtMovable" style="${movableStyle}">
+              <div class="stroke-text senior-year">${esc(state.v1)}</div>
+              <div class="stroke-text senior-title">${esc(state.v2)}</div>
+            </div>
+            <div class="txt-movable" id="txtMovable3" style="${movable3Style}">
+              <div class="stroke-text senior-big" style="margin-bottom:0">${esc(state.v3)}</div>
+            </div>
+          </div>
+          <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <div class="txt-movable" id="txtMovable2" style="${movable2Style}width:100%;display:flex;justify-content:center;">
+              <div class="senior-red-ribbon" style="margin-bottom:0">${esc(state.v4)}</div>
+            </div>
+            <div class="txt-movable" id="txtMovable4" style="${movable4Style}width:100%;display:flex;justify-content:center;">
+              <div class="senior-money-box">${esc(state.v5)}</div>
+            </div>
+          </div>
+        </div>`;
+    } else if (state.tpl === "digital") {
+      layout.innerHTML = `
+        <div class="layout-digital" style="justify-content:space-between;padding-top:48px;padding-bottom:28px;">
+          <div class="txt-movable" id="txtMovable" style="${movableStyle}">
+            <div class="dig-pill">${esc(state.v1)}</div>
+            <div class="stroke-text dig-year">${esc(state.v2)}</div>
+            <div class="stroke-text dig-main">${esc(state.v3)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div class="txt-movable" id="txtMovable2" style="${movable2Style}">
+              <div class="dig-red-bar" style="margin-bottom:0">${esc(state.v4)}</div>
+            </div>
+            <div class="txt-movable" id="txtMovable4" style="${movable4Style}">
+              <div class="dig-period-bar">${esc(state.v5)}</div>
+            </div>
+          </div>
+        </div>`;
+    } else if (state.tpl === "candle") {
+      const parts = (state.v5 || "").split("|");
+      const price = (parts[0] || "0원").trim();
+      const desc = (parts[1] || "주말, 부산에서 만나보세요!").trim();
+      layout.innerHTML = `
+        <div class="layout-candle">
+          <div class="can-top">
+            <div class="can-sub">${esc(state.v1)}</div>
+            <div class="can-eng">${esc(state.v2)}</div>
+          </div>
+          <div class="can-mid txt-movable" id="txtMovable" style="${movableStyle}margin:8px 0;">
+            <div style="transform:rotate(-2.5deg)">
+              <div class="stroke-text can-main1">${esc(state.v3)}</div>
+              <div class="stroke-text can-main2">${esc(state.v4)}</div>
+            </div>
+          </div>
+          <div class="can-bot">
+            <span class="stroke-text can-price">${esc(price)}</span>
+            <span class="can-desc">${esc(desc)}</span>
+          </div>
+        </div>`;
+    } else {
+      const vsImg = customBgData ? `<img id="vsCustomImg" src="${customBgData}" alt="배경" style="transform:translate(${p1X}px,${p1Y}px) scale(${p1Scale / 100});object-fit:contain">` : "";
+      const v3Html = esc(state.v3).replace(/\bVS\b/i, '<span class="vs-red">VS</span>');
+      const v4Parts = (state.v4 || "").split(/[|\n]/);
+      const v4Main = (v4Parts[0] || "").trim();
+      const v4Sub = (v4Parts[1] || "").trim();
+      let v4Html = esc(v4Main);
+      const vsMatch = v4Main.match(/^(.+?)\s+(vs)\s+(.+)$/i);
+      if (vsMatch) {
+        v4Html = `<span style="color:#fde047">${esc(vsMatch[1])}</span> <span style="color:#ffffff">${esc(vsMatch[2])}</span> <span style="color:#ef4444">${esc(vsMatch[3])}</span>`;
+      }
+      const v5Parts = (state.v5 || "").split(/\s*(?:[|·/\n]|\.(?=\s|$))\s*/).filter(Boolean);
+      const v5Line1 = (v5Parts[0] || "").trim();
+      const v5Line2 = v5Parts.slice(1).join(" ").trim();
+      layout.innerHTML = `
+        <div class="layout-versus">
+          <div class="vs-top-box">
+            <div class="vs-pill">${esc(state.v1)}</div>
+            <div class="vs-title1">${esc(state.v2)}</div>
+            <div class="vs-title2">${v3Html}</div>
+          </div>
+          <div class="vs-frame">
+            ${vsImg}
+            <div class="txt-movable" id="txtMovable" style="position:relative;z-index:2;${movableStyle}">
+              ${v4Main ? `<div class="stroke-text vs-frame-txt">${v4Html}</div>` : ""}
+              ${v4Sub ? `<div class="vs-frame-sub">${esc(v4Sub)}</div>` : ""}
+            </div>
+          </div>
+          <div class="vs-bot-box">
+            <div class="vs-bot1">${esc(v5Line1)}</div>
+            ${v5Line2 ? `<div class="vs-bot2">${esc(v5Line2)}</div>` : ""}
+          </div>
+        </div>`;
+    }
+
+    for (let i = 1; i <= 5; i++) {
+      document.getElementById("lbl" + i).textContent = p.labels[i - 1];
+      document.getElementById("inp" + i).value = state["v" + i];
+    }
+    document.querySelectorAll("[data-tpl]").forEach(b => {
+      b.classList.toggle("active", b.dataset.tpl === state.tpl);
+    });
+  }
+
+  document.querySelectorAll("[data-tpl]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const t = btn.dataset.tpl;
+      const p = PRESETS[t];
+      state = { tpl: t, v1: p.v1, v2: p.v2, v3: p.v3, v4: p.v4, v5: p.v5 };
+      save();
+      render();
+    });
+  });
+
+  for (let i = 1; i <= 5; i++) {
+    document.getElementById("inp" + i).addEventListener("input", e => {
+      state["v" + i] = e.target.value;
+      save();
+      render();
+    });
+  }
+
+  document.getElementById("bgFileInput").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => { customBgData = ev.target.result; p1Scale = 100; p1X = 0; p1Y = 0; render(); };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById("clearBgBtn").addEventListener("click", () => {
+    customBgData = ""; p1Scale = 100; p1X = 0; p1Y = 0;
+    document.getElementById("bgFileInput").value = "";
+    render();
+  });
+  document.getElementById("p1Scale").addEventListener("input", e => { p1Scale = Number(e.target.value) || 100; render(); });
+  document.getElementById("resetP1Pos").addEventListener("click", () => { p1Scale = 100; p1X = 0; p1Y = 0; render(); });
+
+  document.getElementById("bg2FileInput").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      customBg2Data = ev.target.result; cutoutImg2 = ""; cutoutOn = false;
+      p2Scale = 100; p2X = 0; p2Y = 0; render();
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById("clearBg2Btn").addEventListener("click", () => {
+    customBg2Data = ""; cutoutImg2 = ""; cutoutOn = false;
+    p2Scale = 100; p2X = 0; p2Y = 0;
+    document.getElementById("bg2FileInput").value = "";
+    render();
+  });
+  document.getElementById("p2Scale").addEventListener("input", e => { p2Scale = Number(e.target.value) || 100; render(); });
+  document.getElementById("resetP2Pos").addEventListener("click", () => { p2Scale = 100; p2X = 0; p2Y = 0; render(); });
+  document.getElementById("pCutoutBtn").addEventListener("click", () => {
+    if (!customBg2Data) return;
+    cutoutOn = !cutoutOn;
+    if (cutoutOn && !cutoutImg2) makeCutout(customBg2Data, cutoutTol, res => { cutoutImg2 = res; render(); });
+    else render();
+  });
+  document.getElementById("pCutoutTol").addEventListener("input", e => {
+    cutoutTol = Number(e.target.value) || 38;
+    if (cutoutOn && customBg2Data) makeCutout(customBg2Data, cutoutTol, res => { cutoutImg2 = res; render(); });
+    else render();
+  });
+
+  document.getElementById("lockP1Btn").addEventListener("click", () => { p1Locked = !p1Locked; render(); });
+  document.getElementById("lockP2Btn").addEventListener("click", () => { p2Locked = !p2Locked; render(); });
+  document.getElementById("lockTxtBtn").addEventListener("click", () => { txtLocked = !txtLocked; render(); });
+  document.getElementById("lockBubBtn").addEventListener("click", () => { bubLocked = !bubLocked; render(); });
+  document.getElementById("qLock1").addEventListener("click", () => { p1Locked = !p1Locked; render(); });
+  document.getElementById("qLock2").addEventListener("click", () => { p2Locked = !p2Locked; render(); });
+  document.getElementById("qLockTxt").addEventListener("click", () => { txtLocked = !txtLocked; render(); });
+  document.getElementById("qLockBub").addEventListener("click", () => { bubLocked = !bubLocked; render(); });
+
+  // Drag 3번 메인 텍스트 블록 (#txtMovable / #txtMovable2 / #txtMovable3 각각 독립 이동!)
+  const layoutDragEl = document.getElementById("posterLayout");
+  let dTxt = "", dTsx = 0, dTsy = 0, dTbx = 0, dTby = 0;
+  function getTxtPos(id) {
+    if (id === "txtMovable2") return [txt2X, txt2Y];
+    if (id === "txtMovable3") return [txt3X, txt3Y];
+    if (id === "txtMovable4") return [txt4X, txt4Y];
+    return [txtX, txtY];
+  }
+  function setTxtPos(id, nx, ny) {
+    if (id === "txtMovable2") { txt2X = nx; txt2Y = ny; }
+    else if (id === "txtMovable3") { txt3X = nx; txt3Y = ny; }
+    else if (id === "txtMovable4") { txt4X = nx; txt4Y = ny; }
+    else { txtX = nx; txtY = ny; }
+  }
+  function applyTxtMove(id) {
+    const mv = document.getElementById(id);
+    if (!mv) return;
+    const [x, y] = getTxtPos(id);
+    mv.style.transform = `translate(${x}px, ${y}px) scale(${txtScale / 100})`;
+  }
+  layoutDragEl.addEventListener("touchstart", e => {
+    const mv = e.target.closest(".txt-movable");
+    if (txtLocked || !mv || e.target.closest(".p-bubble") || !e.touches.length) return;
+    e.preventDefault(); e.stopPropagation();
+    dTxt = mv.id; dTsx = e.touches[0].clientX; dTsy = e.touches[0].clientY;
+    [dTbx, dTby] = getTxtPos(dTxt);
+  }, { passive: false });
+  layoutDragEl.addEventListener("touchmove", e => {
+    if (!dTxt || txtLocked || !e.touches.length) return;
+    e.preventDefault(); e.stopPropagation();
+    const nx = Math.max(-140, Math.min(140, dTbx + (e.touches[0].clientX - dTsx)));
+    const ny = Math.max(-220, Math.min(220, dTby + (e.touches[0].clientY - dTsy)));
+    setTxtPos(dTxt, nx, ny);
+    applyTxtMove(dTxt);
+  }, { passive: false });
+  layoutDragEl.addEventListener("touchend", () => { dTxt = ""; });
+  layoutDragEl.addEventListener("pointerdown", e => {
+    const mv = e.target.closest(".txt-movable");
+    if (e.pointerType === "touch" || txtLocked || !mv || e.target.closest(".p-bubble")) return;
+    e.stopPropagation();
+    dTxt = mv.id; dTsx = e.clientX; dTsy = e.clientY;
+    [dTbx, dTby] = getTxtPos(dTxt);
+    layoutDragEl.setPointerCapture(e.pointerId);
+  });
+  layoutDragEl.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch" || !dTxt || txtLocked) return;
+    const nx = Math.max(-140, Math.min(140, dTbx + (e.clientX - dTsx)));
+    const ny = Math.max(-220, Math.min(220, dTby + (e.clientY - dTsy)));
+    setTxtPos(dTxt, nx, ny);
+    applyTxtMove(dTxt);
+  });
+  layoutDragEl.addEventListener("pointerup", () => { dTxt = ""; });
+
+  // Drag 1번 배경
+  const pBox = document.getElementById("posterBox");
+  let d1 = false, d1sx = 0, d1sy = 0, d1bx = 0, d1by = 0;
+  function applyP1Transform() {
+    const tr = `translate(${p1X}px, ${p1Y}px) scale(${p1Scale / 100})`;
+    const img1 = document.getElementById("customBgImg");
+    const vsImg = document.getElementById("vsCustomImg");
+    if (img1) img1.style.transform = tr;
+    if (vsImg) vsImg.style.transform = tr;
+  }
+  pBox.addEventListener("touchstart", e => {
+    if (p1Locked || !customBgData || e.target.closest("#pImg2Wrap") || e.target.closest(".p-bubble") || !e.touches.length) return;
+    e.preventDefault(); d1 = true; d1sx = e.touches[0].clientX; d1sy = e.touches[0].clientY; d1bx = p1X; d1by = p1Y;
+  }, { passive: false });
+  pBox.addEventListener("touchmove", e => {
+    if (!d1 || p1Locked || !e.touches.length) return;
+    e.preventDefault();
+    p1X = Math.max(-200, Math.min(200, d1bx + (e.touches[0].clientX - d1sx)));
+    p1Y = Math.max(-260, Math.min(260, d1by + (e.touches[0].clientY - d1sy)));
+    applyP1Transform();
+  }, { passive: false });
+  pBox.addEventListener("touchend", () => { d1 = false; });
+  pBox.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch" || p1Locked || !customBgData || e.target.closest("#pImg2Wrap") || e.target.closest(".p-bubble")) return;
+    d1 = true; d1sx = e.clientX; d1sy = e.clientY; d1bx = p1X; d1by = p1Y; pBox.setPointerCapture(e.pointerId);
+  });
+  pBox.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch" || !d1 || p1Locked) return;
+    p1X = Math.max(-200, Math.min(200, d1bx + (e.clientX - d1sx)));
+    p1Y = Math.max(-260, Math.min(260, d1by + (e.clientY - d1sy)));
+    applyP1Transform();
+  });
+  pBox.addEventListener("pointerup", () => { d1 = false; });
+
+  // Drag 2번 스티커
+  const p2WrapEl = document.getElementById("pImg2Wrap");
+  let d2 = false, d2sx = 0, d2sy = 0, d2bx = 0, d2by = 0;
+  p2WrapEl.addEventListener("touchstart", e => {
+    if (p2Locked || !customBg2Data || !e.touches.length) return;
+    e.preventDefault(); e.stopPropagation(); d2 = true;
+    d2sx = e.touches[0].clientX; d2sy = e.touches[0].clientY; d2bx = p2X; d2by = p2Y;
+  }, { passive: false });
+  p2WrapEl.addEventListener("touchmove", e => {
+    if (!d2 || p2Locked || !e.touches.length) return;
+    e.preventDefault(); e.stopPropagation();
+    p2X = Math.max(-180, Math.min(100, d2bx + (e.touches[0].clientX - d2sx)));
+    p2Y = Math.max(-40, Math.min(340, d2by + (e.touches[0].clientY - d2sy)));
+    p2WrapEl.style.transform = `translate(${p2X}px, ${p2Y}px) scale(${p2Scale / 100})`;
+  }, { passive: false });
+  p2WrapEl.addEventListener("touchend", () => { d2 = false; });
+  p2WrapEl.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch" || p2Locked || !customBg2Data) return;
+    e.stopPropagation(); d2 = true; d2sx = e.clientX; d2sy = e.clientY; d2bx = p2X; d2by = p2Y; p2WrapEl.setPointerCapture(e.pointerId);
+  });
+  p2WrapEl.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch" || !d2 || p2Locked) return;
+    p2X = Math.max(-180, Math.min(100, d2bx + (e.clientX - d2sx)));
+    p2Y = Math.max(-40, Math.min(340, d2by + (e.touches ? 0 : e.clientY - d2sy)));
+    p2WrapEl.style.transform = `translate(${p2X}px, ${p2Y}px) scale(${p2Scale / 100})`;
+  });
+  p2WrapEl.addEventListener("pointerup", () => { d2 = false; });
+
+  // 말풍선 컨트롤 + 손가락 드래그
+  document.getElementById("togBubL").addEventListener("click", () => { bubLOn = !bubLOn; render(); });
+  document.getElementById("togBubR").addEventListener("click", () => { bubROn = !bubROn; render(); });
+  document.getElementById("bubLText").addEventListener("input", e => { bubLText = e.target.value; render(); });
+  document.getElementById("bubRText").addEventListener("input", e => { bubRText = e.target.value; render(); });
+  document.getElementById("bubScale").addEventListener("input", e => { bubScale = Number(e.target.value) || 100; render(); });
+  document.getElementById("resetBubBtn").addEventListener("click", () => {
+    bubLX = 18; bubLY = 110; bubRX = 120; bubRY = 175; bubScale = 100; render();
+  });
+
+  let dragBubSide = "", dragBubSX = 0, dragBubSY = 0, dragBubOX = 0, dragBubOY = 0;
+  const bLayerEl = document.getElementById("bubbleLayer");
+  bLayerEl.addEventListener("touchstart", e => {
+    const target = e.target.closest(".p-bubble");
+    if (!target || !e.touches.length) return;
+    e.preventDefault(); e.stopPropagation();
+    dragBubSide = target.dataset.side;
+    dragBubSX = e.touches[0].clientX; dragBubSY = e.touches[0].clientY;
+    dragBubOX = dragBubSide === "L" ? bubLX : bubRX;
+    dragBubOY = dragBubSide === "L" ? bubLY : bubRY;
+  }, { passive: false });
+  bLayerEl.addEventListener("touchmove", e => {
+    if (!dragBubSide || !e.touches.length) return;
+    e.preventDefault(); e.stopPropagation();
+    const nx = dragBubOX + (e.touches[0].clientX - dragBubSX);
+    const ny = dragBubOY + (e.touches[0].clientY - dragBubSY);
+    if (dragBubSide === "L") { bubLX = nx; bubLY = ny; }
+    else { bubRX = nx; bubRY = ny; }
+    const el = document.querySelector(`.p-bubble[data-side="${dragBubSide}"]`);
+    if (el) { el.style.left = nx + "px"; el.style.top = ny + "px"; }
+  }, { passive: false });
+  bLayerEl.addEventListener("touchend", () => { dragBubSide = ""; });
+  bLayerEl.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch") return;
+    const target = e.target.closest(".p-bubble");
+    if (!target) return;
+    dragBubSide = target.dataset.side;
+    dragBubSX = e.clientX; dragBubSY = e.clientY;
+    dragBubOX = dragBubSide === "L" ? bubLX : bubRX;
+    dragBubOY = dragBubSide === "L" ? bubLY : bubRY;
+    target.setPointerCapture(e.pointerId);
+    e.stopPropagation();
+  });
+  bLayerEl.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch" || !dragBubSide) return;
+    const nx = dragBubOX + (e.clientX - dragBubSX);
+    const ny = dragBubOY + (e.clientY - dragBubSY);
+    if (dragBubSide === "L") { bubLX = nx; bubLY = ny; }
+    else { bubRX = nx; bubRY = ny; }
+    const el = document.querySelector(`.p-bubble[data-side="${dragBubSide}"]`);
+    if (el) { el.style.left = nx + "px"; el.style.top = ny + "px"; }
+    e.stopPropagation();
+  });
+  bLayerEl.addEventListener("pointerup", () => { dragBubSide = ""; });
+
+  document.getElementById("txtScale").addEventListener("input", e => {
+    txtScale = Number(e.target.value) || 100;
+    render();
+  });
+  document.getElementById("resetTxtScale").addEventListener("click", () => {
+    txtScale = 100; txtX = 0; txtY = 0; txt2X = 0; txt2Y = 0; txt3X = 0; txt3Y = 0; txt4X = 0; txt4Y = 0;
+    render();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    const p = PRESETS[state.tpl] || PRESETS.senior;
+    state.v1 = p.v1; state.v2 = p.v2; state.v3 = p.v3; state.v4 = p.v4; state.v5 = p.v5;
+    customBgData = ""; customBg2Data = ""; cutoutImg2 = ""; cutoutOn = false;
+    p1Scale = 100; p1X = 0; p1Y = 0; p2Scale = 100; p2X = 0; p2Y = 0; txtScale = 100;
+    save();
+    render();
+  });
+
+  ["pipeScript", "pipeBlog", "pipeYoutube"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const saved = localStorage.getItem("kdk_916_" + id);
+    if (saved !== null) el.checked = saved === "1";
+    el.addEventListener("change", () => localStorage.setItem("kdk_916_" + id, el.checked ? "1" : "0"));
+  });
+  const noteEl = document.getElementById("pipeNote");
+  if (noteEl) {
+    noteEl.value = localStorage.getItem("kdk_916_pipeNote") || "";
+    noteEl.addEventListener("input", () => localStorage.setItem("kdk_916_pipeNote", noteEl.value));
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

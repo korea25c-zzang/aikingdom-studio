@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ai KingDom 스튜디오</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #eef2f9;
+    --text: #0f172a;
+    --muted: #526077;
+    --border: #dbe3f0;
+    --royal: #1d4ed8;
+    --royal-soft: rgba(29, 78, 216, 0.12);
+    --gold: #eab308;
+    --gold-bright: #facc15;
+    --red: #dc2626;
+    --emerald: #059669;
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2640;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #26334d;
+      --royal: #3b82f6;
+      --royal-soft: rgba(59, 130, 246, 0.18);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 820px) {
+    .wrap {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+    .preview-panel {
+      grid-column: 1;
+      grid-row: 1 / span 4;
+    }
+  }
+  .col { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+
+  /* Header */
+  .topbar {
+    max-width: 1080px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+    color: #fff;
+    font-family: "Black Han Sans", Do Hyeon, sans-serif;
+    font-size: 20px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 2px solid var(--gold-bright);
+  }
+  .brand-title {
+    font-family: "Do Hyeon", sans-serif;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .status-pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--royal-soft);
+    color: var(--royal);
+    white-space: nowrap;
+  }
+
+  /* Card */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .panel-title {
+    font-family: "Do Hyeon", sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.01em;
+  }
+  .panel-hint {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .preview-panel.pinned {
+    position: sticky;
+    top: 8px;
+    z-index: 15;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.25);
+  }
+  .preview-panel.floating {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    max-width: 520px;
+    margin: 0 auto;
+    z-index: 25;
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.4);
+  }
+  .drag-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    margin: -6px -6px 8px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .drag-bar:active { cursor: grabbing; }
+  .drag-grip {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .pin-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pin-btn.active {
+    background: var(--royal);
+    color: #fff;
+    border-color: var(--royal);
+  }
+
+  /* Live Preview Stage */
+  .stage {
+    background: #090d16;
+    border-radius: 14px;
+    padding: 12px;
+    border: 1px solid #1e293b;
+  }
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: radial-gradient(circle at 75% 45%, #1e293b 0%, #090d16 70%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: aspect-ratio 0.25s ease;
+    border: 2px solid var(--theme-accent, #1d4ed8);
+  }
+  .canvas-box.vertical {
+    aspect-ratio: 9 / 16;
+    max-width: 195px;
+    margin: 0 auto;
+  }
+  .preview-panel.collapsed .stage {
+    display: none;
+  }
+  .canvas-custom-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #090d16;
+    z-index: 0;
+    transform-origin: center center;
+    transition: transform 0.05s linear;
+  }
+  .canvas-box.has-bg1 .stage-mid,
+  .canvas-box.has-bg1 .stage-bot,
+  .canvas-box.has-bg1 .slogan-bar {
+    pointer-events: none;
+  }
+  .canvas-box.has-bg1 {
+    touch-action: none;
+    cursor: grab;
+  }
+  .canvas-box.has-bg1:active { cursor: grabbing; }
+  .canvas-custom-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(9,13,22,0.85) 0%, rgba(9,13,22,0.55) 55%, rgba(9,13,22,0.25) 100%);
+    z-index: 1;
+    display: none;
+  }
+  .actor-photo-wrap {
+    position: absolute;
+    right: 14px;
+    top: 28px;
+    width: 96px;
+    height: 96px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid var(--gold-bright);
+    display: none;
+    background: rgba(9,13,22,0.75);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.7);
+    z-index: 4;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+  }
+  .actor-photo-wrap:active { cursor: grabbing; }
+  .actor-photo-wrap.cutout {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .canvas-actor-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .slogan-bar {
+    background: linear-gradient(90deg, rgba(250,204,21,0.96), rgba(234,179,8,0.96));
+    color: #090d16;
+    font-size: 10px;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 8px;
+    letter-spacing: -0.02em;
+    z-index: 3;
+  }
+  .slogan-bar.hidden { display: none; }
+
+  .stage-mid {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .canvas-box.vertical .stage-mid {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+  /* Classic Poster / Versus Modes */
+  .canvas-box.poster-style {
+    background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 46%, #0f172a 100%);
+  }
+  .canvas-box.poster-style .stage-mid {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 18px 10px 10px;
+  }
+  .canvas-box.poster-style .copy-area {
+    max-width: 100%;
+    margin-top: 8px;
+  }
+  .canvas-box.poster-style .copy-main {
+    font-size: 20px;
+    color: #fde047;
+    -webkit-text-stroke: 0.6px #0f172a;
+  }
+  .canvas-box.poster-style .price-tag {
+    display: block;
+    width: 100%;
+    transform: none;
+    background: linear-gradient(90deg, #dc2626, #b91c1c);
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 6px;
+  }
+  .canvas-box.versus-style {
+    background: #0b0f17;
+  }
+  .canvas-box.versus-style .stage-mid {
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+    padding: 18px 10px 10px;
+  }
+  .canvas-box.versus-style .copy-area {
+    max-width: 100%;
+    margin-top: 10px;
+  }
+  .canvas-box.versus-style .copy-main {
+    font-size: 19px;
+    color: #fef08a;
+  }
+  .canvas-box.versus-style .actor-card {
+    width: 100%;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 1.5px solid #facc15;
+    padding: 10px 8px;
+  }
+
+  .wm-top-right {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-family: "Barlow Condensed", "JetBrains Mono", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.72);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  .sig-badge {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    background: var(--theme-accent, #1d4ed8);
+    color: #fff;
+    font-family: "Black Han Sans", sans-serif;
+    font-size: 13px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+
+  .copy-area {
+    max-width: 60%;
+    z-index: 2;
+    margin-top: 14px;
+  }
+  .canvas-box.vertical .copy-area {
+    max-width: 100%;
+    margin-top: 18px;
+  }
+  .copy-main {
+    font-family: "Black Han Sans", "Do Hyeon", sans-serif;
+    font-size: clamp(20px, 3.8vw, 29px);
+    line-height: 1.18;
+    word-break: keep-all;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.75);
+  }
+  .copy-main .hl {
+    color: var(--gold-bright);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+  .price-tag {
+    display: inline-block;
+    margin-top: 8px;
+    background: #dc2626;
+    color: #fff;
+    font-weight: 800;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    transform: rotate(-3deg);
+    box-shadow: 0 4px 10px rgba(220,38,38,0.45);
+  }
+
+  .actor-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 12px;
+    padding: 8px 10px;
+    min-width: 106px;
+    z-index: 2;
+  }
+  .speech-bubble {
+    background: #ffffff;
+    color: #0f172a;
+    font-family: "Do Hyeon", Pretendard, sans-serif;
+    font-size: 11.5px;
+    line-height: 1.2;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1.5px solid #0f172a;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+    max-width: 130px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .speech-bubble.top { margin-bottom: 5px; }
+  .speech-bubble.mid { margin-top: 4px; background: #fef08a; }
+  .speech-bubble.bot { margin-top: 4px; }
+  .speech-bubble.hidden { display: none; }
+  .actor-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .actor-svg { width: 42px; height: 42px; }
+  .actor-svg svg { width: 100%; height: 100%; }
+  .actor-name {
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 4px;
+    color: #e2e8f0;
+  }
+
+  .stage-bot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    font-size: 10px;
+    z-index: 2;
+  }
+  .clover-chip {
+    background: linear-gradient(90deg, #facc15, #f59e0b);
+    color: #090d16;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .clover-chip.hidden { opacity: 0.22; text-decoration: line-through; }
+  .time-safe {
+    font-family: "JetBrains Mono", monospace;
+    background: rgba(0,0,0,0.75);
+    color: #cbd5e1;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px dashed rgba(255,255,255,0.25);
+  }
+
+  /* Controls */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tpl-btn, .chip-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 11px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .tpl-btn:hover, .chip-btn:hover { border-color: var(--royal); }
+  .tpl-btn.active, .chip-btn.active {
+    border-color: var(--royal);
+    background: var(--royal-soft);
+    box-shadow: inset 0 0 0 1px var(--royal);
+  }
+  .tpl-name { font-weight: 700; font-size: 13px; display: block; }
+  .tpl-desc { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .chip-btn {
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--royal);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    background: var(--surface-2);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .toggle-row:last-child { margin-bottom: 0; }
+  .toggle-row input { width: 18px; height: 18px; accent-color: var(--royal); }
+
+  /* Script Output */
+  .spec-box {
+    font-family: "JetBrains Mono", Pretendard, monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Bottom Action Bar */
+  .dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    z-index: 20;
+  }
+  .dock-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .btn-primary {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--royal);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 14.5px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .toast {
+    font-size: 12px;
+    color: var(--emerald);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge" id="brandBadge">Ai</div>
+    <div style="min-width:0">
+      <div class="brand-title">Ai KingDom 스튜디오</div>
+      <div class="brand-sub">B.기획 · 우리만의 창의적 영상·템플릿 제작기 (v1 시안)</div>
+    </div>
+  </div>
+  <span class="status-pill" id="saveBadge">LOCAL SAVED</span>
+</header>
+
+<main class="wrap">
+  <!-- 1. 포맷 · 템플릿 선택 -->
+  <section class="panel">
+    <div class="panel-head">
+      <span class="panel-title">1. 영상 포맷 · 템플릿 선택</span>
+    </div>
+    <div class="grid-2" id="tplGrid">
+      <button type="button" class="tpl-btn" data-tpl="twist169">
+        <span class="tpl-name">🎭 반전 재미형 16:9</span>
+        <span class="tpl-desc">유튜브 본진 · 사투리 티키타카</span>
+      </button>
+      <button type="button" class="tpl-btn" data-tpl="coupang169">
+        <span class="tpl-name">🛒 쿠팡 1분 롱폼</span>
+        <span class="tpl-desc">50대+ 후기 · 제스파 찜질기</span>
+      </button>
+      <button type="button" class="tpl-btn" data-tpl="suyeong169">
+        <span class="tpl-name">🏛️ 수영구 16:9 롱폼</span>
+        <span class="tpl-desc">만개의 캔들 · 하단 골드 슬로건</span>
+      </button>
+      <button type="button" class="tpl-btn" data-tpl="kmong169">
+        <span class="tpl-name">📖 크몽 550원 홍보</span>
+        <span class="tpl-desc">스토리텔링 · 악덕 회장님 편</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 실시간 미리보기 (1번과 2번 사이 원위치) -->
+  <section class="panel preview-panel" id="previewPanel">
+    <div class="drag-bar" id="dragBar">
+      <span class="drag-grip">☰ 꾹 눌러 위아래 이동</span>
+      <div style="display:flex;gap:5px;align-items:center">
+        <button type="button" class="pin-btn" id="foldBtn">접기</button>
+        <button type="button" class="pin-btn" id="pinBtn">📌 고정 OFF</button>
+        <button type="button" class="pin-btn" id="resetPosBtn">원위치</button>
+      </div>
+    </div>
+    <div class="panel-head">
+      <span class="panel-title">📺 실시간 썸네일 · 화면 미리보기</span>
+      <span class="panel-hint" id="ratioLabel">16:9 (1280×720)</span>
+    </div>
+
+    <div class="stage">
+      <div class="canvas-box" id="canvasBox">
+        <img id="canvasBg1" class="canvas-custom-bg" style="display:none" alt="1번 배경">
+        <div class="canvas-custom-overlay" id="canvasOverlay"></div>
+        <div class="actor-photo-wrap" id="actorPhotoWrap">
+          <img id="canvasBg2" class="canvas-actor-photo" alt="2번 인물">
+        </div>
+        <div class="slogan-bar" id="sloganBar">구독·좋아요가 대한민국 경제와 외화가 됩니다.</div>
+
+        <div class="stage-mid">
+          <div class="sig-badge" id="sigBadge">B</div>
+          <div class="wm-top-right" id="wmText">PLANNING BY B</div>
+
+          <div class="copy-area">
+            <div class="copy-main" id="previewCopy"></div>
+            <div class="price-tag" id="previewTag"></div>
+          </div>
+
+          <div class="actor-card">
+            <div class="speech-bubble top" id="bubbleTop">우~와!</div>
+            <div id="actorSvg" class="actor-row"></div>
+            <div class="actor-name" id="actorLabel">악바리 · 정봉</div>
+            <div class="speech-bubble bot" id="bubbleBot">저게 뭐꼬?</div>
+            <div class="speech-bubble mid" id="bubbleMid"></div>
+          </div>
+        </div>
+
+        <div class="stage-bot">
+          <span class="clover-chip" id="cloverChip">🍀 마지막 15초 골든 클로버</span>
+          <span class="time-safe">00:52 (여백)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 내 PC/폰 사진 넣기 (1이미지, 2이미지) -->
+  <section class="panel">
+    <div class="panel-head">
+      <span class="panel-title">🖼️ 내 PC/폰 사진 넣기 (1이미지, 2이미지)</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px">1번 이미지 (전체 배경 / 메인 상품)</label>
+        <div style="display:flex;gap:8px">
+          <label class="btn-secondary" style="flex:1;cursor:pointer;text-align:center;background:var(--royal);color:#fff;border-color:var(--royal)">
+            📁 1번 이미지 선택
+            <input type="file" id="fileImg1" accept="image/*" style="display:none">
+          </label>
+          <button type="button" class="btn-secondary" id="clearImg1">제거</button>
+        </div>
+        <div id="bg1Controls" style="display:none;margin-top:8px;padding:10px;background:var(--surface-2);border-radius:10px;border:1px solid var(--border)">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px">
+            <span>🔍 크기 (<span id="bg1ScaleVal">100</span>%) · 화면을 끌어 구도 이동</span>
+            <button type="button" class="pin-btn" id="resetBg1Pos">구도 초기화</button>
+          </div>
+          <input type="range" id="bg1Scale" min="50" max="250" value="100" style="width:100%;accent-color:var(--royal)">
+        </div>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px">2번 이미지 (인물 / 보조 컷)</label>
+        <div style="display:flex;gap:8px">
+          <label class="btn-secondary" style="flex:1;cursor:pointer;text-align:center;background:var(--royal);color:#fff;border-color:var(--royal)">
+            📁 2번 이미지 선택
+            <input type="file" id="fileImg2" accept="image/*" style="display:none">
+          </label>
+          <button type="button" class="btn-secondary" id="clearImg2">제거</button>
+        </div>
+        <div id="bg2Controls" style="display:none;margin-top:8px;padding:10px;background:var(--surface-2);border-radius:10px;border:1px solid var(--border)">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px">
+            <span>🔍 2번 크기 (<span id="bg2ScaleVal">100</span>%) · 사진 끌어 이동</span>
+            <button type="button" class="pin-btn" id="resetBg2Pos">구도 초기화</button>
+          </div>
+          <input type="range" id="bg2Scale" min="50" max="250" value="100" style="width:100%;accent-color:var(--royal)">
+          <div style="display:flex;align-items:center;gap:6px;margin-top:8px">
+            <button type="button" class="pin-btn" id="cutoutBtn" style="flex:1;padding:6px 8px">✂️ 배경 누끼 따기 OFF</button>
+          </div>
+          <div id="cutoutTolWrap" style="display:none;margin-top:6px">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:3px">누끼 민감도 (<span id="cutoutTolVal">38</span>) — 모서리 색 기준 제거</div>
+            <input type="range" id="cutoutTol" min="10" max="95" value="38" style="width:100%;accent-color:var(--emerald)">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 카피 · 반전 포인트 꾸미기 -->
+  <section class="panel">
+    <div class="panel-head">
+      <span class="panel-title">3. 카피 · 반전 포인트 꾸미기</span>
+      <span class="toast" id="toastMsg"></span>
+    </div>
+    <div style="margin-bottom:10px;padding:10px;background:var(--surface-2);border-radius:10px;border:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px">
+        <span>🔠 카피 글자 크기 (<span id="copyScaleVal">100</span>%)</span>
+        <button type="button" class="pin-btn" id="resetCopyScale">기본 크기</button>
+      </div>
+      <input type="range" id="copyScale" min="70" max="150" value="100" style="width:100%;accent-color:var(--gold)">
+    </div>
+    <div class="field">
+      <label for="inputCopy">메인 썸네일 카피 (12자 내외 권장)</label>
+      <input id="inputCopy" type="text" maxlength="32" placeholder="예: 너무 정직해서 욕먹었습니다">
+    </div>
+    <div class="field">
+      <label for="inputHighlight">강조할 핵심 단어 (골드 색상 포인트)</label>
+      <input id="inputHighlight" type="text" maxlength="10" placeholder="예: 욕">
+    </div>
+    <div class="field">
+      <label for="inputTag">미니 태그 (가격·수치·후킹)</label>
+      <input id="inputTag" type="text" maxlength="24" placeholder="예: 35,400원 실화?">
+    </div>
+    <div class="field">
+      <label for="inputWm">영문 워터마크</label>
+      <input id="inputWm" type="text" maxlength="24" placeholder="예: PLANNING BY B">
+    </div>
+  </section>
+
+  <!-- 4. 캐릭터 · 성우 · 테마 색상 -->
+  <section class="panel">
+    <div class="panel-head">
+      <span class="panel-title">3. 캐릭터 · 성우 · 테마 색상</span>
+    </div>
+    <div class="field">
+      <label>주연 캐릭터 · 인물 (여러 개 동시 선택 가능)</label>
+      <div class="chip-row" id="charRow">
+        <button type="button" class="chip-btn" data-char="악바리">🐊 악바리</button>
+        <button type="button" class="chip-btn" data-char="왕눈이">🐸 왕눈이</button>
+        <button type="button" class="chip-btn" data-char="해남이">🥬 해남이</button>
+        <button type="button" class="chip-btn" data-char="남성AI">👨 남성 모델</button>
+        <button type="button" class="chip-btn" data-char="여성AI">👩 여성 모델</button>
+      </div>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>타입캐스트 유료 성우</label>
+      <div class="chip-row" id="voiceRow">
+        <button type="button" class="chip-btn" data-voice="정봉(사투리)">🎙️ 정봉(사투리)</button>
+        <button type="button" class="chip-btn" data-voice="정봉+덕환+다은">🎭 3인 티키타카</button>
+        <button type="button" class="chip-btn" data-voice="종대(리뷰)">🛒 종대(리뷰)</button>
+        <button type="button" class="chip-btn" data-voice="용식(중후)">📻 용식(중후)</button>
+      </div>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>팀 시그니처 컬러</label>
+      <div class="chip-row" id="colorRow">
+        <button type="button" class="chip-btn" data-color="#1d4ed8">🔵 로열 블루 (B)</button>
+        <button type="button" class="chip-btn" data-color="#d97706">🟡 골드 (Ai KingDom)</button>
+        <button type="button" class="chip-btn" data-color="#059669">🟢 에메랄드 (로컬)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 공통 필수 요소 -->
+  <section class="panel">
+    <div class="panel-head">
+      <span class="panel-title">4. 공통 필수 요소</span>
+    </div>
+    <label class="toggle-row">
+      <span>캐릭터 말풍선 노출 (왕눈이·배추·악바리)</span>
+      <input type="checkbox" id="chkSpeech">
+    </label>
+    <div id="speechFields" style="margin-top:8px">
+      <div class="field">
+        <label for="inputSpeech1">🐸 왕눈이 말풍선 글자</label>
+        <input id="inputSpeech1" type="text" maxlength="20" placeholder="예: 우~와!">
+      </div>
+      <div class="field">
+        <label for="inputSpeech2">🥬 배추(해남이) 말풍선 글자</label>
+        <input id="inputSpeech2" type="text" maxlength="20" placeholder="예: 저게 뭐꼬?">
+      </div>
+      <div class="field">
+        <label for="inputSpeech3">🐊 악바리 말풍선 글자</label>
+        <input id="inputSpeech3" type="text" maxlength="20" placeholder="예: 진짜 실화냐?">
+      </div>
+    </div>
+    <label class="toggle-row" style="margin-top:10px">
+      <span>상단 공식 슬로건 바 상시 노출</span>
+      <input type="checkbox" id="chkSlogan">
+    </label>
+    <label class="toggle-row">
+      <span>마지막 15초 골든 클로버 배지</span>
+      <input type="checkbox" id="chkClover">
+    </label>
+  </section>
+
+  <!-- 6. 원클릭 자동 실행 파이프라인 -->
+  <section class="panel">
+    <div class="panel-head">
+      <span class="panel-title">5. 🚀 체크한 대로 실장님이 바로 진행하기</span>
+    </div>
+    <label class="toggle-row">
+      <span>✍️ 시나리오 · 성우 대본 쓰기</span>
+      <input type="checkbox" id="pipeScript" checked>
+    </label>
+    <label class="toggle-row">
+      <span>📝 블로그 자동 글 올리기 (korea24c)</span>
+      <input type="checkbox" id="pipeBlog">
+    </label>
+    <label class="toggle-row">
+      <span>📺 유튜브 자동 배포 (@goodlife4066)</span>
+      <input type="checkbox" id="pipeYoutube" checked>
+    </label>
+    <div class="field" style="margin-top:8px">
+      <label for="pipeNote">💬 실장님께 전달할 소재/지시 메모 (선택)</label>
+      <input id="pipeNote" type="text" maxlength="80" placeholder="예: 타입캐스트 정봉·다은 성우로 재밌게 써주세요">
+    </div>
+  </section>
+</main>
+
+<div class="dock">
+  <div class="dock-inner">
+    <button type="button" class="btn-secondary" id="resetBtn">초기화</button>
+    <a class="btn-primary" href="prompt:Ai KingDom 스튜디오 미니앱에서 고른 설정으로 새 영상 시안 제작해 주세요.">
+      🎬 이 설정으로 실장님께 제작 맡기기
+    </a>
+  </div>
+</div>
+
+<script>
+(function() {
+  const DEFAULTS = {
+    tpl: "twist169",
+    copy: "너무 정직해서 욕먹었습니다",
+    highlight: "욕",
+    tag: "50대+ 만족도 1위",
+    wm: "PLANNING BY B",
+    char: "악바리",
+    voice: "정봉+덕환+다은",
+    color: "#1d4ed8",
+    slogan: "1",
+    clover: "1",
+    speech: "1",
+    speech1: "우~와!",
+    speech2: "저게 뭐꼬?",
+    speech3: "",
+    copyScale: "100"
+  };
+
+  const TPL_PRESETS = {
+    twist169: { copy: "너무 정직해서 욕먹었습니다", highlight: "욕", tag: "우리만의 반전 공식", char: "악바리", voice: "정봉+덕환+다은" },
+    coupang169: { copy: "50대 이상이 제일 많이 샀다", highlight: "제일", tag: "35,400원 실화?", char: "악바리", voice: "종대(리뷰)" },
+    suyeong169: { copy: "단 1만개의 캔들 콘서트?!", highlight: "1만개", tag: "부산 수영사적공원", char: "악바리", voice: "정봉(사투리)" },
+    kmong169: { copy: "한 달 550원 AI 비서 실화?", highlight: "550원", tag: "66세 악덕 회장님 편", char: "해남이", voice: "정봉+덕환+다은" }
+  };
+
+  const KEY_PREFIX = "kdk_studio_";
+  function getVal(k) {
+    const v = localStorage.getItem(KEY_PREFIX + k);
+    return v !== null ? v : DEFAULTS[k];
+  }
+  function setVal(k, v) {
+    localStorage.setItem(KEY_PREFIX + k, String(v));
+    flashSaved();
+  }
+  function flashSaved() {
+    const el = document.getElementById("saveBadge");
+    el.textContent = "SAVED ✓";
+    setTimeout(() => { el.textContent = "LOCAL SAVED"; }, 900);
+  }
+
+  function actorSvgMarkup(char) {
+    if (char === "왕눈이") {
+      return '<svg viewBox="0 0 64 64" width="54" height="54"><circle cx="32" cy="36" r="20" fill="#22c55e"/><circle cx="22" cy="18" r="8" fill="#4ade80"/><circle cx="42" cy="18" r="8" fill="#4ade80"/><circle cx="22" cy="18" r="4" fill="#0f172a"/><circle cx="42" cy="18" r="4" fill="#0f172a"/><path d="M22 40 Q32 48 42 40" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+    }
+    if (char === "해남이") {
+      return '<svg viewBox="0 0 64 64" width="54" height="54"><ellipse cx="32" cy="34" rx="18" ry="22" fill="#a3e635"/><path d="M20 20 Q32 10 44 20" stroke="#4d7c0f" stroke-width="3" fill="none"/><circle cx="25" cy="32" r="3" fill="#0f172a"/><circle cx="39" cy="32" r="3" fill="#0f172a"/><path d="M26 42 Q32 46 38 42" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+    }
+    if (char === "남성AI" || char === "실사AI") {
+      return '<svg viewBox="0 0 64 64" width="54" height="54"><circle cx="32" cy="24" r="12" fill="#fde68a"/><path d="M20 20 Q32 10 44 20" stroke="#1e293b" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 54 C14 40 50 40 50 54" fill="#3b82f6"/><circle cx="28" cy="24" r="2" fill="#0f172a"/><circle cx="36" cy="24" r="2" fill="#0f172a"/><circle cx="32" cy="30" r="2.5" fill="#dc2626"/></svg>';
+    }
+    if (char === "여성AI") {
+      return '<svg viewBox="0 0 64 64" width="54" height="54"><path d="M16 32 Q16 10 32 10 Q48 10 48 32 L48 42 L16 42 Z" fill="#451a03"/><circle cx="32" cy="25" r="11" fill="#fde68a"/><path d="M14 54 C14 40 50 40 50 54" fill="#ec4899"/><circle cx="28" cy="25" r="2" fill="#0f172a"/><circle cx="36" cy="25" r="2" fill="#0f172a"/><circle cx="32" cy="31" r="2.5" fill="#dc2626"/></svg>';
+    }
+    return '<svg viewBox="0 0 64 64" width="54" height="54"><rect x="12" y="18" width="40" height="30" rx="12" fill="#16a34a"/><circle cx="23" cy="26" r="4" fill="#fff"/><circle cx="41" cy="26" r="4" fill="#fff"/><circle cx="23" cy="26" r="2" fill="#0f172a"/><circle cx="41" cy="26" r="2" fill="#0f172a"/><path d="M20 39 L26 35 L32 39 L38 35 L44 39" stroke="#facc15" stroke-width="2.5" fill="none"/></svg>';
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  function render() {
+    const tpl = getVal("tpl");
+    const copy = getVal("copy");
+    const hl = getVal("highlight").trim();
+    const tag = getVal("tag");
+    const wm = getVal("wm");
+    const charsRaw = getVal("char");
+    const chars = charsRaw.split(",").map(s => s.trim()).filter(Boolean);
+    if (!chars.length) chars.push("악바리");
+    const voice = getVal("voice");
+    const color = getVal("color");
+    const sloganOn = getVal("slogan") === "1";
+    const cloverOn = getVal("clover") === "1";
+    const speechOn = getVal("speech") === "1";
+    const speech1 = getVal("speech1");
+    const speech2 = getVal("speech2");
+    const speech3 = getVal("speech3");
+
+    // Photos 1 & 2
+    const canvasEl = document.getElementById("canvasBox");
+    const bg1 = document.getElementById("canvasBg1");
+    const overlay = document.getElementById("canvasOverlay");
+    const bg1Ctrl = document.getElementById("bg1Controls");
+    const bg2Wrap = document.getElementById("actorPhotoWrap");
+    const bg2 = document.getElementById("canvasBg2");
+    const bg2Ctrl = document.getElementById("bg2Controls");
+    const actorSvg = document.getElementById("actorSvg");
+
+    if (customImg1) {
+      bg1.src = customImg1;
+      bg1.style.display = "block";
+      bg1.style.transform = `translate(${bg1X}px, ${bg1Y}px) scale(${bg1Scale / 100})`;
+      overlay.style.display = "block";
+      canvasEl.classList.add("has-bg1");
+      bg1Ctrl.style.display = "block";
+      document.getElementById("bg1ScaleVal").textContent = bg1Scale;
+      document.getElementById("bg1Scale").value = bg1Scale;
+    } else {
+      bg1.style.display = "none";
+      overlay.style.display = "none";
+      canvasEl.classList.remove("has-bg1");
+      bg1Ctrl.style.display = "none";
+    }
+
+    if (customImg2) {
+      bg2.src = (cutoutOn && cutoutImg2) ? cutoutImg2 : customImg2;
+      bg2Wrap.classList.toggle("cutout", cutoutOn);
+      bg2Wrap.style.transform = `translate(${bg2X}px, ${bg2Y}px) scale(${bg2Scale / 100})`;
+      bg2Wrap.style.display = "block";
+      bg2Ctrl.style.display = "block";
+      document.getElementById("bg2ScaleVal").textContent = bg2Scale;
+      document.getElementById("bg2Scale").value = bg2Scale;
+      document.getElementById("cutoutBtn").classList.toggle("active", cutoutOn);
+      document.getElementById("cutoutBtn").textContent = cutoutOn ? "✂️ 누끼 따기 ON (배경 투명)" : "✂️ 배경 누끼 따기 OFF";
+      document.getElementById("cutoutTolWrap").style.display = cutoutOn ? "block" : "none";
+      document.getElementById("cutoutTolVal").textContent = cutoutTol;
+      actorSvg.style.display = "none";
+    } else {
+      bg2Wrap.style.display = "none";
+      bg2Ctrl.style.display = "none";
+      actorSvg.style.display = "flex";
+    }
+
+    const canvas = document.getElementById("canvasBox");
+    canvas.classList.remove("vertical", "poster-style", "versus-style");
+    canvas.style.setProperty("--theme-accent", color);
+    document.getElementById("ratioLabel").textContent = "16:9 유튜브 본진 (1280×720)";
+
+    document.getElementById("sloganBar").classList.toggle("hidden", !sloganOn);
+    document.getElementById("cloverChip").classList.toggle("hidden", !cloverOn);
+    document.getElementById("wmText").textContent = wm || "PLANNING BY B";
+    document.getElementById("sigBadge").style.background = color;
+    document.getElementById("brandBadge").style.background = color;
+
+    let copyHtml = escapeHtml(copy);
+    if (hl && copy.includes(hl)) {
+      const safeHl = escapeHtml(hl);
+      copyHtml = copyHtml.replace(safeHl, '<span class="hl">' + safeHl + '</span>');
+    }
+    const copyEl = document.getElementById("previewCopy");
+    copyEl.innerHTML = copyHtml;
+    const cScale = Number(getVal("copyScale")) || 100;
+    copyEl.style.zoom = cScale / 100;
+    document.getElementById("copyScaleVal").textContent = cScale;
+    document.getElementById("copyScale").value = cScale;
+    const tagEl = document.getElementById("previewTag");
+    tagEl.textContent = tag;
+    tagEl.style.display = tag.trim() ? "inline-block" : "none";
+
+    document.getElementById("actorSvg").innerHTML = chars.map(c => `<div class="actor-svg">${actorSvgMarkup(c)}</div>`).join("");
+    document.getElementById("actorLabel").textContent = chars.join("+") + " · " + voice;
+
+    const bTop = document.getElementById("bubbleTop");
+    const bBot = document.getElementById("bubbleBot");
+    const bMid = document.getElementById("bubbleMid");
+    bTop.textContent = speech1;
+    bBot.textContent = speech2;
+    bMid.textContent = speech3;
+    bTop.classList.toggle("hidden", !speechOn || !speech1.trim());
+    bBot.classList.toggle("hidden", !speechOn || !speech2.trim());
+    bMid.classList.toggle("hidden", !speechOn || !speech3.trim());
+
+    // Sync inputs
+    document.getElementById("inputCopy").value = copy;
+    document.getElementById("inputHighlight").value = hl;
+    document.getElementById("inputTag").value = tag;
+    document.getElementById("inputWm").value = wm;
+    document.getElementById("chkSlogan").checked = sloganOn;
+    document.getElementById("chkClover").checked = cloverOn;
+    document.getElementById("chkSpeech").checked = speechOn;
+    document.getElementById("inputSpeech1").value = speech1;
+    document.getElementById("inputSpeech2").value = speech2;
+    document.getElementById("inputSpeech3").value = speech3;
+    document.getElementById("speechFields").style.display = speechOn ? "block" : "none";
+
+    document.querySelectorAll("[data-tpl]").forEach(b => b.classList.toggle("active", b.dataset.tpl === tpl));
+    document.querySelectorAll("[data-char]").forEach(b => b.classList.toggle("active", chars.includes(b.dataset.char)));
+    document.querySelectorAll("[data-voice]").forEach(b => b.classList.toggle("active", b.dataset.voice === voice));
+    document.querySelectorAll("[data-color]").forEach(b => b.classList.toggle("active", b.dataset.color === color));
+  }
+
+  document.querySelectorAll("[data-tpl]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const t = btn.dataset.tpl;
+      const p = TPL_PRESETS[t];
+      setVal("tpl", t);
+      if (p) {
+        setVal("copy", p.copy);
+        setVal("highlight", p.highlight);
+        setVal("tag", p.tag);
+        setVal("char", p.char);
+        setVal("voice", p.voice);
+      }
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-char]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.char;
+      let list = getVal("char").split(",").map(s => s.trim()).filter(Boolean);
+      if (list.includes(target)) {
+        if (list.length > 1) list = list.filter(x => x !== target);
+      } else {
+        list.push(target);
+      }
+      setVal("char", list.join(","));
+      render();
+    });
+  });
+  document.querySelectorAll("[data-voice]").forEach(btn => {
+    btn.addEventListener("click", () => { setVal("voice", btn.dataset.voice); render(); });
+  });
+  document.querySelectorAll("[data-color]").forEach(btn => {
+    btn.addEventListener("click", () => { setVal("color", btn.dataset.color); render(); });
+  });
+
+  document.getElementById("copyScale").addEventListener("input", e => { setVal("copyScale", e.target.value); render(); });
+  document.getElementById("resetCopyScale").addEventListener("click", () => { setVal("copyScale", "100"); render(); });
+  document.getElementById("inputCopy").addEventListener("input", e => { setVal("copy", e.target.value); render(); });
+  document.getElementById("inputHighlight").addEventListener("input", e => { setVal("highlight", e.target.value); render(); });
+  document.getElementById("inputTag").addEventListener("input", e => { setVal("tag", e.target.value); render(); });
+  document.getElementById("inputWm").addEventListener("input", e => { setVal("wm", e.target.value); render(); });
+  document.getElementById("chkSlogan").addEventListener("change", e => { setVal("slogan", e.target.checked ? "1" : "0"); render(); });
+  document.getElementById("chkClover").addEventListener("change", e => { setVal("clover", e.target.checked ? "1" : "0"); render(); });
+  document.getElementById("chkSpeech").addEventListener("change", e => { setVal("speech", e.target.checked ? "1" : "0"); render(); });
+  document.getElementById("inputSpeech1").addEventListener("input", e => { setVal("speech1", e.target.value); render(); });
+  document.getElementById("inputSpeech2").addEventListener("input", e => { setVal("speech2", e.target.value); render(); });
+  document.getElementById("inputSpeech3").addEventListener("input", e => { setVal("speech3", e.target.value); render(); });
+
+  let customImg1 = "";
+  let customImg2 = "";
+  let cutoutImg2 = "";
+  let cutoutOn = false;
+  let cutoutTol = 38;
+  let bg1Scale = 100, bg1X = 0, bg1Y = 0;
+  let bg2Scale = 100, bg2X = 0, bg2Y = 0;
+
+  function makeCutout(src, tol, cb) {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 520;
+      const scale = Math.min(1, maxW / img.width);
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h);
+      const d = data.data;
+      const samples = [
+        [d[0], d[1], d[2]],
+        [d[(w - 1) * 4], d[(w - 1) * 4 + 1], d[(w - 1) * 4 + 2]],
+        [d[((h - 1) * w) * 4], d[((h - 1) * w) * 4 + 1], d[((h - 1) * w) * 4 + 2]],
+        [d[((h * w) - 1) * 4], d[((h * w) - 1) * 4 + 1], d[((h * w) - 1) * 4 + 2]]
+      ];
+      const br = Math.round((samples[0][0] + samples[1][0] + samples[2][0] + samples[3][0]) / 4);
+      const bg = Math.round((samples[0][1] + samples[1][1] + samples[2][1] + samples[3][1]) / 4);
+      const bb = Math.round((samples[0][2] + samples[1][2] + samples[2][2] + samples[3][2]) / 4);
+      const thr = tol * 2.2;
+      for (let i = 0; i < d.length; i += 4) {
+        const dist = Math.sqrt((d[i] - br) ** 2 + (d[i + 1] - bg) ** 2 + (d[i + 2] - bb) ** 2);
+        if (dist < thr) {
+          d[i + 3] = 0;
+        } else if (dist < thr + 20) {
+          d[i + 3] = Math.round(((dist - thr) / 20) * 255);
+        }
+      }
+      ctx.putImageData(data, 0, 0);
+      cb(c.toDataURL("image/png"));
+    };
+    img.src = src;
+  }
+
+  document.getElementById("fileImg1").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => { customImg1 = ev.target.result; bg1Scale = 100; bg1X = 0; bg1Y = 0; render(); };
+    r.readAsDataURL(f);
+  });
+  document.getElementById("clearImg1").addEventListener("click", () => {
+    customImg1 = "";
+    bg1Scale = 100; bg1X = 0; bg1Y = 0;
+    document.getElementById("fileImg1").value = "";
+    render();
+  });
+  document.getElementById("bg1Scale").addEventListener("input", e => {
+    bg1Scale = Number(e.target.value) || 100;
+    render();
+  });
+  document.getElementById("resetBg1Pos").addEventListener("click", () => {
+    bg1Scale = 100; bg1X = 0; bg1Y = 0;
+    render();
+  });
+
+  // Drag 1번 이미지 inside canvasBox
+  const canvasBoxEl = document.getElementById("canvasBox");
+  let imgDragging = false, imgStartX = 0, imgStartY = 0, imgBaseX = 0, imgBaseY = 0;
+  function startImgDrag(cx, cy) {
+    if (!customImg1) return;
+    imgDragging = true;
+    imgStartX = cx; imgStartY = cy;
+    imgBaseX = bg1X; imgBaseY = bg1Y;
+  }
+  function moveImgDrag(cx, cy) {
+    if (!imgDragging) return;
+    bg1X = Math.max(-240, Math.min(240, imgBaseX + (cx - imgStartX)));
+    bg1Y = Math.max(-180, Math.min(180, imgBaseY + (cy - imgStartY)));
+    document.getElementById("canvasBg1").style.transform = `translate(${bg1X}px, ${bg1Y}px) scale(${bg1Scale / 100})`;
+  }
+  function stopImgDrag() { imgDragging = false; }
+
+  canvasBoxEl.addEventListener("touchstart", e => {
+    if (!customImg1 || !e.touches.length) return;
+    e.preventDefault();
+    startImgDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+  canvasBoxEl.addEventListener("touchmove", e => {
+    if (!imgDragging || !e.touches.length) return;
+    e.preventDefault();
+    moveImgDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+  canvasBoxEl.addEventListener("touchend", stopImgDrag);
+  canvasBoxEl.addEventListener("touchcancel", stopImgDrag);
+
+  canvasBoxEl.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch" || !customImg1) return;
+    startImgDrag(e.clientX, e.clientY);
+    canvasBoxEl.setPointerCapture(e.pointerId);
+  });
+  canvasBoxEl.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch") return;
+    moveImgDrag(e.clientX, e.clientY);
+  });
+  canvasBoxEl.addEventListener("pointerup", stopImgDrag);
+  canvasBoxEl.addEventListener("pointercancel", stopImgDrag);
+
+  document.getElementById("fileImg2").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      customImg2 = ev.target.result;
+      cutoutImg2 = "";
+      cutoutOn = false;
+      bg2Scale = 100; bg2X = 0; bg2Y = 0;
+      render();
+    };
+    r.readAsDataURL(f);
+  });
+  document.getElementById("clearImg2").addEventListener("click", () => {
+    customImg2 = ""; cutoutImg2 = ""; cutoutOn = false;
+    bg2Scale = 100; bg2X = 0; bg2Y = 0;
+    document.getElementById("fileImg2").value = "";
+    render();
+  });
+  document.getElementById("cutoutBtn").addEventListener("click", () => {
+    if (!customImg2) return;
+    cutoutOn = !cutoutOn;
+    if (cutoutOn && !cutoutImg2) {
+      makeCutout(customImg2, cutoutTol, res => { cutoutImg2 = res; render(); });
+    } else {
+      render();
+    }
+  });
+  document.getElementById("cutoutTol").addEventListener("input", e => {
+    cutoutTol = Number(e.target.value) || 38;
+    if (cutoutOn && customImg2) {
+      makeCutout(customImg2, cutoutTol, res => { cutoutImg2 = res; render(); });
+    } else {
+      render();
+    }
+  });
+  document.getElementById("bg2Scale").addEventListener("input", e => {
+    bg2Scale = Number(e.target.value) || 100;
+    render();
+  });
+  document.getElementById("resetBg2Pos").addEventListener("click", () => {
+    bg2Scale = 100; bg2X = 0; bg2Y = 0;
+    render();
+  });
+
+  // Drag 2번 이미지 inside actorPhotoWrap
+  const photoWrap2 = document.getElementById("actorPhotoWrap");
+  let img2Drag = false, i2StartX = 0, i2StartY = 0, i2BaseX = 0, i2BaseY = 0;
+  function startImg2Drag(cx, cy) {
+    if (!customImg2) return;
+    img2Drag = true;
+    i2StartX = cx; i2StartY = cy;
+    i2BaseX = bg2X; i2BaseY = bg2Y;
+  }
+  function moveImg2Drag(cx, cy) {
+    if (!img2Drag) return;
+    bg2X = Math.max(-280, Math.min(120, i2BaseX + (cx - i2StartX)));
+    bg2Y = Math.max(-100, Math.min(160, i2BaseY + (cy - i2StartY)));
+    document.getElementById("actorPhotoWrap").style.transform = `translate(${bg2X}px, ${bg2Y}px) scale(${bg2Scale / 100})`;
+  }
+  function stopImg2Drag() { img2Drag = false; }
+
+  photoWrap2.addEventListener("touchstart", e => {
+    if (!customImg2 || !e.touches.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    startImg2Drag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+  photoWrap2.addEventListener("touchmove", e => {
+    if (!img2Drag || !e.touches.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    moveImg2Drag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+  photoWrap2.addEventListener("touchend", stopImg2Drag);
+  photoWrap2.addEventListener("touchcancel", stopImg2Drag);
+
+  photoWrap2.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch" || !customImg2) return;
+    e.stopPropagation();
+    startImg2Drag(e.clientX, e.clientY);
+    photoWrap2.setPointerCapture(e.pointerId);
+  });
+  photoWrap2.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch") return;
+    moveImg2Drag(e.clientX, e.clientY);
+  });
+  photoWrap2.addEventListener("pointerup", stopImg2Drag);
+  photoWrap2.addEventListener("pointercancel", stopImg2Drag);
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    Object.keys(DEFAULTS).forEach(k => localStorage.removeItem(KEY_PREFIX + k));
+    customImg1 = "";
+    customImg2 = "";
+    document.getElementById("fileImg1").value = "";
+    document.getElementById("fileImg2").value = "";
+    document.getElementById("toastMsg").textContent = "초기화됨";
+    setTimeout(() => { document.getElementById("toastMsg").textContent = ""; }, 1200);
+    render();
+  });
+
+  // Preview pin & free drag up/down across full viewport
+  const previewPanel = document.getElementById("previewPanel");
+  const dragBar = document.getElementById("dragBar");
+  const foldBtn = document.getElementById("foldBtn");
+  const pinBtn = document.getElementById("pinBtn");
+  const resetPosBtn = document.getElementById("resetPosBtn");
+  let floatTop = null;
+
+  foldBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    const collapsed = previewPanel.classList.toggle("collapsed");
+    foldBtn.textContent = collapsed ? "펼치기" : "접기";
+  });
+
+  pinBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    previewPanel.classList.remove("floating");
+    previewPanel.style.top = "";
+    floatTop = null;
+    const isPinned = previewPanel.classList.toggle("pinned");
+    pinBtn.classList.toggle("active", isPinned);
+    pinBtn.textContent = isPinned ? "📌 고정 ON" : "📌 고정 OFF";
+  });
+
+  resetPosBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    previewPanel.classList.remove("floating", "pinned", "collapsed");
+    previewPanel.style.top = "";
+    floatTop = null;
+    pinBtn.classList.remove("active");
+    pinBtn.textContent = "📌 고정 OFF";
+    foldBtn.textContent = "접기";
+  });
+
+  let dragging = false, startY = 0, baseTop = 0;
+  function beginDrag(clientY) {
+    dragging = true;
+    startY = clientY;
+    const rect = previewPanel.getBoundingClientRect();
+    baseTop = rect.top;
+    if (!previewPanel.classList.contains("floating")) {
+      previewPanel.classList.remove("pinned");
+      previewPanel.classList.add("floating");
+      previewPanel.style.top = baseTop + "px";
+    }
+  }
+  function moveDrag(clientY) {
+    if (!dragging) return;
+    const minTop = -(previewPanel.offsetHeight - 90);
+    const maxTop = Math.max(80, window.innerHeight - 120);
+    floatTop = Math.max(minTop, Math.min(maxTop, baseTop + (clientY - startY)));
+    previewPanel.style.top = floatTop + "px";
+  }
+  function endDrag() { dragging = false; }
+
+  dragBar.addEventListener("touchstart", e => {
+    if (e.target.closest("button")) return;
+    if (e.touches.length) {
+      e.preventDefault();
+      beginDrag(e.touches[0].clientY);
+    }
+  }, { passive: false });
+  dragBar.addEventListener("touchmove", e => {
+    if (!dragging || !e.touches.length) return;
+    e.preventDefault();
+    moveDrag(e.touches[0].clientY);
+  }, { passive: false });
+  dragBar.addEventListener("touchend", endDrag);
+  dragBar.addEventListener("touchcancel", endDrag);
+
+  dragBar.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch" || e.target.closest("button")) return;
+    beginDrag(e.clientY);
+    dragBar.setPointerCapture(e.pointerId);
+  });
+  dragBar.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch") return;
+    moveDrag(e.clientY);
+  });
+  dragBar.addEventListener("pointerup", endDrag);
+  dragBar.addEventListener("pointercancel", endDrag);
+
+  ["pipeScript", "pipeBlog", "pipeYoutube"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const saved = localStorage.getItem("kdk_169_" + id);
+    if (saved !== null) el.checked = saved === "1";
+    el.addEventListener("change", () => localStorage.setItem("kdk_169_" + id, el.checked ? "1" : "0"));
+  });
+  const noteEl = document.getElementById("pipeNote");
+  if (noteEl) {
+    noteEl.value = localStorage.getItem("kdk_169_pipeNote") || "";
+    noteEl.addEventListener("input", () => localStorage.setItem("kdk_169_pipeNote", noteEl.value));
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

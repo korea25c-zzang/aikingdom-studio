@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Ai KingDom 스튜디오 · studio.korea24c.com</title>
+<meta name="description" content="Ai KingDom 스튜디오 임시 포털 — 이미지 글자 바로수정 웹, 16:9 스튜디오, 9:16 포스터 쇼츠 스튜디오를 한 곳에서 엽니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='32' y='44' font-family='sans-serif' font-size='30' font-weight='700' fill='%23facc15' text-anchor='middle'%3EAi%3C/text%3E%3C/svg%3E">
+<!--
+  ============================================================================
+   Ai KingDom 스튜디오 · 임시 포털 (studio.korea24c.com)
+   - B.기획실 / 2026-12-08 / 패키지 v1
+   - D.디자인실 정식 메인 시안이 나오기 전까지 쓰는 안내·입구 화면.
+     정식 시안이 오면 이 파일 하나만 바꾸면 된다(하위 도구 폴더는 그대로).
+   - 외부 라이브러리 0개 · 외부 통신 0개 · 서버 0원(정적 호스팅)
+   - 하위 도구: ./editor/  ./studio-169/  ./poster-916/
+  ============================================================================
+-->
+<style>
+  :root{
+    --ink:#0f172a;
+    --ink-soft:#3d4a61;
+    --muted:#5f6b80;
+    --line:#e2e8f3;
+    --paper:#ffffff;
+    --paper-2:#f5f7fc;
+    --page:#eef2f9;
+    --royal:#1d4ed8;
+    --royal-deep:#132a72;
+    --royal-soft:rgba(29,78,216,.10);
+    --gold:#b8860b;
+    --gold-bright:#f5c542;
+    --gold-soft:#fdf6e3;
+    --shadow:0 10px 30px rgba(15,23,42,.08);
+    --shadow-hover:0 16px 40px rgba(19,42,114,.18);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#f8fafc;
+      --ink-soft:#dbe3f0;
+      --muted:#9aa8bf;
+      --line:#26334d;
+      --paper:#141c2e;
+      --paper-2:#1b2440;
+      --page:#0b1120;
+      --royal:#5b8cff;
+      --royal-deep:#0b1a45;
+      --royal-soft:rgba(91,140,255,.16);
+      --gold:#f5c542;
+      --gold-bright:#facc15;
+      --gold-soft:rgba(245,197,66,.10);
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+      --shadow-hover:0 16px 40px rgba(0,0,0,.60);
+    }
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--page);
+    color:var(--ink);
+    font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,-apple-system,sans-serif;
+    font-size:17px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 18px 56px}
+
+  /* ── 머리 ── */
+  header{
+    background:linear-gradient(150deg,#132a72 0%,#1d4ed8 55%,#2f6bff 100%);
+    color:#fff;
+    padding:22px 18px 34px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute;right:-90px;bottom:-130px;
+    width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(245,197,66,.28),transparent 68%);
+  }
+  .head-in{max-width:1040px;margin:0 auto;position:relative;z-index:1}
+  .brand{display:flex;align-items:center;gap:11px;margin-bottom:26px}
+  .badge{
+    width:42px;height:42px;flex:none;border-radius:12px;
+    background:#fff;color:var(--royal-deep);
+    display:grid;place-items:center;
+    font-weight:800;font-size:19px;letter-spacing:-.5px;
+    border:2px solid var(--gold-bright);
+  }
+  .brand-txt{font-weight:700;letter-spacing:-.01em}
+  .brand-txt small{display:block;font-weight:500;font-size:12.5px;opacity:.85;letter-spacing:0}
+  .head-chip{
+    margin-left:auto;font-size:12px;font-weight:700;
+    padding:5px 11px;border-radius:999px;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    white-space:nowrap;
+  }
+  h1{
+    margin:0 0 12px;
+    font-size:clamp(28px,6.2vw,44px);
+    line-height:1.24;
+    letter-spacing:-.02em;
+    font-weight:800;
+  }
+  h1 em{font-style:normal;color:var(--gold-bright)}
+  .lead{
+    margin:0;max-width:44em;
+    font-size:clamp(15px,3.6vw,18px);
+    color:rgba(255,255,255,.93);
+    line-height:1.7;
+  }
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding:0;list-style:none}
+  .facts li{
+    font-size:13px;font-weight:600;
+    padding:7px 12px;border-radius:999px;
+    background:rgba(9,20,55,.28);
+    border:1px solid rgba(255,255,255,.28);
+  }
+
+  /* ── 도구 카드 ── */
+  main{margin-top:22px;position:relative;z-index:2}
+  .sec-title{
+    display:flex;align-items:baseline;gap:10px;
+    margin:0 0 13px;padding-left:2px;
+  }
+  .sec-title h2{margin:0;font-size:19px;letter-spacing:-.01em}
+  .sec-title span{font-size:13.5px;color:var(--muted)}
+
+  .cards{display:grid;grid-template-columns:1fr;gap:14px}
+  @media (min-width:760px){ .cards{grid-template-columns:1fr 1fr 1fr} .card.span2{grid-column:span 1} }
+
+  .card{
+    display:flex;flex-direction:column;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:var(--shadow);
+    text-decoration:none;
+    transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease;
+    min-height:100%;
+  }
+  .card:hover,.card:focus-visible{
+    transform:translateY(-3px);
+    box-shadow:var(--shadow-hover);
+    border-color:var(--royal);
+    outline:none;
+  }
+  .card:focus-visible{outline:3px solid var(--royal);outline-offset:3px}
+  .card-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .ico{
+    width:46px;height:46px;flex:none;border-radius:13px;
+    background:var(--royal-soft);color:var(--royal);
+    display:grid;place-items:center;
+    border:1px solid var(--line);
+  }
+  .ico svg{width:24px;height:24px;display:block}
+  .no{
+    margin-left:auto;font-size:11.5px;font-weight:800;letter-spacing:.02em;
+    color:var(--gold);
+    background:var(--gold-soft);
+    border:1px solid rgba(184,134,11,.28);
+    padding:4px 9px;border-radius:999px;white-space:nowrap;
+  }
+  .card h3{
+    margin:0 0 7px;
+    font-size:19.5px;line-height:1.4;letter-spacing:-.01em;
+  }
+  .card p{margin:0 0 14px;color:var(--ink-soft);font-size:15px;line-height:1.62}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;list-style:none}
+  .tags li{
+    font-size:12px;font-weight:600;color:var(--muted);
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    padding:3px 9px;border-radius:7px;
+  }
+  .go{
+    margin-top:auto;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-weight:800;font-size:15.5px;color:var(--royal);
+    padding-top:14px;border-top:1px solid var(--line);
+  }
+  .go .arrow{transition:transform .14s ease}
+  .card:hover .go .arrow,.card:focus-visible .go .arrow{transform:translateX(4px)}
+
+  /* ── 안내 2단 ── */
+  .grid2{display:grid;grid-template-columns:1fr;gap:14px;margin-top:30px}
+  @media (min-width:760px){ .grid2{grid-template-columns:1fr 1fr} }
+  .panel{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:var(--shadow);
+  }
+  .panel h2{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
+  .panel .sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+  .list{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+  .list li{display:flex;gap:10px;font-size:14.5px;line-height:1.6;color:var(--ink-soft)}
+  .list .dot{
+    flex:none;width:22px;height:22px;border-radius:50%;
+    display:grid;place-items:center;font-size:12px;font-weight:800;
+    background:var(--royal-soft);color:var(--royal);margin-top:2px;
+  }
+  .list b{color:var(--ink)}
+  .panel.next .dot{background:var(--gold-soft);color:var(--gold)}
+
+  /* ── 꼬리 ── */
+  footer{
+    margin-top:34px;padding-top:20px;
+    border-top:1px solid var(--line);
+    color:var(--muted);font-size:13px;line-height:1.8;
+  }
+  footer b{color:var(--ink-soft)}
+  .note{margin-top:8px;font-size:12.5px}
+  .skip{
+    position:absolute;left:-9999px;
+  }
+  .skip:focus{
+    position:static;display:inline-block;margin:10px 0;
+    background:#fff;color:var(--royal-deep);padding:8px 14px;border-radius:8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <div class="badge" aria-hidden="true">Ai</div>
+      <div class="brand-txt">
+        Ai KingDom 스튜디오
+        <small>studio.korea24c.com · 임시 포털</small>
+      </div>
+      <span class="head-chip">v1 · 2026.12.08</span>
+    </div>
+
+    <h1>사진과 영상 도구를<br><em>한 곳</em>에서 엽니다</h1>
+    <p class="lead">
+      회원가입도, 프로그램 설치도 없습니다. 아래 카드를 누르면 바로 열립니다.
+      지금은 시제품(1·2호)이고, 정식 화면은 D.디자인실 시안이 나오면 이 자리에 들어옵니다.
+    </p>
+    <ul class="facts">
+      <li>무료 정적 호스팅 (서버 비용 0원)</li>
+      <li>PC · 스마트폰 모두</li>
+      <li>사진은 기기 안에서만 처리</li>
+    </ul>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <div class="sec-title">
+      <h2>지금 열 수 있는 도구</h2>
+      <span>3종</span>
+    </div>
+
+    <div class="cards">
+
+      <a class="card" href="./editor/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+              <path d="M7.5 15.5l3.2-4.2 2.4 3 1.7-2 2.7 3.2"></path>
+              <circle cx="8.2" cy="8.6" r="1.1" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </span>
+          <span class="no">1호 입주</span>
+        </div>
+        <h3>이미지 글자 바로수정 웹</h3>
+        <p>올린 사진을 다른 화면으로 옮기지 않고, 사진 위 글자를 그 자리에서 눌러 고칩니다. 마지막에 고화질 PNG로 저장.</p>
+        <ul class="tags">
+          <li>사진 위 글자 편집</li>
+          <li>자주 쓰는 문구</li>
+          <li>PNG 저장</li>
+        </ul>
+        <div class="go">열기 <span class="arrow" aria-hidden="true">→</span></div>
+      </a>
+
+      <a class="card" href="./studio-169/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="5.5" width="19" height="13" rx="2.5"></rect>
+              <path d="M10.2 9.6l4.6 2.4-4.6 2.4z"></path>
+            </svg>
+          </span>
+          <span class="no">2호</span>
+        </div>
+        <h3>Ai KingDom 스튜디오</h3>
+        <p>유튜브 롱폼·와이드(16:9) 영상 시안을 고르고, 제목·카피·강조점을 화면에서 바로 확인합니다.</p>
+        <ul class="tags">
+          <li>16:9 와이드</li>
+          <li>템플릿 선택</li>
+          <li>카피 미리보기</li>
+        </ul>
+        <div class="go">열기 <span class="arrow" aria-hidden="true">→</span></div>
+      </a>
+
+      <a class="card" href="./poster-916/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect>
+              <path d="M10.5 6.5h3"></path>
+              <path d="M10.5 11h3"></path>
+              <path d="M10.5 15h3"></path>
+            </svg>
+          </span>
+          <span class="no">2호</span>
+        </div>
+        <h3>9:16 포스터 쇼츠 스튜디오</h3>
+        <p>세로 숏폼·포스터에 제목·가격·후킹 문구를 배치하고, 잘리지 않는 자리(세이프존)까지 눈으로 확인합니다.</p>
+        <ul class="tags">
+          <li>9:16 세로</li>
+          <li>포스터·숏폼</li>
+          <li>가격·후킹 문구</li>
+        </ul>
+        <div class="go">열기 <span class="arrow" aria-hidden="true">→</span></div>
+      </a>
+
+    </div>
+
+    <div class="grid2">
+      <section class="panel">
+        <h2>지금 되는 것</h2>
+        <p class="sub">오늘 이 주소에서 그대로 쓸 수 있는 것</p>
+        <ul class="list">
+          <li><span class="dot" aria-hidden="true">1</span><span><b>가입 없이 바로</b> — 주소만 열면 도구가 뜹니다.</span></li>
+          <li><span class="dot" aria-hidden="true">2</span><span><b>사진은 밖으로 나가지 않습니다</b> — 올린 사진은 서버로 보내지 않고 브라우저(기기) 안에서만 고칩니다.</span></li>
+          <li><span class="dot" aria-hidden="true">3</span><span><b>폰에서도 PC에서도</b> — 화면 크기에 맞춰 배치가 바뀝니다.</span></li>
+          <li><span class="dot" aria-hidden="true">4</span><span><b>비용 0원</b> — 무료 정적 호스팅(GitHub Pages)만 쓰므로 서버 요금이 없습니다.</span></li>
+        </ul>
+      </section>
+
+      <section class="panel next">
+        <h2>다음에 붙는 것</h2>
+        <p class="sub">입주 확인 뒤 순서대로 연결합니다 (2단계)</p>
+        <ul class="list">
+          <li><span class="dot" aria-hidden="true">1</span><span><b>글자 자동 인식(OCR)</b> — 사진 속 글자를 자동으로 박스로 뽑습니다. 구글 비전 기준 <b>월 1,000건까지 무료</b>.</span></li>
+          <li><span class="dot" aria-hidden="true">2</span><span><b>지우개 자동 복원(인페인팅)</b> — 지운 글자 자리를 주변 배경으로 자연스럽게 메웁니다.</span></li>
+          <li><span class="dot" aria-hidden="true">3</span><span><b>목소리·음악</b> — 내 목소리 다듬기·더빙과 배경음악 생성.</span></li>
+          <li><span class="dot" aria-hidden="true">4</span><span><b>회원 구독·크레딧</b> — 외부 API 원가를 지키기 위한 과금 구조.</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <footer>
+      <b>Ai KingDom · B.기획실</b> · 2026.12.08 · 임시 포털 v1<br>
+      이 화면은 D.디자인실 정식 메인 시안이 나오기 전까지 쓰는 임시 입구입니다. 정식 시안이 오면 <b>index.html 한 파일만</b> 바꾸면 되고, 아래 도구 폴더(<code>editor</code> · <code>studio-169</code> · <code>poster-916</code>)는 그대로 씁니다.
+      <div class="note">※ 두 스튜디오의 「제작 요청」 버튼은 피클 미니앱 안에서만 동작합니다. 웹에서는 화면·문구 미리보기로만 쓰입니다.</div>
+    </footer>
+  </main>
+</div>
+
+</body>
+</html>

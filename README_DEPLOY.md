@@ -1,0 +1,149 @@
+# studio.korea24c.com 입주 패키지 · 배포 안내 (개발·비서실용)
+
+- 작성: B.기획실 (Ai기획실장님) · 2026-12-08 · 패키지 v1 (v1.1 — 1호 에디터 Black Han Sans 뭉개짐 수정 반영)
+- 대상: `ai_kingdom/studio_site/` 를 GitHub Pages(또는 Cloudflare Pages)에 올려 `https://studio.korea24c.com` 으로 여는 작업
+- 회장님께 드리는 쉬운 안내는 `ai_kingdom/CHECKLIST_GITHUB_DNS.md` 를 쓴다. 이 문서는 실제로 손으로 올리는 사람용이다.
+
+---
+
+## 1. 패키지 구성
+
+| 경로 | 내용 |
+| --- | --- |
+| `index.html` | **Ai KingDom 스튜디오 포털(임시 랜딩)** — 3종 도구 링크 카드. 외부 라이브러리·외부 통신 0 |
+| `editor/index.html` | 1호 「이미지 글자 바로수정 웹」 — `miniapps/inline-text-editor/index.html` **복사본(바이트 동일)** |
+| `studio-169/index.html` | 2호 「Ai KingDom 스튜디오(16:9)」 — `miniapps/kingdom-studio/index.html` 복사본 |
+| `poster-916/index.html` | 2호 「9:16 포스터 쇼츠 스튜디오」 — `miniapps/poster-916/index.html` 복사본 |
+| `CNAME` | `studio.korea24c.com` (GitHub Pages 커스텀 도메인) |
+| `404.html` | 없는 주소로 들어왔을 때 포털로 돌려보내는 안내 화면 |
+| `robots.txt` | 정식 오픈 전까지 검색 노출 차단(`Disallow: /`) — 오픈 때 **이 파일을 지운다** |
+| `.nojekyll` | GitHub Pages의 Jekyll 빌드를 끄는 빈 파일(그대로 두면 됨) |
+| `README_DEPLOY.md` | 이 문서 |
+
+- 복사본은 원본과 해시가 같다(`md5 206812d6…`, `2950a16e…`, `ff49a60d…`). **원본 미니앱을 고치면 이 폴더의 복사본도 다시 복사**해야 웹에 반영된다. (2026-12-08 A.총괄실 2차 검증 대응: 1호 에디터를 `206812d6…` 로 교체 — 굵은 제목 글꼴을 400으로 고정하고 외곽선을 fs*0.055로 줄여 획 뭉개짐을 없앴다.)
+- 세 도구 모두 표준 HTML 단일 파일이고 외부 요청이 없다. 다만 두 스튜디오의 「제작 요청」 링크는 `prompt:` 스킴이라 **피클 미니앱 안에서만 동작**한다. 웹에서는 미리보기 전용이라고 포털 하단에 적어 두었다.
+- 글꼴(`Do Hyeon`, `Black Han Sans` 등)은 기기에 없으면 기본 고딕으로 보인다. 기능·저장 결과에는 영향이 없다(1호는 Black Han Sans를 파일 안에 심어 두어 저장본까지 동일하게 나온다).
+
+## 2. 로컬에서 먼저 확인
+
+```bash
+cd ai_kingdom/studio_site
+python3 -m http.server 8080
+# 브라우저에서 http://localhost:8080/ , /editor/ , /studio-169/ , /poster-916/
+```
+
+`file://` 로 열지 말 것 — 폴더 링크(`./editor/`)와 커스텀 도메인 동작이 실제와 달라진다.
+
+## 3. GitHub Pages 로 올리기 (권장 · 무료)
+
+### 3-1. 저장소 만들기
+- 저장소 이름 예: `aikingdom-studio`
+- **Public(공개)** 으로 만든다. GitHub Free 요금제에서 Pages는 공개 저장소에서만 무료다.
+- README·라이선스는 없어도 되고, `Add .gitignore` 없이 빈 저장소로 만든다.
+
+### 3-2. 올리기 (PC에 git이 있을 때)
+
+```bash
+cd ai_kingdom/studio_site
+git init -b main
+git add .
+git commit -m "Ai KingDom 스튜디오 입주 v1 (포털 + 도구 3종)"
+git remote add origin https://github.com/<깃허브아이디>/aikingdom-studio.git
+git push -u origin main
+```
+
+git이 없으면 GitHub 웹의 **Add file → Upload files** 로 이 폴더 안의 파일·하위 폴더를 그대로 끌어다 놓아도 된다(`.nojekyll`·`CNAME` 같은 점 파일은 숨김 파일 표시 후 선택, 또는 GitHub Desktop 사용).
+
+### 3-3. Pages 켜기
+1. 저장소 → **Settings → Pages**
+2. *Build and deployment* → Source: **Deploy from a branch**
+3. Branch: **main** / Folder: **/(root)** → **Save**
+4. 1~2분 뒤 `https://<깃허브아이디>.github.io/aikingdom-studio/` 에서 포털이 열린다. **이 주소로 먼저 확인**하고 도메인 작업을 한다(도메인 없이도 지금 바로 볼 수 있다는 뜻).
+
+### 3-4. 커스텀 도메인 연결 (GitHub 쪽)
+1. 같은 **Settings → Pages → Custom domain** 에 `studio.korea24c.com` 입력 → **Save**
+2. `CNAME` 파일이 이미 들어 있어 체크가 통과하며, DNS 확인이 끝나면 **Enforce HTTPS** 를 켠다(인증서 발급에 수 분~수십 분).
+3. DNS가 아직 없으면 *DNS check unsuccessful* 이 뜬다 — 정상이다. 아래 3-5를 먼저 한다.
+
+### 3-5. DNS 추가 — **korea24c.com은 WordPress.com 이름서버를 쓴다**
+
+2026-12-08 실제 조회 결과:
+
+| 항목 | 현재 값 |
+| --- | --- |
+| NS(이름서버) | `ns1.wordpress.com`, `ns2.wordpress.com`, `ns3.wordpress.com` |
+| A(루트) | `192.0.78.24`, `192.0.78.25` (WordPress.com) |
+| `www` | CNAME → `korea24c.com` |
+| MX / TXT / CAA | **없음** (도메인 메일 없음) |
+| `studio` | 아직 없음 |
+
+→ 이름서버가 WordPress.com이므로 **DNS 레코드는 도메인 구입처(가비아·카페24·후이즈 등)가 아니라 WordPress.com 화면에서 고친다.** 구입처는 몰라도 된다.
+
+1. `https://wordpress.com` 로그인 (사이트 `korea25c.wordpress.com` 계정 = `korea25c@gmail.com`)
+2. **Hosting Dashboard → Domains → `korea24c.com`** 클릭 → **Settings → DNS records**
+3. **Add record** → *What kind of record?* **CNAME**
+   - **Name (host)**: `studio`  ← 도메인을 붙여 쓰지 말 것(`studio.korea24c.com`을 넣어도 WordPress.com이 뒷부분을 떼지만, 처음부터 `studio`만 넣는 게 안전)
+   - **Alias of (points to)**: `<깃허브아이디>.github.io`  ← 저장소 이름은 붙이지 않는다
+   - **TTL**: `3600` (기본값 그대로)
+4. **Add DNS record** 저장
+5. 기존 레코드(루트 A, `www`, MX·TXT)는 **절대 지우거나 고치지 않는다.** `studio` 한 줄만 추가한다.
+
+확인:
+
+```bash
+curl -s -H 'accept: application/dns-json' \
+  'https://cloudflare-dns.com/dns-query?name=studio.korea24c.com&type=CNAME'
+# "data":"<깃허브아이디>.github.io." 가 나오면 성공
+```
+
+보통 5~30분, 최대 72시간(WordPress.com 안내 기준) 걸린다. 전파 후 GitHub **Settings → Pages** 로 돌아와 **Enforce HTTPS** 를 켠다.
+※ 지금 `korea24c.com` 에는 CAA 레코드가 없어 Let's Encrypt(깃허브 인증서) 발급이 막히지 않는다.
+
+## 4. 올린 뒤 확인 목록
+
+- [ ] `https://studio.korea24c.com/` — 포털이 뜨고 카드 3장이 보인다
+- [ ] `https://studio.korea24c.com/editor/` — 「이미지 글자 바로수정 웹」이 뜬다(첫 화면 “사진을 올려 주세요”)
+- [ ] `https://studio.korea24c.com/studio-169/` — 16:9 스튜디오
+- [ ] `https://studio.korea24c.com/poster-916/` — 9:16 포스터 스튜디오
+- [ ] `https://korea24c.com` — 기존 워드프레스 블로그가 **그대로** 열린다(가장 중요)
+- [ ] 폰(안드로이드 크롬)에서 포털 → 각 도구로 이동되고, 사진 올리기·저장이 된다
+- [ ] 주소창 자물쇠(HTTPS) 표시
+- [ ] 없는 주소(예: `/abc`)로 들어가면 404 안내가 뜨고 “처음으로”가 동작한다
+
+## 5. 정식 시안 반영 · 이후 운영
+
+- D.디자인실 정식 메인 시안이 오면 **`index.html` 만 교체**하고 `git push` 한다. 하위 도구 폴더와 `CNAME` 은 그대로 둔다.
+- 원본 미니앱(`miniapps/…`)을 고쳤을 때는:
+  ```bash
+  cp miniapps/inline-text-editor/index.html ai_kingdom/studio_site/editor/index.html
+  cp miniapps/kingdom-studio/index.html      ai_kingdom/studio_site/studio-169/index.html
+  cp miniapps/poster-916/index.html          ai_kingdom/studio_site/poster-916/index.html
+  ```
+- 정식 오픈 때 `robots.txt` 를 지운다(검색 노출 시작).
+- 2단계에서 `/api/ocr`·`/api/inpaint` 를 붙일 때는 정적 호스팅에 서버가 없으므로, 별도 경량 서버(예: `api.korea24c.com` Cloudflare Workers/Cloud Run)를 두고 도구에서 그 주소로 호출한다. 이미지가 외부로 나가므로 그때 개인정보·보관 기간 안내를 화면에 함께 넣는다.
+
+## 6. 막힐 때
+
+| 증상 | 원인 / 해결 |
+| --- | --- |
+| `404 There isn't a GitHub Pages site here` | Pages 빌드 전이거나 브랜치·폴더 설정 오류. Settings → Pages 에서 main / (root) 확인 후 Actions 탭 로그 확인 |
+| `DNS check unsuccessful` | CNAME 미전파 또는 대상 오타. `dig`/DoH로 `studio` CNAME 확인, 대상은 `<아이디>.github.io` |
+| 도메인은 열리는데 인증서 오류 | DNS 전파 후 Enforce HTTPS 재시도(수 분 대기), CAA 레코드 없는지 확인 |
+| `Domain is already in use` | 같은 도메인이 다른 저장소·다른 Pages 사이트에 걸려 있음. 그쪽에서 먼저 해제 |
+| 도구는 뜨는데 글꼴이 다르게 보임 | 기기에 `Do Hyeon`·`Black Han Sans` 가 없어서. 기능 영향 없음(1호는 내장 글꼴) |
+| 스튜디오의 「제작 요청」 버튼이 반응 없음 | `prompt:` 는 피클 미니앱 전용. 웹에서는 미리보기 전용으로 안내 중 |
+| WordPress.com 에 `DNS records` 메뉴가 안 보임 | 도메인 상태(만료·연락처 미확인) 문제일 수 있음. 화면을 캡처해 B.기획실로 넘기면 판단한다 |
+
+## 7. 무료 한도 (참고)
+
+- GitHub Pages(Free, 공개 저장소): 사이트 1 GB 이하, 월 100 GB 대역폭(소프트), 시간당 10회 빌드. 지금 패키지는 약 0.4 MB 라 한도와 무관하다.
+- 영상 파일은 올리지 않는다(청사진 2단계 원칙) — 유튜브·드라이브 링크로 연결한다.
+
+## 8. 대안: GitHub 없이 Cloudflare Pages (Plan B)
+
+깃허브 가입이 부담스러울 때 쓸 수 있는 같은 무료 경로.
+
+1. `https://pages.cloudflare.com` → 로그인(이메일) → **Upload assets** 로 이 폴더를 통째로 끌어다 놓기(Git 저장소 없이 가능)
+2. 프로젝트 이름 예: `aikingdom-studio` → `https://aikingdom-studio.pages.dev` 로 즉시 열림
+3. **Custom domains → Set up a domain** 에 `studio.korea24c.com` 입력 → Cloudflare가 알려 주는 CNAME 대상을 WordPress.com DNS에 같은 방식으로 추가
+4. 단점: 올릴 때마다 폴더를 다시 끌어다 놓아야 하고(자동 배포 없음), 프로젝트 이름이 곧 주소가 된다. GitHub Pages가 익숙해지면 그쪽으로 옮기는 편이 낫다.
