@@ -621,7 +621,7 @@
   @media print{.aksw{display:none !important}}
 <style id="ak-order-css">
 /* ══════════════════════════════════════════════════════════════════════
-   Ai KingDom · 담당 지명 · 오더 실행 (B.기획실 v1.4 · 2026-12-09)
+   Ai KingDom · 담당 지명 · 오더 실행 (B.기획실 v1.5 · 2026-12-09)
    1호(글자수정)·2호(16:9)·3호(9:16) 공통 — 회장님 10:42 지시
    · [내가 직접 제작] → 지금 화면 그대로 PNG 저장
    · [A·B·C·D·4팀 릴레이] → 지명 오더 지시서 (웹=클립보드 복사 / 앱=전송)
@@ -848,11 +848,11 @@ body.ak-modal-open{ overflow:hidden; }
         <button class="tool" id="tMore" type="button"><span class="ico">⚙️</span>세부조정</button>
       </div>
 
-      <!-- 담당 지명 · 오더 실행 (v1.4) -->
+      <!-- 담당 지명 · 오더 실행 (v1.5) -->
       <section class="ak-order-card" id="akOrder">
         <div class="ak-order-head">
           <span class="ak-order-title">👤 담당 지명 · 오더 실행</span>
-          <span class="ak-order-badge">v1.4 · 1호</span>
+          <span class="ak-order-badge">v1.5 · 1호</span>
         </div>
         <div class="ak-order-sub">✅ 함께 실행할 일</div>
         <label class="ak-check">
@@ -3671,17 +3671,20 @@ window.AK_ORDER_CFG = {
 </script>
 <script id="ak-order-js">
 /* ══════════════════════════════════════════════════════════════════════
-   Ai KingDom · 담당 지명 · 오더 실행 (B.기획실 v1.4 · 2026-12-09)
+   Ai KingDom · 담당 지명 · 오더 실행 (B.기획실 v1.5 · 2026-12-09)
    회장님 10:42 지시 반영 — 1호·2호·3호 모두
      · [🙋‍♂️ 내가 직접 제작]  → 지금 화면 그대로 PNG 저장
         1호: 기존 고화질 PNG 저장(exportPNG) 그대로 실행
         2호: 미리보기(640×360) → 1280×720 PNG
-        3호: 포스터(9:16)      → 폭 1080 PNG (1080×1920)
+        3호: 포스터(9:16)      → 가상 캔버스 280×497.7778 → 정확해 1080×1920 PNG
+              (v1.5: 기기 폭과 무관하게 늘 같은 캔버스 — 1919~1922 흔들림 없앰)
         · html2canvas 없이 SVG foreignObject → Canvas 로 굽는다(외부 통신 0)
         · 굽지 못하면 '설정 요약 PNG'로 대신 내려받고 그 사실을 알린다
      · [A.총괄·B.기획·C.홍보·D.디자인·🔄 4팀 릴레이] → 지명 오더 지시서
         웹(studio.korea24c.com·github.io·localhost·file) : 클립보드 자동 복사 + 복사 원문 모달
         피클 미니앱 : 브리지가 있으면 전송, 없으면 저장 + [이 오더 보내기](prompt: 링크)
+     · v1.5: navigator.clipboard 가 막힌 안드로이드 WebView 등에서도 복사되도록
+        textarea + execCommand('copy') 폴백을 두고, 둘 다 실패하면 안내 문구를 띄운다.
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -3878,21 +3881,30 @@ window.AK_ORDER_CFG = {
   }
 
   /* ────────────────── 4. 클립보드 / 모달 ────────────────── */
+  /* 1순위 navigator.clipboard → 막히면(안드로이드 WebView·비보안 컨텍스트 등)
+     textarea + execCommand('copy') 폴백. 둘 다 안 되면 false 로 돌려
+     부른 쪽이 '직접 복사' 안내를 띄운다. (v1.5) */
   function copyText(text) {
     return new Promise(function (resolve) {
       function fallback() {
+        var ta = null;
         try {
-          var ta = document.createElement('textarea');
+          ta = document.createElement('textarea');
           ta.value = text;
           ta.setAttribute('readonly', '');
-          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
-          document.body.appendChild(ta);
+          ta.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;padding:0;border:0;margin:0;' +
+                             'opacity:0;font-size:16px;z-index:-1;-webkit-user-select:text;user-select:text';
+          (document.body || document.documentElement).appendChild(ta);
+          ta.focus();
           ta.select();
-          ta.setSelectionRange(0, text.length);
+          try { ta.setSelectionRange(0, text.length); } catch (e) { /* 구형 WebView */ }
           var ok = document.execCommand('copy');
-          document.body.removeChild(ta);
+          if (ta.parentNode) { ta.parentNode.removeChild(ta); }
           resolve(!!ok);
-        } catch (e) { resolve(false); }
+        } catch (e) {
+          try { if (ta && ta.parentNode) { ta.parentNode.removeChild(ta); } } catch (e2) { /* noop */ }
+          resolve(false);
+        }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
@@ -4001,17 +4013,19 @@ window.AK_ORDER_CFG = {
   function showOrder(text, mode, who) {
     var m = buildModal();
     $('akModalTitle').textContent = mode === 'copied' ? (who + '에 보낼 오더가 복사되었습니다!')
-      : mode === 'manual' ? (who + ' 오더를 만들었습니다')
+      : mode === 'manual' ? (who + ' 오더를 만들었습니다 — 복사를 막혔습니다')
       : (who + ' 오더가 준비되었습니다');
     $('akModalLead').textContent = mode === 'copied'
       ? '피클 채팅창에 붙여넣기(Ctrl+V, 폰은 길게 눌러 붙여넣기) 하시면 그대로 지시됩니다.'
       : mode === 'manual'
-        ? '아래 오더를 복사해 피클 채팅창에 붙여넣어 주세요.'
+        ? '이 브라우저가 자동 복사를 막았습니다. 아래 오더를 길게 눌러 전체를 고른 뒤 「복사」를 누르거나, [📋 다시 복사]를 한 번 더 눌러 주세요.'
         : '아래 [이 오더 보내기]를 누르면 피클 채팅으로 바로 전달됩니다.' + (mode === 'app-copied' ? ' (클립보드에도 복사해 두었습니다)' : '');
     $('akModalText').textContent = text;
     $('akModalFoot').textContent = mode === 'copied'
       ? '복사가 안 되면 아래 오더를 길게 눌러 전체 선택 → 복사해 주세요. 보낸 오더는 이 기기에 저장됩니다.'
-      : '오더는 이 기기에도 저장됩니다. 나중에 다시 열어 복사할 수 있습니다.';
+      : mode === 'manual'
+        ? '오더는 이 기기에도 저장되었습니다. 화면을 닫아도 나중에 다시 열어 복사할 수 있습니다.'
+        : '오더는 이 기기에도 저장됩니다. 나중에 다시 열어 복사할 수 있습니다.';
     m.querySelector('#akPromptLink').hidden = !env().app;
     m.hidden = false;
     document.body.classList.add('ak-modal-open');
@@ -4091,7 +4105,8 @@ window.AK_ORDER_CFG = {
     return new Promise(function (resolve) {
       try {
         var W = base.w, H = base.h, outW = base.outW || 1280;
-        var k = outW / W, outH = Math.round(H * k);
+        var k = outW / W, outH = base.outH || Math.round(H * k);
+        if (base.outH) { H = outH / k; }   /* 출력 높이를 고정하면 캔버스 높이를 그에 맞춘다 */
         var clone = box.cloneNode(true);
         clone.style.margin = '0';
         clone.style.maxWidth = 'none';
@@ -4192,9 +4207,9 @@ window.AK_ORDER_CFG = {
     if (TOOL === '169') {
       base = { w: 640, h: 360, outW: 1280, reset: '#canvasFit' };
     } else {
-      var bw = Math.round(box.offsetWidth) || 280;
-      var bh = Math.round(box.offsetHeight) || Math.round(bw * 16 / 9);
-      base = { w: bw, h: bh, outW: 1080, reset: null };
+      /* 3호: 미리보기는 늘 280×497.7778 가상 캔버스다(화면 폭과 무관).
+         그래서 어느 기기에서 구워도 똑같이 1080×1920 이 나온다 (v1.5) */
+      base = { w: 280, h: 280 * 16 / 9, outW: 1080, outH: 1920, reset: null };
     }
     toast('🖼️ 지금 화면 그대로 PNG로 굽는 중…', 1400);
     renderPNG(box, base).then(function (res) {
@@ -4242,6 +4257,9 @@ window.AK_ORDER_CFG = {
         showOrder(text, ok ? 'app-copied' : 'app', d.full);
       } else {
         showOrder(text, ok ? 'copied' : 'manual', d.full);
+        if (!ok) {
+          toast('⚠️ 브라우저가 자동 복사를 막았습니다.\n열린 창의 오더를 길게 눌러 복사해 주세요', 4200);
+        }
       }
     });
   }

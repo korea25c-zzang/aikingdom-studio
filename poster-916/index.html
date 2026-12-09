@@ -42,9 +42,22 @@
     background: #000; border-radius: 16px; padding: 12px;
     border: 2px solid var(--border); box-shadow: var(--shadow);
   }
+  /* ── 9:16 가상 캔버스 (v1.5 · 2026-12-09) ──────────────────────────────
+     포스터는 늘 280×497.7778 설계 좌표계에서 그리고, 화면 크기에 맞춰 통째로
+     transform: scale() 만 한다. → 폰·태블릿·PC 어디서나 같은 비율이고,
+       저장 PNG 도 모든 기기에서 정확히 1080×1920 이 된다.               */
+  .poster-slot {
+    position: relative; width: 280px; max-width: 100%; aspect-ratio: 9 / 16;
+    margin: 0 auto;
+  }
+  .poster-scale {
+    position: absolute; left: 0; top: 0;
+    width: 280px; height: 497.7778px;
+    transform-origin: top left; transform: scale(1);
+  }
   .poster-box {
     position: relative;
-    width: 100%; max-width: 280px; aspect-ratio: 9 / 16;
+    width: 100%; height: 100%;
     margin: 0 auto; border-radius: 10px; overflow: hidden;
     background: #0f172a;
     box-shadow: 0 10px 30px rgba(0,0,0,0.85);
@@ -140,6 +153,7 @@
     transform: rotate(-1.8deg);
     margin-bottom: 10px;
     width: 88%;
+    white-space: nowrap;
   }
   .senior-money-box {
     background: rgba(15, 23, 42, 0.94);
@@ -478,16 +492,16 @@
     .col-left .dock .btn-submit{font-size:13.5px;padding:12px 10px}
     .col-left .dock .btn-reset{font-size:12.5px;padding:11px 12px}
     /* 왼쪽 미리보기가 칼럼 폭에 맞춰 조금 더 크게 */
-    .col-left .poster-box{max-width:300px}
+    .col-left .poster-slot{max-width:300px}
   }
   /* 노트북처럼 세로가 짧은 PC: 미리보기를 줄여 1번·미리보기·버튼이 한 화면에 들어오게 */
   @media (min-width:900px) and (max-height:840px){
-    .col-left .poster-box{max-width:240px}
+    .col-left .poster-slot{max-width:240px}
   }
   @media print{.col-left{position:static;height:auto;overflow:visible}}
 <style id="ak-order-css">
 /* ══════════════════════════════════════════════════════════════════════
-   Ai KingDom · 담당 지명 · 오더 실행 (B.기획실 v1.4 · 2026-12-09)
+   Ai KingDom · 담당 지명 · 오더 실행 (B.기획실 v1.5 · 2026-12-09)
    1호(글자수정)·2호(16:9)·3호(9:16) 공통 — 회장님 10:42 지시
    · [내가 직접 제작] → 지금 화면 그대로 PNG 저장
    · [A·B·C·D·4팀 릴레이] → 지명 오더 지시서 (웹=클립보드 복사 / 앱=전송)
@@ -665,13 +679,17 @@ body.ak-modal-open{ overflow:hidden; }
 
   <!-- LIVE POSTER (1번과 2번 사이) -->
   <section class="stage-card">
-    <div class="poster-box tpl-senior" id="posterBox">
-      <div class="poster-default-art" id="defaultArt"></div>
-      <img class="poster-bg-img" id="customBgImg" style="display:none" alt="배경">
-      <div class="poster-bg-overlay" id="bgOverlay"></div>
-      <div class="p-img2-wrap" id="pImg2Wrap"><img id="pImg2" alt="2번"></div>
-      <div id="bubbleLayer"></div>
-      <div id="posterLayout" style="position:relative;height:100%;z-index:3;"></div>
+    <div class="poster-slot" id="posterSlot">
+      <div class="poster-scale" id="posterScale">
+        <div class="poster-box tpl-senior" id="posterBox">
+          <div class="poster-default-art" id="defaultArt"></div>
+          <img class="poster-bg-img" id="customBgImg" style="display:none" alt="배경">
+          <div class="poster-bg-overlay" id="bgOverlay"></div>
+          <div class="p-img2-wrap" id="pImg2Wrap"><img id="pImg2" alt="2번"></div>
+          <div id="bubbleLayer"></div>
+          <div id="posterLayout" style="position:relative;height:100%;z-index:3;"></div>
+        </div>
+      </div>
     </div>
     <div id="quickLockBar" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px;width:100%">
       <button type="button" class="pin-btn" id="qLock1">🔓 1번 배경</button>
@@ -788,9 +806,9 @@ body.ak-modal-open{ overflow:hidden; }
     </div>
   </section>
 
-  <!-- 5. 담당 지명 · 오더 실행 (v1.4) -->
+  <!-- 5. 담당 지명 · 오더 실행 (v1.5) -->
   <section class="panel ak-order-card" id="akOrder">
-    <div class="panel-title">5. 👤 담당 지명 · 오더 실행</div>
+    <div class="panel-title">5. 👤 담당 지명 · 오더 실행 <span class="ak-order-badge">v1.5 · 3호</span></div>
     <div class="ak-order-sub">✅ 함께 실행할 일</div>
     <label class="ak-check">
       <span>✍️ 시나리오 · 성우 대본 쓰기</span>
@@ -1152,6 +1170,7 @@ body.ak-modal-open{ overflow:hidden; }
     document.querySelectorAll("[data-tpl]").forEach(b => {
       b.classList.toggle("active", b.dataset.tpl === state.tpl);
     });
+    fitRibbon();
   }
 
   document.querySelectorAll("[data-tpl]").forEach(btn => {
@@ -1226,6 +1245,73 @@ body.ak-modal-open{ overflow:hidden; }
   document.getElementById("qLockTxt").addEventListener("click", () => { txtLocked = !txtLocked; render(); });
   document.getElementById("qLockBub").addEventListener("click", () => { bubLocked = !bubLocked; render(); });
 
+  /* ── 9:16 가상 캔버스 화면 맞춤 (v1.5 · 2026-12-09) ───────────────────
+     설계 캔버스는 늘 280×497.7778. 폭이 좁거나 PC 왼쪽 칼럼이 짧으면
+     통째로 scale 만 줄인다. 저장 PNG 는 이 캔버스를 그대로 구워
+     어느 기기에서나 정확해 1080×1920 이 된다.                        */
+  const CANVAS_W = 280, CANVAS_H = 280 * 16 / 9;
+  const slotEl = document.getElementById("posterSlot");
+  const scaleEl = document.getElementById("posterScale");
+  let posterScale = 1;
+
+  // 빨간 띠지(⏰ 12월 24일 마감!)는 항상 한 줄 — 넘칠 때만 글자만 살짝 줄인다
+  function fitRibbon() {
+    const box = document.getElementById("posterBox");
+    const rb = box && box.querySelector(".senior-red-ribbon");
+    if (!rb) return;
+    rb.style.fontSize = "";
+    let size = 21, guard = 0;
+    while ((rb.scrollWidth - rb.clientWidth) > 2 && size > 15 && guard++ < 40) {
+      size -= 0.5;
+      rb.style.fontSize = size + "px";
+    }
+    rb.style.whiteSpace = ((rb.scrollWidth - rb.clientWidth) > 2) ? "normal" : "nowrap";
+  }
+
+  function applyPosterScale() {
+    if (!slotEl || !scaleEl) return;
+    const w = slotEl.clientWidth || CANVAS_W;
+    posterScale = Math.min(1, w / CANVAS_W);
+    scaleEl.style.transform = "scale(" + posterScale + ")";
+  }
+
+  // PC 2단 작업실: 왼쪽 칼럼 높이 안에 미리보기 전체가 들어오도록 폭을 맞춘다
+  function fitPoster() {
+    if (!slotEl || !scaleEl) return;
+    slotEl.style.width = "";
+    if (window.innerWidth >= 900) {
+      const cs = document.querySelector(".col-scroll");
+      const stage = slotEl.closest(".stage-card");
+      if (cs && stage) {
+        for (let i = 0; i < 6; i++) {
+          const over = Math.round(stage.getBoundingClientRect().bottom - cs.getBoundingClientRect().bottom + cs.scrollTop);
+          if (over <= 1) break;
+          const cur = Math.round(slotEl.getBoundingClientRect().width) || CANVAS_W;
+          const next = Math.max(120, Math.floor(cur - over * 9 / 16) - 1);
+          if (next >= cur) break;
+          slotEl.style.width = next + "px";
+        }
+      }
+    }
+    applyPosterScale();
+    fitRibbon();
+  }
+
+  if (slotEl && scaleEl) {
+    let fitTimer = 0;
+    window.addEventListener("resize", () => {
+      clearTimeout(fitTimer);
+      fitTimer = setTimeout(fitPoster, 90);
+    });
+    window.addEventListener("orientationchange", () => setTimeout(fitPoster, 260));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => setTimeout(fitPoster, 40));
+    }
+    fitPoster();
+    setTimeout(fitPoster, 320);
+    setTimeout(fitPoster, 900);
+  }
+
   // Drag 3번 메인 텍스트 블록 (#txtMovable / #txtMovable2 / #txtMovable3 각각 독립 이동!)
   const layoutDragEl = document.getElementById("posterLayout");
   let dTxt = "", dTsx = 0, dTsy = 0, dTbx = 0, dTby = 0;
@@ -1257,8 +1343,9 @@ body.ak-modal-open{ overflow:hidden; }
   layoutDragEl.addEventListener("touchmove", e => {
     if (!dTxt || txtLocked || !e.touches.length) return;
     e.preventDefault(); e.stopPropagation();
-    const nx = Math.max(-140, Math.min(140, dTbx + (e.touches[0].clientX - dTsx)));
-    const ny = Math.max(-220, Math.min(220, dTby + (e.touches[0].clientY - dTsy)));
+    const s = posterScale || 1;
+    const nx = Math.max(-140, Math.min(140, dTbx + (e.touches[0].clientX - dTsx) / s));
+    const ny = Math.max(-220, Math.min(220, dTby + (e.touches[0].clientY - dTsy) / s));
     setTxtPos(dTxt, nx, ny);
     applyTxtMove(dTxt);
   }, { passive: false });
@@ -1273,8 +1360,9 @@ body.ak-modal-open{ overflow:hidden; }
   });
   layoutDragEl.addEventListener("pointermove", e => {
     if (e.pointerType === "touch" || !dTxt || txtLocked) return;
-    const nx = Math.max(-140, Math.min(140, dTbx + (e.clientX - dTsx)));
-    const ny = Math.max(-220, Math.min(220, dTby + (e.clientY - dTsy)));
+    const s = posterScale || 1;
+    const nx = Math.max(-140, Math.min(140, dTbx + (e.clientX - dTsx) / s));
+    const ny = Math.max(-220, Math.min(220, dTby + (e.clientY - dTsy) / s));
     setTxtPos(dTxt, nx, ny);
     applyTxtMove(dTxt);
   });
@@ -1297,8 +1385,9 @@ body.ak-modal-open{ overflow:hidden; }
   pBox.addEventListener("touchmove", e => {
     if (!d1 || p1Locked || !e.touches.length) return;
     e.preventDefault();
-    p1X = Math.max(-200, Math.min(200, d1bx + (e.touches[0].clientX - d1sx)));
-    p1Y = Math.max(-260, Math.min(260, d1by + (e.touches[0].clientY - d1sy)));
+    const s = posterScale || 1;
+    p1X = Math.max(-200, Math.min(200, d1bx + (e.touches[0].clientX - d1sx) / s));
+    p1Y = Math.max(-260, Math.min(260, d1by + (e.touches[0].clientY - d1sy) / s));
     applyP1Transform();
   }, { passive: false });
   pBox.addEventListener("touchend", () => { d1 = false; });
@@ -1308,8 +1397,9 @@ body.ak-modal-open{ overflow:hidden; }
   });
   pBox.addEventListener("pointermove", e => {
     if (e.pointerType === "touch" || !d1 || p1Locked) return;
-    p1X = Math.max(-200, Math.min(200, d1bx + (e.clientX - d1sx)));
-    p1Y = Math.max(-260, Math.min(260, d1by + (e.clientY - d1sy)));
+    const s = posterScale || 1;
+    p1X = Math.max(-200, Math.min(200, d1bx + (e.clientX - d1sx) / s));
+    p1Y = Math.max(-260, Math.min(260, d1by + (e.clientY - d1sy) / s));
     applyP1Transform();
   });
   pBox.addEventListener("pointerup", () => { d1 = false; });
@@ -1325,8 +1415,9 @@ body.ak-modal-open{ overflow:hidden; }
   p2WrapEl.addEventListener("touchmove", e => {
     if (!d2 || p2Locked || !e.touches.length) return;
     e.preventDefault(); e.stopPropagation();
-    p2X = Math.max(-180, Math.min(100, d2bx + (e.touches[0].clientX - d2sx)));
-    p2Y = Math.max(-40, Math.min(340, d2by + (e.touches[0].clientY - d2sy)));
+    const s = posterScale || 1;
+    p2X = Math.max(-180, Math.min(100, d2bx + (e.touches[0].clientX - d2sx) / s));
+    p2Y = Math.max(-40, Math.min(340, d2by + (e.touches[0].clientY - d2sy) / s));
     p2WrapEl.style.transform = `translate(${p2X}px, ${p2Y}px) scale(${p2Scale / 100})`;
   }, { passive: false });
   p2WrapEl.addEventListener("touchend", () => { d2 = false; });
@@ -1336,8 +1427,9 @@ body.ak-modal-open{ overflow:hidden; }
   });
   p2WrapEl.addEventListener("pointermove", e => {
     if (e.pointerType === "touch" || !d2 || p2Locked) return;
-    p2X = Math.max(-180, Math.min(100, d2bx + (e.clientX - d2sx)));
-    p2Y = Math.max(-40, Math.min(340, d2by + (e.touches ? 0 : e.clientY - d2sy)));
+    const s = posterScale || 1;
+    p2X = Math.max(-180, Math.min(100, d2bx + (e.clientX - d2sx) / s));
+    p2Y = Math.max(-40, Math.min(340, d2by + (e.touches ? 0 : e.clientY - d2sy) / s));
     p2WrapEl.style.transform = `translate(${p2X}px, ${p2Y}px) scale(${p2Scale / 100})`;
   });
   p2WrapEl.addEventListener("pointerup", () => { d2 = false; });
@@ -1366,8 +1458,9 @@ body.ak-modal-open{ overflow:hidden; }
   bLayerEl.addEventListener("touchmove", e => {
     if (!dragBubSide || !e.touches.length) return;
     e.preventDefault(); e.stopPropagation();
-    const nx = dragBubOX + (e.touches[0].clientX - dragBubSX);
-    const ny = dragBubOY + (e.touches[0].clientY - dragBubSY);
+    const s = posterScale || 1;
+    const nx = dragBubOX + (e.touches[0].clientX - dragBubSX) / s;
+    const ny = dragBubOY + (e.touches[0].clientY - dragBubSY) / s;
     if (dragBubSide === "L") { bubLX = nx; bubLY = ny; }
     else { bubRX = nx; bubRY = ny; }
     const el = document.querySelector(`.p-bubble[data-side="${dragBubSide}"]`);
@@ -1387,8 +1480,9 @@ body.ak-modal-open{ overflow:hidden; }
   });
   bLayerEl.addEventListener("pointermove", e => {
     if (e.pointerType === "touch" || !dragBubSide) return;
-    const nx = dragBubOX + (e.clientX - dragBubSX);
-    const ny = dragBubOY + (e.clientY - dragBubSY);
+    const s = posterScale || 1;
+    const nx = dragBubOX + (e.clientX - dragBubSX) / s;
+    const ny = dragBubOY + (e.clientY - dragBubSY) / s;
     if (dragBubSide === "L") { bubLX = nx; bubLY = ny; }
     else { bubRX = nx; bubRY = ny; }
     const el = document.querySelector(`.p-bubble[data-side="${dragBubSide}"]`);
@@ -1446,17 +1540,20 @@ window.AK_ORDER_CFG = {
 </script>
 <script id="ak-order-js">
 /* ══════════════════════════════════════════════════════════════════════
-   Ai KingDom · 담당 지명 · 오더 실행 (B.기획실 v1.4 · 2026-12-09)
+   Ai KingDom · 담당 지명 · 오더 실행 (B.기획실 v1.5 · 2026-12-09)
    회장님 10:42 지시 반영 — 1호·2호·3호 모두
      · [🙋‍♂️ 내가 직접 제작]  → 지금 화면 그대로 PNG 저장
         1호: 기존 고화질 PNG 저장(exportPNG) 그대로 실행
         2호: 미리보기(640×360) → 1280×720 PNG
-        3호: 포스터(9:16)      → 폭 1080 PNG (1080×1920)
+        3호: 포스터(9:16)      → 가상 캔버스 280×497.7778 → 정확해 1080×1920 PNG
+              (v1.5: 기기 폭과 무관하게 늘 같은 캔버스 — 1919~1922 흔들림 없앰)
         · html2canvas 없이 SVG foreignObject → Canvas 로 굽는다(외부 통신 0)
         · 굽지 못하면 '설정 요약 PNG'로 대신 내려받고 그 사실을 알린다
      · [A.총괄·B.기획·C.홍보·D.디자인·🔄 4팀 릴레이] → 지명 오더 지시서
         웹(studio.korea24c.com·github.io·localhost·file) : 클립보드 자동 복사 + 복사 원문 모달
         피클 미니앱 : 브리지가 있으면 전송, 없으면 저장 + [이 오더 보내기](prompt: 링크)
+     · v1.5: navigator.clipboard 가 막힌 안드로이드 WebView 등에서도 복사되도록
+        textarea + execCommand('copy') 폴백을 두고, 둘 다 실패하면 안내 문구를 띄운다.
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -1653,21 +1750,30 @@ window.AK_ORDER_CFG = {
   }
 
   /* ────────────────── 4. 클립보드 / 모달 ────────────────── */
+  /* 1순위 navigator.clipboard → 막히면(안드로이드 WebView·비보안 컨텍스트 등)
+     textarea + execCommand('copy') 폴백. 둘 다 안 되면 false 로 돌려
+     부른 쪽이 '직접 복사' 안내를 띄운다. (v1.5) */
   function copyText(text) {
     return new Promise(function (resolve) {
       function fallback() {
+        var ta = null;
         try {
-          var ta = document.createElement('textarea');
+          ta = document.createElement('textarea');
           ta.value = text;
           ta.setAttribute('readonly', '');
-          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
-          document.body.appendChild(ta);
+          ta.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;padding:0;border:0;margin:0;' +
+                             'opacity:0;font-size:16px;z-index:-1;-webkit-user-select:text;user-select:text';
+          (document.body || document.documentElement).appendChild(ta);
+          ta.focus();
           ta.select();
-          ta.setSelectionRange(0, text.length);
+          try { ta.setSelectionRange(0, text.length); } catch (e) { /* 구형 WebView */ }
           var ok = document.execCommand('copy');
-          document.body.removeChild(ta);
+          if (ta.parentNode) { ta.parentNode.removeChild(ta); }
           resolve(!!ok);
-        } catch (e) { resolve(false); }
+        } catch (e) {
+          try { if (ta && ta.parentNode) { ta.parentNode.removeChild(ta); } } catch (e2) { /* noop */ }
+          resolve(false);
+        }
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
@@ -1776,17 +1882,19 @@ window.AK_ORDER_CFG = {
   function showOrder(text, mode, who) {
     var m = buildModal();
     $('akModalTitle').textContent = mode === 'copied' ? (who + '에 보낼 오더가 복사되었습니다!')
-      : mode === 'manual' ? (who + ' 오더를 만들었습니다')
+      : mode === 'manual' ? (who + ' 오더를 만들었습니다 — 복사를 막혔습니다')
       : (who + ' 오더가 준비되었습니다');
     $('akModalLead').textContent = mode === 'copied'
       ? '피클 채팅창에 붙여넣기(Ctrl+V, 폰은 길게 눌러 붙여넣기) 하시면 그대로 지시됩니다.'
       : mode === 'manual'
-        ? '아래 오더를 복사해 피클 채팅창에 붙여넣어 주세요.'
+        ? '이 브라우저가 자동 복사를 막았습니다. 아래 오더를 길게 눌러 전체를 고른 뒤 「복사」를 누르거나, [📋 다시 복사]를 한 번 더 눌러 주세요.'
         : '아래 [이 오더 보내기]를 누르면 피클 채팅으로 바로 전달됩니다.' + (mode === 'app-copied' ? ' (클립보드에도 복사해 두었습니다)' : '');
     $('akModalText').textContent = text;
     $('akModalFoot').textContent = mode === 'copied'
       ? '복사가 안 되면 아래 오더를 길게 눌러 전체 선택 → 복사해 주세요. 보낸 오더는 이 기기에 저장됩니다.'
-      : '오더는 이 기기에도 저장됩니다. 나중에 다시 열어 복사할 수 있습니다.';
+      : mode === 'manual'
+        ? '오더는 이 기기에도 저장되었습니다. 화면을 닫아도 나중에 다시 열어 복사할 수 있습니다.'
+        : '오더는 이 기기에도 저장됩니다. 나중에 다시 열어 복사할 수 있습니다.';
     m.querySelector('#akPromptLink').hidden = !env().app;
     m.hidden = false;
     document.body.classList.add('ak-modal-open');
@@ -1866,7 +1974,8 @@ window.AK_ORDER_CFG = {
     return new Promise(function (resolve) {
       try {
         var W = base.w, H = base.h, outW = base.outW || 1280;
-        var k = outW / W, outH = Math.round(H * k);
+        var k = outW / W, outH = base.outH || Math.round(H * k);
+        if (base.outH) { H = outH / k; }   /* 출력 높이를 고정하면 캔버스 높이를 그에 맞춘다 */
         var clone = box.cloneNode(true);
         clone.style.margin = '0';
         clone.style.maxWidth = 'none';
@@ -1967,9 +2076,9 @@ window.AK_ORDER_CFG = {
     if (TOOL === '169') {
       base = { w: 640, h: 360, outW: 1280, reset: '#canvasFit' };
     } else {
-      var bw = Math.round(box.offsetWidth) || 280;
-      var bh = Math.round(box.offsetHeight) || Math.round(bw * 16 / 9);
-      base = { w: bw, h: bh, outW: 1080, reset: null };
+      /* 3호: 미리보기는 늘 280×497.7778 가상 캔버스다(화면 폭과 무관).
+         그래서 어느 기기에서 구워도 똑같이 1080×1920 이 나온다 (v1.5) */
+      base = { w: 280, h: 280 * 16 / 9, outW: 1080, outH: 1920, reset: null };
     }
     toast('🖼️ 지금 화면 그대로 PNG로 굽는 중…', 1400);
     renderPNG(box, base).then(function (res) {
@@ -2017,6 +2126,9 @@ window.AK_ORDER_CFG = {
         showOrder(text, ok ? 'app-copied' : 'app', d.full);
       } else {
         showOrder(text, ok ? 'copied' : 'manual', d.full);
+        if (!ok) {
+          toast('⚠️ 브라우저가 자동 복사를 막았습니다.\n열린 창의 오더를 길게 눌러 복사해 주세요', 4200);
+        }
       }
     });
   }
