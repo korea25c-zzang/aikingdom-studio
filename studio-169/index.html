@@ -861,6 +861,118 @@
     .col-left .dock .btn-secondary{font-size:12.5px;padding:11px 12px}
   }
   @media print{.col-left{position:static;height:auto;overflow:visible}}
+<style id="ak-order-css">
+/* ══════════════════════════════════════════════════════════════════════
+   Ai KingDom · 담당 지명 · 오더 실행 (B.기획실 v1.4 · 2026-12-09)
+   1호(글자수정)·2호(16:9)·3호(9:16) 공통 — 회장님 10:42 지시
+   · [내가 직접 제작] → 지금 화면 그대로 PNG 저장
+   · [A·B·C·D·4팀 릴레이] → 지명 오더 지시서 (웹=클립보드 복사 / 앱=전송)
+   ══════════════════════════════════════════════════════════════════════ */
+.ak-order-card{
+  --ak-card: var(--surface-2, var(--panel2, #1b2740));
+  --ak-line: var(--border, var(--line, #334155));
+  --ak-ink: var(--text, #f8fafc);
+  --ak-mut: var(--muted, #94a3b8);
+  --ak-gold: var(--gold, #facc15);
+  margin-top:12px; padding:12px; border-radius:14px;
+  background:var(--ak-card); border:1px solid var(--ak-line); color:var(--ak-ink);
+}
+/* 2호·3호: 오른쪽 칼럼의 기존 .panel 과 같은 여백으로 자연스럽게 붙는다 */
+.panel.ak-order-card{ margin-top:0; padding:14px; }
+.ak-order-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.ak-order-title{ font-size:14px; font-weight:900; color:var(--ak-gold); letter-spacing:-.01em; }
+.ak-order-badge{ font-size:10.5px; font-weight:800; color:var(--ak-mut); }
+.ak-order-sub{ margin:12px 0 6px; font-size:11.5px; font-weight:800; color:var(--ak-mut); letter-spacing:-.01em; }
+.ak-order-card > .ak-order-sub:first-of-type{ margin-top:10px; }
+.ak-check{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; margin-top:6px; border:1.5px solid rgba(120,140,170,.5); border-radius:10px; background:rgba(148,163,184,.08); font-size:12.5px; font-weight:700; cursor:pointer; }
+.ak-check input{ width:18px; height:18px; accent-color:var(--ak-gold); flex:0 0 auto; }
+.ak-note{ width:100%; padding:10px 12px; margin-top:6px; border-radius:10px; border:1.5px solid rgba(120,140,170,.5); background:rgba(148,163,184,.06); color:var(--ak-ink); font-family:inherit; font-size:12.5px; }
+.ak-note::placeholder{ color:var(--ak-mut); }
+.ak-desig{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+@media (min-width:560px){ .ak-desig{ grid-template-columns:repeat(3,1fr); } }
+.ak-desig-btn{
+  min-height:46px; padding:6px 8px; border-radius:11px;
+  border:1.5px solid rgba(120,140,170,.55); background:rgba(148,163,184,.08); color:var(--ak-ink);
+  font-family:inherit; font-size:12.5px; font-weight:800; line-height:1.2;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.ak-desig-btn[aria-checked="true"]{ border-color:#eab308; background:rgba(250,204,21,.24); box-shadow:inset 0 0 0 1px #eab308; }
+.ak-desig-btn:active{ transform:translateY(1px); }
+.ak-desig-desc{ margin:8px 0 0; font-size:11.5px; line-height:1.55; color:var(--ak-mut); word-break:keep-all; }
+button.ak-main{
+  width:100%; min-height:50px; margin-top:10px; padding:10px 12px;
+  border:0; border-radius:12px; background:var(--royal, #1d4ed8); color:#fff;
+  font-family:inherit; font-size:14px; font-weight:900; line-height:1.25; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:6px; text-align:center;
+}
+button.ak-main.ak-self{ background:linear-gradient(135deg,#0f766e,#059669); }
+button.ak-main:active{ transform:translateY(1px); }
+/* 기존 <a> 전용 버튼을 <button>으로 바꿔도 모양이 같게 */
+button.btn-primary, button.btn-submit{ border:0; cursor:pointer; font-family:inherit; }
+.dock .btn-primary.ak-self{ background:linear-gradient(135deg,#0f766e,#059669); }
+/* 도구별 액션 색 — 3호는 금색, 1호는 파랑(저장은 초록 .ak-self) */
+body.ak-tool-916 button.ak-main:not(.ak-self){ background:linear-gradient(135deg,#fde047,#eab308); color:#1a1500; }
+body.ak-tool-916 .btn-submit.ak-self{ background:linear-gradient(135deg,#0f766e,#059669); color:#fff; }
+body.ak-tool-editor button.ak-main:not(.ak-self){ background:linear-gradient(135deg,#2563eb,#1d4ed8); }
+
+/* 1호: 확대(빅) 모드에서는 다른 도구 줄과 함께 숨긴다 */
+body.big .ak-order-card{ display:none !important; }
+
+/* PC 1280×800 첫 화면에서 왼쪽 하단 초기화·제작 버튼까지 보이게 — 헤더·전환 바 압축 (A.총괄실 P2) */
+@media (min-width:900px){
+  .topbar{ padding-top:8px !important; padding-bottom:8px !important; margin-bottom:10px; }
+  .aksw{ margin-bottom:6px !important; }
+  .aksw-in{ padding:3px 5px !important; }
+  .aksw-it{ min-height:38px !important; }
+}
+
+/* ── 오더 복사/전송 안내 모달 ─────────────────────────────────────── */
+.ak-modal{ position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; padding:16px; }
+.ak-modal[hidden]{ display:none !important; }
+.ak-modal-dim{ position:absolute; inset:0; background:rgba(3,7,18,.7); }
+.ak-modal-card{
+  position:relative; width:100%; max-width:520px; max-height:min(88vh, 760px);
+  display:flex; flex-direction:column; padding:14px 14px 12px;
+  background:#111a2e; color:#f4f7fd;
+  border:1.5px solid var(--gold, #facc15); border-radius:18px;
+  box-shadow:0 24px 60px rgba(0,0,0,.62);
+}
+.ak-modal-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.ak-modal-head b{ font-size:15px; font-weight:900; line-height:1.35; color:var(--gold,#facc15); word-break:keep-all; }
+.ak-modal-x{ flex:0 0 auto; width:34px; height:34px; border-radius:10px; border:1px solid rgba(255,255,255,.22); background:transparent; color:#f4f7fd; font-size:15px; font-weight:800; cursor:pointer; }
+.ak-modal-lead{ margin:8px 0 0; font-size:12.5px; line-height:1.55; color:#cfe0ff; word-break:keep-all; }
+.ak-modal-text{
+  flex:1 1 auto; min-height:110px; overflow:auto; margin:10px 0 0; padding:10px 12px;
+  border-radius:12px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16);
+  color:#f4f7fd; font-family:ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size:11.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word;
+  -webkit-user-select:text; user-select:text;
+}
+.ak-modal-btns{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.ak-btn{
+  flex:1 1 auto; min-height:46px; padding:0 12px; border-radius:11px;
+  border:1.5px solid rgba(255,255,255,.24); background:transparent; color:#f4f7fd;
+  font-family:inherit; font-size:13px; font-weight:800; text-decoration:none;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;
+}
+.ak-btn-copy{ border-color:#60A5FA; color:#cfe4ff; }
+.ak-btn-send{ flex-basis:100%; border-color:var(--gold,#facc15); background:linear-gradient(135deg,#facc15,#eab308); color:#1a1500; }
+.ak-btn-send[hidden]{ display:none !important; }
+.ak-modal-foot{ margin:8px 0 0; font-size:11px; line-height:1.5; color:#9fb0cc; word-break:keep-all; }
+body.ak-modal-open{ overflow:hidden; }
+
+/* ── 공통 토스트 ─────────────────────────────────────────────────── */
+.ak-toast{
+  position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom));
+  transform:translate(-50%, 10px); z-index:210; pointer-events:none;
+  max-width:min(92vw, 460px); padding:11px 16px; border-radius:13px;
+  background:#111a2e; border:1.5px solid var(--gold,#facc15); color:#fff;
+  font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:13px; font-weight:800; line-height:1.45; text-align:center; white-space:pre-line;
+  box-shadow:0 14px 34px rgba(0,0,0,.55); opacity:0; transition:opacity .18s, transform .18s;
+}
+.ak-toast.on{ opacity:1; transform:translate(-50%, -6px); }
+@media print{ .ak-modal, .ak-toast{ display:none !important; } }
 </style>
 </head>
 <body>
@@ -991,9 +1103,7 @@
     <div class="dock">
       <div class="dock-inner">
         <button type="button" class="btn-secondary" id="resetBtn">초기화</button>
-        <a class="btn-primary" href="prompt:Ai KingDom 스튜디오 미니앱에서 고른 설정으로 새 영상 시안 제작해 주세요.">
-          🎬 이 설정으로 실장님께 제작 맡기기
-        </a>
+        <button type="button" class="btn-primary" data-ak-main>🖼️ 내가 직접 제작 — PNG 저장 (1280×720)</button>
       </div>
     </div>
   </div>
@@ -1001,7 +1111,7 @@
   <div class="col col-right">
   <section class="panel">
     <div class="panel-head">
-      <span class="panel-title">🖼️ 내 PC/폰 사진 넣기 (1이미지, 2이미지)</span>
+      <span class="panel-title">2. 🖼️ 내 PC/폰 사진 넣기 (1이미지, 2이미지)</span>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px">
       <div>
@@ -1082,7 +1192,7 @@
   <!-- 4. 캐릭터 · 성우 · 테마 색상 -->
   <section class="panel">
     <div class="panel-head">
-      <span class="panel-title">3. 캐릭터 · 성우 · 테마 색상</span>
+      <span class="panel-title">4. 캐릭터 · 성우 · 테마 색상</span>
     </div>
     <div class="field">
       <label>주연 캐릭터 · 인물 (여러 개 동시 선택 가능)</label>
@@ -1116,7 +1226,7 @@
   <!-- 5. 공통 필수 요소 -->
   <section class="panel">
     <div class="panel-head">
-      <span class="panel-title">4. 공통 필수 요소</span>
+      <span class="panel-title">5. 공통 필수 요소</span>
     </div>
     <label class="toggle-row">
       <span>캐릭터 말풍선 노출 (왕눈이·배추·악바리)</span>
@@ -1146,27 +1256,38 @@
     </label>
   </section>
 
-  <!-- 6. 원클릭 자동 실행 파이프라인 -->
-  <section class="panel">
+  <!-- 6. 담당 지명 · 오더 실행 (v1.4) -->
+  <section class="panel ak-order-card" id="akOrder">
     <div class="panel-head">
-      <span class="panel-title">5. 🚀 체크한 대로 실장님이 바로 진행하기</span>
+      <span class="panel-title">6. 👤 담당 지명 · 오더 실행</span>
+      <span class="panel-hint" id="akOrderHint">누구에게 맡길까요?</span>
     </div>
-    <label class="toggle-row">
+    <div class="ak-order-sub">✅ 함께 실행할 일</div>
+    <label class="ak-check">
       <span>✍️ 시나리오 · 성우 대본 쓰기</span>
       <input type="checkbox" id="pipeScript" checked>
     </label>
-    <label class="toggle-row">
+    <label class="ak-check">
       <span>📝 블로그 자동 글 올리기 (korea24c)</span>
       <input type="checkbox" id="pipeBlog">
     </label>
-    <label class="toggle-row">
+    <label class="ak-check">
       <span>📺 유튜브 자동 배포 (@goodlife4066)</span>
       <input type="checkbox" id="pipeYoutube" checked>
     </label>
-    <div class="field" style="margin-top:8px">
-      <label for="pipeNote">💬 실장님께 전달할 소재/지시 메모 (선택)</label>
-      <input id="pipeNote" type="text" maxlength="80" placeholder="예: 타입캐스트 정봉·다은 성우로 재밌게 써주세요">
+    <div class="ak-order-sub">💬 실장님께 전달할 소재/지시 메모 (선택)</div>
+    <input class="ak-note" id="pipeNote" type="text" maxlength="80" placeholder="예: 타입캐스트 정봉·다은 성우로 재밌게 써주세요">
+    <div class="ak-order-sub">🙋 누구에게 맡길까요? (지명)</div>
+    <div class="ak-desig" id="akDesig" role="radiogroup" aria-label="담당 지명">
+      <button type="button" class="ak-desig-btn" role="radio" aria-checked="false" data-ak-desig="self">🙋‍♂️ 내가 직접 제작</button>
+      <button type="button" class="ak-desig-btn" role="radio" aria-checked="false" data-ak-desig="A">A.총괄</button>
+      <button type="button" class="ak-desig-btn" role="radio" aria-checked="false" data-ak-desig="B">B.기획</button>
+      <button type="button" class="ak-desig-btn" role="radio" aria-checked="false" data-ak-desig="C">C.홍보</button>
+      <button type="button" class="ak-desig-btn" role="radio" aria-checked="false" data-ak-desig="D">D.디자인</button>
+      <button type="button" class="ak-desig-btn" role="radio" aria-checked="false" data-ak-desig="relay">🔄 4팀 릴레이</button>
     </div>
+    <p class="ak-desig-desc" id="akDesigDesc"></p>
+    <button type="button" class="ak-main" data-ak-main>🖼️ 내가 직접 제작 — PNG 저장 (1280×720)</button>
   </section>
     </div>
 </main>
@@ -1797,6 +1918,648 @@
   }
   // 앱이 폰트를 늦게 주입하는 경우까지 대비해 한 번 더 맞춘다 (결과는 동일)
   setTimeout(() => { fitCanvas(); fitPreview(); fitActorName(); }, 600);
+})();
+</script>
+
+<script id="ak-order-cfg">
+window.AK_ORDER_CFG = {
+  tool: '169',
+  title: '2호 Ai KingDom 스튜디오(16:9)',
+  url: 'studio.korea24c.com/studio-169/',
+  selfLabel: '🖼️ 내가 직접 제작 — PNG 저장 (1280×720)',
+  prompt: 'prompt:2호 Ai KingDom 스튜디오에서 지명해 저장한 오더대로 제작해 주세요. (지명·체크 항목·설정값은 이 미니앱에 저장된 오더 그대로입니다)',
+  exportSel: '#canvasBox',
+  leftCol: '.col-left',
+  tail: '위 설정 그대로 시안 제작부터 배포까지 진행해 주세요.'
+};
+</script>
+<script id="ak-order-js">
+/* ══════════════════════════════════════════════════════════════════════
+   Ai KingDom · 담당 지명 · 오더 실행 (B.기획실 v1.4 · 2026-12-09)
+   회장님 10:42 지시 반영 — 1호·2호·3호 모두
+     · [🙋‍♂️ 내가 직접 제작]  → 지금 화면 그대로 PNG 저장
+        1호: 기존 고화질 PNG 저장(exportPNG) 그대로 실행
+        2호: 미리보기(640×360) → 1280×720 PNG
+        3호: 포스터(9:16)      → 폭 1080 PNG (1080×1920)
+        · html2canvas 없이 SVG foreignObject → Canvas 로 굽는다(외부 통신 0)
+        · 굽지 못하면 '설정 요약 PNG'로 대신 내려받고 그 사실을 알린다
+     · [A.총괄·B.기획·C.홍보·D.디자인·🔄 4팀 릴레이] → 지명 오더 지시서
+        웹(studio.korea24c.com·github.io·localhost·file) : 클립보드 자동 복사 + 복사 원문 모달
+        피클 미니앱 : 브리지가 있으면 전송, 없으면 저장 + [이 오더 보내기](prompt: 링크)
+   ══════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var CFG = window.AK_ORDER_CFG;
+  if (!CFG) return;
+  var root = document.getElementById('akOrder');
+  if (!root) return;
+
+  var TOOL = CFG.tool;
+  if (document.body) { document.body.classList.add('ak-tool-' + TOOL); }
+  var K_DESIG = 'kdk_' + TOOL + '_designee';
+  var K_ORDER = 'kdk_' + TOOL + '_order';
+  var K_AT = 'kdk_' + TOOL + '_orderAt';
+
+  var DESIGNS = [
+    { id: 'self',  full: '내가 직접 제작' },
+    { id: 'A',     full: 'A.총괄실' },
+    { id: 'B',     full: 'B.기획실' },
+    { id: 'C',     full: 'C.홍보실' },
+    { id: 'D',     full: 'D.디자인실' },
+    { id: 'relay', full: '4팀 릴레이' }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function txt(el) { return el ? norm(el.textContent) : ''; }
+  function val(el) { return el ? norm(el.value) : ''; }
+  function checked(id) { var el = $(id); return !!(el && el.checked); }
+  function visible(el) { return !!(el && el.style && el.style.display !== 'none' && el.getAttribute('src')); }
+  function desigOf(id) {
+    for (var i = 0; i < DESIGNS.length; i++) { if (DESIGNS[i].id === id) { return DESIGNS[i]; } }
+    return DESIGNS[0];
+  }
+
+  var current = read(K_DESIG);
+  if (current !== 'self' && current !== 'A' && current !== 'B' && current !== 'C' && current !== 'D' && current !== 'relay') {
+    current = 'self';
+  }
+
+  /* ────────────────── 1. 지명 표시 ────────────────── */
+  function mainLabel(d) {
+    if (d.id === 'self') { return CFG.selfLabel || '💾 내가 직접 제작 — PNG 저장'; }
+    if (d.id === 'relay') { return '🔁 4팀 릴레이로 오더 보내기'; }
+    return '📨 ' + d.full + '장님께 오더 보내기';
+  }
+  function descOf(d) {
+    if (d.id === 'self') { return '지금 화면 그대로 PNG 파일로 바로 내려받습니다. 제 손에서 바로 끝납니다.'; }
+    if (d.id === 'relay') { return 'B.기획이 주도하고 A.총괄·C.홍보·D.디자인이 차례로 이어받는 릴레이 오더를 만듭니다.'; }
+    return d.full + '장님께 보낼 오더를 만듭니다. 웹에서는 클립보드에 복사되고, 피클 앱에서는 바로 전송됩니다.';
+  }
+  function applyDesig() {
+    var d = desigOf(current);
+    var btns = document.querySelectorAll('[data-ak-desig]');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-ak-desig') === current;
+      btns[i].setAttribute('aria-checked', on ? 'true' : 'false');
+      btns[i].classList.toggle('is-on', on);
+    }
+    var mains = document.querySelectorAll('[data-ak-main]');
+    for (var j = 0; j < mains.length; j++) {
+      mains[j].textContent = mainLabel(d);
+      mains[j].classList.toggle('ak-self', d.id === 'self');
+    }
+    var desc = $('akDesigDesc');
+    if (desc) { desc.textContent = descOf(d); }
+    var hint = $('akOrderHint');
+    if (hint) { hint.textContent = d.id === 'self' ? '내가 직접 PNG 저장' : d.full + ' 지명됨'; }
+  }
+
+  /* ────────────────── 2. 실행 환경 판정 ────────────────── */
+  function env() {
+    var host = (location.hostname || '').toLowerCase();
+    var proto = location.protocol || '';
+    var webHost = /(^|\.)korea24c\.com$/.test(host) || /\.github\.io$/.test(host) ||
+                  host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+    var isWeb = proto === 'file:' || webHost;
+    var bridge = null;
+    try {
+      if (window.Pickle && typeof window.Pickle.sendMessage === 'function') { bridge = 'pickle'; }
+      else if (window.Pickle && typeof window.Pickle.postMessage === 'function') { bridge = 'pickle-post'; }
+      else if (window.pickleBridge && typeof window.pickleBridge.send === 'function') { bridge = 'pickle-bridge'; }
+      else if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function') { bridge = 'rn'; }
+      else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pickle &&
+               typeof window.webkit.messageHandlers.pickle.postMessage === 'function') { bridge = 'ios'; }
+    } catch (e) { bridge = null; }
+    return { web: isWeb, app: !isWeb, bridge: bridge };
+  }
+  function tryBridge(text, kind) {
+    try {
+      if (kind === 'pickle') { window.Pickle.sendMessage(text); return true; }
+      if (kind === 'pickle-post') { window.Pickle.postMessage({ type: 'ak-order', tool: TOOL, text: text }); return true; }
+      if (kind === 'pickle-bridge') { window.pickleBridge.send({ type: 'ak-order', tool: TOOL, text: text }); return true; }
+      if (kind === 'rn') { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ak-order', tool: TOOL, text: text })); return true; }
+      if (kind === 'ios') { window.webkit.messageHandlers.pickle.postMessage({ type: 'ak-order', tool: TOOL, text: text }); return true; }
+    } catch (e) { return false; }
+    return false;
+  }
+
+  /* ────────────────── 3. 오더 지시서 만들기 ────────────────── */
+  function pick169() {
+    var out = [];
+    var tpl = txt(document.querySelector('#tplGrid [data-tpl].active .tpl-name')) ||
+              txt(document.querySelector('#tplGrid [data-tpl].active'));
+    if (tpl) { out.push('포맷: ' + tpl); }
+    var copy = val($('inputCopy')), hl = val($('inputHighlight')), tag = val($('inputTag')), wm = val($('inputWm'));
+    if (copy) { out.push('카피: "' + copy + '"' + (hl ? ' (강조: ' + hl + ')' : '')); }
+    if (tag) { out.push('태그: ' + tag); }
+    if (wm) { out.push('워터마크: ' + wm); }
+    var chars = [];
+    var cb = document.querySelectorAll('#charRow [data-char].active');
+    for (var i = 0; i < cb.length; i++) { chars.push(txt(cb[i])); }
+    var voice = txt(document.querySelector('#voiceRow [data-voice].active'));
+    var color = txt(document.querySelector('#colorRow [data-color].active'));
+    if (chars.length) { out.push('캐릭터: ' + chars.join(', ')); }
+    if (voice) { out.push('성우: ' + voice); }
+    if (color) { out.push('시그니처: ' + color); }
+    var must = [];
+    if (checked('chkSlogan')) { must.push('슬로건 바'); }
+    if (checked('chkClover')) { must.push('골든 클로버'); }
+    if (checked('chkSpeech')) {
+      var sp = [];
+      if (val($('inputSpeech1'))) { sp.push('왕눈이 "' + val($('inputSpeech1')) + '"'); }
+      if (val($('inputSpeech2'))) { sp.push('배추 "' + val($('inputSpeech2')) + '"'); }
+      if (val($('inputSpeech3'))) { sp.push('악바리 "' + val($('inputSpeech3')) + '"'); }
+      must.push('말풍선' + (sp.length ? ' (' + sp.join(' / ') + ')' : ''));
+    }
+    if (must.length) { out.push('필수 요소: ' + must.join(', ')); }
+    var photos = [];
+    if (visible($('canvasBg1'))) { photos.push('1번 배경'); }
+    if (visible($('canvasBg2'))) { photos.push('2번 인물'); }
+    out.push('내 사진: ' + (photos.length ? photos.join(' + ') + ' 넣음' : '없음 (기본 배경으로 제작)'));
+    return out;
+  }
+
+  function pick916() {
+    var out = [];
+    var tpl = txt(document.querySelector('.tpl-list [data-tpl].active .tpl-btn-title')) ||
+              txt(document.querySelector('.tpl-list [data-tpl].active'));
+    if (tpl) { out.push('틀: ' + tpl); }
+    for (var i = 1; i <= 5; i++) {
+      var v = val($('inp' + i));
+      if (v) { out.push(txt($('lbl' + i)) + ': ' + v); }
+    }
+    var bub = [];
+    var bl = $('bubLRow'), br = $('bubRRow');
+    if (bl && bl.style.display !== 'none' && val($('bubLText'))) { bub.push('왼쪽 "' + val($('bubLText')) + '"'); }
+    if (br && br.style.display !== 'none' && val($('bubRText'))) { bub.push('오른쪽 "' + val($('bubRText')) + '"'); }
+    if (bub.length) { out.push('말풍선: ' + bub.join(' · ')); }
+    var photos = [];
+    if (visible($('customBgImg'))) { photos.push('1번 배경'); }
+    if (visible($('pImg2'))) { photos.push('2번 스티커'); }
+    out.push('내 사진: ' + (photos.length ? photos.join(' + ') + ' 넣음' : '없음 (기본 배경으로 제작)'));
+    return out;
+  }
+
+  function pickEditor() {
+    var out = [];
+    var info = (typeof window.AkEditorOrderInfo === 'function') ? window.AkEditorOrderInfo() : null;
+    if (!info) { out.push('편집 상태: 이 화면에서 확인할 수 없음'); return out; }
+    out.push('이미지: ' + (info.hasImage ? '올림' : '아직 없음'));
+    out.push('비율: ' + (info.ratio === '9:16' ? '9:16 숏폼' : info.ratio === '16:9' ? '16:9 와이드' : '원본 비율'));
+    if (info.texts && info.texts.length) {
+      var t = [];
+      for (var i = 0; i < info.texts.length && i < 8; i++) {
+        var s = info.texts[i];
+        t.push('"' + (s.length > 26 ? s.slice(0, 26) + '…' : s) + '"');
+      }
+      out.push('글자 ' + info.texts.length + '칸: ' + t.join(' / '));
+    } else {
+      out.push('글자 칸: ' + (info.count ? info.count + '칸 (빈 칸)' : '없음'));
+    }
+    return out;
+  }
+
+  function orderText() {
+    var d = desigOf(current);
+    var lines = [];
+    lines.push('📌 [지명: ' + d.full + '] ' + CFG.title + ' — 오더');
+    var picks = TOOL === '169' ? pick169() : TOOL === '916' ? pick916() : pickEditor();
+    for (var i = 0; i < picks.length; i++) { lines.push('· ' + picks[i]); }
+    var jobs = [];
+    if (checked('pipeScript')) { jobs.push('✍️ 시나리오·성우 대본'); }
+    if (checked('pipeBlog')) { jobs.push('📝 블로그 글(korea24c)'); }
+    if (checked('pipeYoutube')) { jobs.push('📺 유튜브 배포'); }
+    lines.push('· 실행: ' + (jobs.length ? jobs.join(' / ') : '체크 없음 — 지명한 팀 판단으로 진행'));
+    var note = val($('pipeNote'));
+    if (note) { lines.push('· 메모: ' + note); }
+    if (d.id === 'relay') { lines.push('· 진행: B.기획 주도 → A.총괄(일정·검수) → C.홍보(배포) → D.디자인(시안) 릴레이'); }
+    lines.push('· 화면: ' + CFG.url);
+    lines.push(CFG.tail || '위 설정 그대로 진행해 주세요.');
+    return lines.join('\n');
+  }
+
+  /* ────────────────── 4. 클립보드 / 모달 ────────────────── */
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          resolve(!!ok);
+        } catch (e) { resolve(false); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          navigator.clipboard.writeText(text).then(function () { resolve(true); }, fallback);
+          return;
+        } catch (e) { /* fall through */ }
+      }
+      fallback();
+    });
+  }
+
+  var modal = null, saveModalEl = null;
+  function saveModal() {
+    if (saveModalEl) { return saveModalEl; }
+    saveModalEl = document.createElement('div');
+    saveModalEl.className = 'ak-modal';
+    saveModalEl.id = 'akSaveModal';
+    saveModalEl.hidden = true;
+    saveModalEl.innerHTML =
+      '<div class="ak-modal-dim" data-ak-close></div>' +
+      '<div class="ak-modal-card" role="dialog" aria-modal="true" aria-labelledby="akSaveTitle">' +
+        '<div class="ak-modal-head">' +
+          '<b id="akSaveTitle">PNG를 만들었습니다</b>' +
+          '<button type="button" class="ak-modal-x" data-ak-close aria-label="닫기">✕</button>' +
+        '</div>' +
+        '<p class="ak-modal-lead" id="akSaveLead">아래 [💾 PNG 저장]을 누르면 사진 앱·다운로드 폴더에 저장됩니다.</p>' +
+        '<div class="ak-modal-btns">' +
+          '<a class="ak-btn ak-btn-send" id="akSaveLink" download>💾 PNG 저장</a>' +
+          '<button type="button" class="ak-btn" data-ak-close>닫기</button>' +
+        '</div>' +
+        '<p class="ak-modal-foot" id="akSaveFoot"></p>' +
+      '</div>';
+    document.body.appendChild(saveModalEl);
+    saveModalEl.addEventListener('click', function (e) {
+      if (e.target.closest('[data-ak-close]')) {
+        saveModalEl.hidden = true;
+        document.body.classList.remove('ak-modal-open');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && saveModalEl && !saveModalEl.hidden) {
+        saveModalEl.hidden = true;
+        document.body.classList.remove('ak-modal-open');
+      }
+    });
+    return saveModalEl;
+  }
+  function showSave(data, name, w, h, note) {
+    var m = saveModal();
+    var link = m.querySelector('#akSaveLink');
+    link.setAttribute('href', data);
+    link.setAttribute('download', name);
+    m.querySelector('#akSaveLead').textContent = note || '아래 [💾 PNG 저장]을 누르면 사진 앱·다운로드 폴더에 저장됩니다.';
+    m.querySelector('#akSaveFoot').textContent = name + ' · ' + w + '×' + h + ' PNG';
+    m.hidden = false;
+    document.body.classList.add('ak-modal-open');
+  }
+
+  function buildModal() {
+    if (modal) { return modal; }
+    modal = document.createElement('div');
+    modal.className = 'ak-modal';
+    modal.id = 'akOrderModal';
+    modal.hidden = true;
+    modal.innerHTML =
+      '<div class="ak-modal-dim" data-ak-close></div>' +
+      '<div class="ak-modal-card" role="dialog" aria-modal="true" aria-labelledby="akModalTitle">' +
+        '<div class="ak-modal-head">' +
+          '<b id="akModalTitle">오더</b>' +
+          '<button type="button" class="ak-modal-x" data-ak-close aria-label="닫기">✕</button>' +
+        '</div>' +
+        '<p class="ak-modal-lead" id="akModalLead"></p>' +
+        '<pre class="ak-modal-text" id="akModalText"></pre>' +
+        '<div class="ak-modal-btns">' +
+          '<button type="button" class="ak-btn ak-btn-copy" id="akCopyAgain">📋 다시 복사</button>' +
+          '<a class="ak-btn ak-btn-send" id="akPromptLink" hidden>📨 이 오더 보내기</a>' +
+          '<button type="button" class="ak-btn" data-ak-close>닫기</button>' +
+        '</div>' +
+        '<p class="ak-modal-foot" id="akModalFoot"></p>' +
+      '</div>';
+    document.body.appendChild(modal);
+
+    var link = modal.querySelector('#akPromptLink');
+    link.setAttribute('href', CFG.prompt);
+    link.setAttribute('target', '_self');
+
+    modal.addEventListener('click', function (e) {
+      if (e.target.closest('[data-ak-close]')) { closeModal(); }
+    });
+    modal.querySelector('#akCopyAgain').addEventListener('click', function () {
+      var text = $('akModalText').textContent;
+      copyText(text).then(function (ok) {
+        toast(ok ? '📋 오더를 다시 복사했습니다' : '복사가 안 됩니다. 오더를 길게 눌러 복사해 주세요', 2600);
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal && !modal.hidden) { closeModal(); }
+    });
+    return modal;
+  }
+  function closeModal() {
+    if (!modal) { return; }
+    modal.hidden = true;
+    document.body.classList.remove('ak-modal-open');
+  }
+  function showOrder(text, mode, who) {
+    var m = buildModal();
+    $('akModalTitle').textContent = mode === 'copied' ? (who + '에 보낼 오더가 복사되었습니다!')
+      : mode === 'manual' ? (who + ' 오더를 만들었습니다')
+      : (who + ' 오더가 준비되었습니다');
+    $('akModalLead').textContent = mode === 'copied'
+      ? '피클 채팅창에 붙여넣기(Ctrl+V, 폰은 길게 눌러 붙여넣기) 하시면 그대로 지시됩니다.'
+      : mode === 'manual'
+        ? '아래 오더를 복사해 피클 채팅창에 붙여넣어 주세요.'
+        : '아래 [이 오더 보내기]를 누르면 피클 채팅으로 바로 전달됩니다.' + (mode === 'app-copied' ? ' (클립보드에도 복사해 두었습니다)' : '');
+    $('akModalText').textContent = text;
+    $('akModalFoot').textContent = mode === 'copied'
+      ? '복사가 안 되면 아래 오더를 길게 눌러 전체 선택 → 복사해 주세요. 보낸 오더는 이 기기에 저장됩니다.'
+      : '오더는 이 기기에도 저장됩니다. 나중에 다시 열어 복사할 수 있습니다.';
+    m.querySelector('#akPromptLink').hidden = !env().app;
+    m.hidden = false;
+    document.body.classList.add('ak-modal-open');
+  }
+
+  var toastEl = null, toastTimer = null;
+  function toast(msg, ms) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'ak-toast';
+      toastEl.setAttribute('role', 'status');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, ms || 2400);
+  }
+
+  /* ────────────────── 5. 내가 직접 제작 (PNG) ────────────────── */
+  function stamp() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+  function fileName(ext) {
+    var tag = TOOL === '169' ? 'studio169' : TOOL === '916' ? 'poster916' : 'editor';
+    return 'AiKingDom_' + tag + '_' + stamp() + '.' + (ext || 'png');
+  }
+  function downloadURL(url, name) {
+    try {
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { if (a.parentNode) { a.parentNode.removeChild(a); } }, 2000);
+      return true;
+    } catch (e) { return false; }
+  }
+  function cssAll() {
+    var out = [];
+    for (var i = 0; i < document.styleSheets.length; i++) {
+      var rules = null;
+      try { rules = document.styleSheets[i].cssRules; } catch (e) { continue; }
+      if (!rules) { continue; }
+      for (var j = 0; j < rules.length; j++) { out.push(rules[j].cssText); }
+    }
+    return out.join('\n').replace(/<\//g, '<\\/');
+  }
+  function varsOf(el) {
+    var cs = getComputedStyle(el), s = '';
+    for (var i = 0; i < cs.length; i++) {
+      var k = cs[i];
+      if (k.indexOf('--') === 0) { s += k + ':' + cs.getPropertyValue(k) + ';'; }
+    }
+    return s;
+  }
+  function isBlank(ctx, w, h) {
+    try {
+      var min = 255, max = 0;
+      for (var y = 0; y < 12; y++) {
+        for (var x = 0; x < 12; x++) {
+          var d = ctx.getImageData(Math.round((x + 0.5) * w / 12), Math.round((y + 0.5) * h / 12), 1, 1).data;
+          var v = d[0] + d[1] + d[2];
+          if (v < min) { min = v; }
+          if (v > max) { max = v; }
+        }
+      }
+      return (max - min) < 24;
+    } catch (e) { return false; }
+  }
+
+  function renderPNG(box, base) {
+    return new Promise(function (resolve) {
+      try {
+        var W = base.w, H = base.h, outW = base.outW || 1280;
+        var k = outW / W, outH = Math.round(H * k);
+        var clone = box.cloneNode(true);
+        clone.style.margin = '0';
+        clone.style.maxWidth = 'none';
+        clone.style.width = W + 'px';
+        clone.style.height = H + 'px';
+        if (base.reset) {
+          var inner = clone.querySelector(base.reset);
+          if (inner) { inner.style.transform = 'none'; inner.style.zoom = '1'; }
+        }
+        var wrap = document.createElement('div');
+        wrap.style.cssText = 'margin:0;padding:0;width:' + W + 'px;height:' + H + 'px;' +
+          'transform:scale(' + k + ');transform-origin:top left;color:' + getComputedStyle(box).color + ';' +
+          varsOf(document.documentElement) + varsOf(box);
+        wrap.appendChild(clone);
+        var body = '<div xmlns="http://www.w3.org/1999/xhtml" style="margin:0;padding:0;width:' + outW + 'px;height:' + outH + 'px;overflow:hidden">' +
+          '<style>' + cssAll() + '</style>' + new XMLSerializer().serializeToString(wrap) + '</div>';
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + outW + '" height="' + outH + '">' +
+          '<foreignObject x="0" y="0" width="' + outW + '" height="' + outH + '">' + body + '</foreignObject></svg>';
+        var url = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var cv = document.createElement('canvas');
+            cv.width = outW;
+            cv.height = outH;
+            var ctx = cv.getContext('2d');
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, outW, outH);
+            ctx.drawImage(img, 0, 0, outW, outH);
+            if (isBlank(ctx, outW, outH)) { resolve(null); return; }
+            resolve({ data: cv.toDataURL('image/png'), w: outW, h: outH });
+          } catch (e2) { resolve(null); }
+        };
+        img.onerror = function () { resolve(null); };
+        img.src = url;
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  /* 뽑아내지 못했을 때: 설정 요약 카드 PNG (실패해도 '종이'는 남긴다) */
+  function summaryPNG(lines, title) {
+    try {
+      var W = 1080, pad = 72, fs = 30, lh = 48;
+      var cv = document.createElement('canvas');
+      var ctx = cv.getContext('2d');
+      var font = '700 ' + fs + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+      ctx.font = font;
+      var wrapped = [];
+      for (var i = 0; i < lines.length; i++) {
+        var s = lines[i];
+        var cur = '';
+        for (var c = 0; c < s.length; c++) {
+          var next = cur + s.charAt(c);
+          if (ctx.measureText(next).width > W - pad * 2) { wrapped.push(cur); cur = '  ' + s.charAt(c); }
+          else { cur = next; }
+        }
+        wrapped.push(cur);
+      }
+      var headH = 150;
+      var H = pad * 2 + headH + wrapped.length * lh + 90;
+      cv.width = W;
+      cv.height = H;
+      ctx = cv.getContext('2d');
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 44px Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+      ctx.fillText(title, pad, pad + 52);
+      ctx.font = font;
+      ctx.fillStyle = '#e8eefc';
+      var y = pad + headH;
+      for (var w2 = 0; w2 < wrapped.length; w2++) {
+        ctx.fillText(wrapped[w2], pad, y);
+        y += lh;
+      }
+      ctx.fillStyle = '#9fb0cc';
+      ctx.font = '700 24px Pretendard, -apple-system, sans-serif';
+      ctx.fillText('Ai KingDom · B.기획실 · 미리보기를 그대로 굽지 못해 설정을 그림으로 남겼습니다.', pad, H - 52);
+      return { data: cv.toDataURL('image/png'), w: W, h: H };
+    } catch (e) { return null; }
+  }
+
+  function produceSelf() {
+    if (TOOL === 'editor') {
+      if (typeof window.AkEditorExport === 'function') {
+        window.AkEditorExport();
+      } else {
+        toast('저장 기능을 찾지 못했습니다. 위 💾 이미지 저장을 눌러 주세요', 3000);
+      }
+      return;
+    }
+    var box = document.querySelector(CFG.exportSel);
+    if (!box) { toast('미리보기를 찾지 못했습니다. 새로고침 뒤 다시 눌러 주세요', 3000); return; }
+    var base;
+    if (TOOL === '169') {
+      base = { w: 640, h: 360, outW: 1280, reset: '#canvasFit' };
+    } else {
+      var bw = Math.round(box.offsetWidth) || 280;
+      var bh = Math.round(box.offsetHeight) || Math.round(bw * 16 / 9);
+      base = { w: bw, h: bh, outW: 1080, reset: null };
+    }
+    toast('🖼️ 지금 화면 그대로 PNG로 굽는 중…', 1400);
+    renderPNG(box, base).then(function (res) {
+      var name = fileName('png');
+      if (res) {
+        var ok = downloadURL(res.data, name);
+        if (ok && !env().app) {
+          toast('💾 PNG로 저장했습니다 (' + res.w + '×' + res.h + ')\n사진 앱·다운로드 폴더를 확인해 주세요', 3400);
+          return;
+        }
+        // 피클 앱(WebView)은 스크립트 다운로드를 막는 경우가 있어 한 번 더 '누르는' 길을 둔다
+        showSave(res.data, name, res.w, res.h,
+          ok ? 'PNG를 만들었습니다. 자동 저장이 안 되면 아래 [💾 PNG 저장]을 눌러 주세요.'
+             : '아래 [💾 PNG 저장]을 누르면 사진 앱·다운로드 폴더에 저장됩니다.');
+        return;
+      }
+      var lines = orderText().split('\n');
+      var alt = summaryPNG(lines, '설정 요약 — ' + CFG.title);
+      if (alt) {
+        if (downloadURL(alt.data, name) && !env().app) {
+          toast('미리보기를 그대로 굽지 못해 설정 요약 PNG로 저장했습니다.\n같은 화면을 폰 사진으로도 남겨 두세요', 4200);
+          return;
+        }
+        showSave(alt.data, name, alt.w, alt.h, '미리보기를 그대로 굽지 못해 설정 요약 PNG로 만들었습니다. 아래 [💾 PNG 저장]을 눌러 주세요.');
+      } else {
+        toast('저장에 실패했습니다. 화면을 캡처해 주세요', 3600);
+      }
+    });
+  }
+
+  /* ────────────────── 6. 메인 실행 ────────────────── */
+  function runMain() {
+    if (current === 'self') { produceSelf(); return; }
+    var d = desigOf(current);
+    var text = orderText();
+    store(K_ORDER, text);
+    store(K_AT, String(Date.now()));
+    var e = env();
+    if (e.bridge && tryBridge(text, e.bridge)) {
+      toast('📨 ' + d.full + '장님께 오더를 보냈습니다', 3000);
+      return;
+    }
+    copyText(text).then(function (ok) {
+      if (e.app) {
+        showOrder(text, ok ? 'app-copied' : 'app', d.full);
+      } else {
+        showOrder(text, ok ? 'copied' : 'manual', d.full);
+      }
+    });
+  }
+
+  /* ────────────────── 7. PC 2단 작업실 높이 맞춤 ────────────────── */
+  if (CFG.leftCol) {
+    var colEl = document.querySelector(CFG.leftCol);
+    if (colEl) {
+      var raf = 0;
+      var fitCol = function () {
+        if (window.innerWidth < 900) { colEl.style.height = ''; return; }
+        var top = colEl.getBoundingClientRect().top;
+        var h = Math.round(window.innerHeight - Math.max(12, top) - 12);
+        colEl.style.height = Math.max(320, h) + 'px';
+      };
+      var schedule = function () {
+        if (raf) { return; }
+        raf = window.requestAnimationFrame(function () { raf = 0; fitCol(); });
+      };
+      window.addEventListener('resize', schedule);
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('orientationchange', function () { setTimeout(fitCol, 260); });
+      fitCol();
+      setTimeout(fitCol, 300);
+      setTimeout(fitCol, 900);
+    }
+  }
+
+  /* ────────────────── 8. 연결 ────────────────── */
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-ak-desig]');
+    if (t) {
+      var id = t.getAttribute('data-ak-desig');
+      current = desigOf(id).id;
+      store(K_DESIG, current);
+      applyDesig();
+      return;
+    }
+    if (e.target.closest('[data-ak-main]')) { runMain(); }
+  });
+  var dockMain = document.querySelector('.dock [data-ak-main]');
+  if (dockMain) {
+    dockMain.addEventListener('click', function (e) { e.preventDefault(); runMain(); });
+  }
+  applyDesig();
+
+  window.AkOrder = {
+    designation: function () { return current; },
+    setDesignation: function (id) { current = desigOf(id).id; store(K_DESIG, current); applyDesig(); },
+    orderText: orderText,
+    env: env,
+    produce: produceSelf,
+    lastOrder: function () { return read(K_ORDER) || ''; }
+  };
 })();
 </script>
 </body>
