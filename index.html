@@ -12,6 +12,10 @@
   ============================================================================
    Ai KingDom 스튜디오 · 포털 메인 (studio.korea24c.com)
    B.기획실 / 2026-12-09 / v1.1 — D.디자인실 시안 반영판
+   B.기획실 / 2026-12-09 / v1.2 — 08:31 A.총괄실 미관 보완 3건 반영
+     · 2호 카드 제목 'Ai KingDom 16:9 스튜디오' 1줄화 + 세 카드 본문 시작선 정렬
+     · 479px 이하 홍보 배너 버튼(.pbtns) 좌여백 상쇄 → 카드 내용 폭 전체 사용
+     · 하단바 「가이드」 새 창 이동(target=_blank rel=noopener)은 v1.1에 이미 반영됨(확인만)
    - 디자인 기준: D.디자인실 「studio.korea24c.com 와이어프레임」 ·
      「korea24c.com 브랜드 컴포넌트 가이드」(2026-12-08, v1.0)
        배경 #12161F · 카드 #1E2433 · 라인 #2A3245
@@ -249,6 +253,9 @@
     display:block;font-size:12.5px;font-weight:800;letter-spacing:.04em;
     color:var(--muted);margin-bottom:3px;
   }
+  /* 1·2·3호 카드 제목 줄 수와 무관하게 본문 시작선을 맞춘다 (2호 제목 1줄 기준) */
+  .card h3 .h3t{display:block}
+  @media (min-width:820px){ .card h3 .h3t{min-height:2.8em} }
   .card p{margin:0 0 14px;color:var(--ink-soft);font-size:16px;line-height:1.62}
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;list-style:none}
   .tags li{
@@ -424,6 +431,8 @@
     .card{padding:16px 16px 15px 18px}
     .card p{font-size:15.5px}
     .promo{padding:20px 16px 18px}
+    /* 팀 배지 자리를 비워 둔 좌여백(34px)을 버튼 줄에서만 되돌려 풀폭으로 */
+    .promo .pbtns{margin-left:-34px}
     .btn{width:100%}
   }
 
@@ -450,7 +459,7 @@
       <span class="brandname">studio<span>.korea24c.com</span></span>
       <span class="chips">
         <span class="chip"><span class="dot" aria-hidden="true"></span>내부 시험판 · 검색 비공개</span>
-        <span class="chip">2026.12.09 · v1.1</span>
+        <span class="chip">2026.12.09 · v1.2</span>
       </span>
     </div>
 
@@ -493,7 +502,7 @@
               <circle cx="8.2" cy="8.6" r="1.1" fill="currentColor" stroke="none"></circle>
             </svg>
           </span>
-          <h3><span class="num">1호</span>이미지 글자 바로수정 웹</h3>
+          <h3><span class="num">1호</span><span class="h3t">이미지 글자 바로수정 웹</span></h3>
         </div>
         <p>올린 사진을 다른 화면으로 옮기지 않고, 사진 위 글자를 그 자리에서 눌러 고칩니다. 마지막에 고화질 PNG로 저장.</p>
         <ul class="tags">
@@ -521,7 +530,7 @@
               <path d="M10.2 9.6l4.6 2.4-4.6 2.4z"></path>
             </svg>
           </span>
-          <h3><span class="num">2호</span>Ai KingDom 스튜디오 (16:9)</h3>
+          <h3><span class="num">2호</span><span class="h3t">Ai KingDom 16:9 스튜디오</span></h3>
         </div>
         <p>유튜브 롱폼·와이드(16:9) 영상 시안을 고르고, 제목·카피·강조점을 화면에서 바로 확인합니다.</p>
         <ul class="tags">
@@ -551,7 +560,7 @@
               <path d="M10.5 15h3"></path>
             </svg>
           </span>
-          <h3><span class="num">3호</span>9:16 포스터 쇼츠 스튜디오</h3>
+          <h3><span class="num">3호</span><span class="h3t">9:16 포스터 쇼츠 스튜디오</span></h3>
         </div>
         <p>세로 숏폼·포스터에 제목·가격·후킹 문구를 배치하고, 잘리지 않는 자리(세이프존)까지 눈으로 확인합니다.</p>
         <ul class="tags">
@@ -661,7 +670,7 @@
   </section>
 
   <footer>
-    <b>Ai KingDom · B.기획실</b> · 2026.12.09 · 포털 v1.1 (D.디자인실 시안 반영)<br>
+    <b>Ai KingDom · B.기획실</b> · 2026.12.09 · 포털 v1.2 (D.디자인실 시안 반영 + 3종 도구 전환 바)<br>
     디자인 기준: D.디자인실 「studio.korea24c.com 와이어프레임」·「korea24c.com 브랜드 컴포넌트 가이드」v1.0.
     색·글자·여백 수치는 가이드 값을 그대로 따랐습니다.<br>
     홍보 카드 문구·연결 주소(UTM): C.홍보실 확정본. &nbsp;도구 3종 제작·운영: B.기획실.
