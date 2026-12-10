@@ -67,6 +67,15 @@
      그 위에 비틀어 그린 캔버스(.warpc)를 겹친다 → 화면 = 저장.
    · 입력(편집) 중에는 곧은 글자로 돌아가 커서로 편하게 고치고, 입력을 마치면 즉시 비틀림 복귀.
    · warp·warpStrength 는 박스 상태에 저장 → 되돌리기·localStorage 복원에 그대로 포함.
+
+  [v1.6 · 2026-12-10 — A.총괄실 v1.5 검수 마무리 (P3·사용성)]
+   · 1호 하단에 남아 있던 v1.4 표기를 정리하고, 1호 배지·푸터를 v1.6 으로 통일
+   · 지우개 안내 문구에 PC 마우스 조작을 병기
+       "손가락으로 문지르세요" → "마우스 드래그(모바일은 손가락 문지르기)로 덮으세요 · Ctrl+Z 되돌리기"
+       (지우개는 pointer 이벤트라 PC 드래그·모바일 문지르기가 같은 동작이다 — 문구만 빠져 있던 것)
+       같은 뜻의 토스트("기존 글자 위를 손가락으로 문질러 주세요")와 오른쪽 안내 4번 문장도 같이 고쳤다.
+   · 저장 해상도는 이 페이지가 원래부터 이렇게 동작한다(바뀌지 않음 — 포털 안내문을 여기에 맞춤)
+       원본 비율 = 올린 사진 크기 그대로, 긴 변 3000px 상한 / 9:16 = 1080×1920 / 16:9 = 1920×1080
   ============================================================================
 -->
 <style>
@@ -800,7 +809,7 @@ body.ak-modal-open{ overflow:hidden; }
             <button class="btn demo" id="btnDemo" type="button" style="max-width:330px;width:100%;min-height:44px;font-size:13px;">🎬 예시 사진으로 먼저 해 보기</button>
           </div>
 
-          <div class="eraser-bar" id="eraserBar" hidden>🧹 지울 글자 위를 손가락으로 문지르거나 누르세요</div>
+          <div class="eraser-bar" id="eraserBar" hidden>🧹 지울 글자 위를 <b>마우스 드래그</b>(모바일은 손가락 문지르기)로 덮으세요 · Ctrl+Z 되돌리기</div>
           <div class="restore-banner" id="restoreBanner" hidden></div>
           <div class="rect-sel" id="rectSel" hidden></div>
         </div>
@@ -852,7 +861,7 @@ body.ak-modal-open{ overflow:hidden; }
       <section class="ak-order-card" id="akOrder">
         <div class="ak-order-head">
           <span class="ak-order-title">👤 담당 지명 · 오더 실행</span>
-          <span class="ak-order-badge">v1.5 · 1호</span>
+          <span class="ak-order-badge">v1.6 · 1호</span>
         </div>
         <div class="ak-order-sub">✅ 함께 실행할 일</div>
         <label class="ak-check">
@@ -882,7 +891,7 @@ body.ak-modal-open{ overflow:hidden; }
         <button type="button" class="ak-main" data-ak-main>💾 내가 직접 제작 — PNG 저장</button>
       </section>
 
-      <p class="footnote">사진 위 <b>빈 곳을 톡</b> 누르면 글자 칸이 생기고, <b>글자를 톡</b> 누르면 그 자리에서 바로 고쳐집니다.<br>B.기획실 3차 · C.홍보실 실전 검수(P0 4건) · A.총괄실 P1 2건 · 굵은 글꼴 뭉개짐(P0 1건) 수정 · 굵은 제목 글꼴 내장 · v1.4 <b>🌀 글자 비틀기(Warp)</b></p>
+      <p class="footnote">사진 위 <b>빈 곳을 톡</b> 누르면 글자 칸이 생기고, <b>글자를 톡</b> 누르면 그 자리에서 바로 고쳐집니다.<br>B.기획실 3차 · C.홍보실 실전 검수(P0 4건) · A.총괄실 P1 2건 · 굵은 글꼴 뭉개짐(P0 1건) 수정 · 굵은 제목 글꼴 내장 · <b>🌀 글자 비틀기(Warp)</b> · <b>v1.6</b> 지우개 PC 마우스 안내 · 저장 해상도 안내</p>
     </div>
 
     <!-- 넓은 화면용 안내 -->
@@ -892,7 +901,7 @@ body.ak-modal-open{ overflow:hidden; }
         <p><b>1.</b> 위 <b>📷 새 이미지</b>로 사진을 올립니다.</p>
         <p><b>2.</b> 사진 위 <b>빈 곳을 톡</b> → 글자 칸이 그 자리에 생깁니다.</p>
         <p><b>3.</b> 글자를 <b>톡</b> 눌러 바로 입력하고, 위쪽 <b>가</b>·<b>🎨</b>로 크기와 색을 바꿉니다.</p>
-        <p><b>4.</b> 기존 글자는 <b>🧹 지우개</b>로 그 위를 문지르면 주변색으로 덮입니다.</p>
+        <p><b>4.</b> 기존 글자는 <b>🧹 지우개</b>로 그 위를 <b>PC는 마우스 드래그</b>(스마트폰은 손가락으로 문지르기)하면 주변색으로 덮입니다.</p>
         <p><b>5.</b> <b>📋 자주 쓰는 문구</b>로 쿠팡 고지·가격·후킹 문구를 한 번에 넣습니다.</p>
         <p><b>6.</b> <b>🌀 글자 비틀기</b>로 아치·물결·기울이기 모양을 줍니다(세기 조절). 입력할 때는 곧게 보이고, 마치면 바로 비틀립니다.</p>
         <p><b>7.</b> 오른쪽 위 <b>💾 이미지 저장</b>으로 고화질 PNG를 받습니다.</p>
@@ -2334,7 +2343,7 @@ body.ak-modal-open{ overflow:hidden; }
   $('tEraser').addEventListener('click', function () {
     if (!state.img) { toast('먼저 사진을 올려 주세요'); fileEl.click(); return; }
     setEraser(!state.eraser);
-    if (state.eraser) { toast('🧹 기존 글자 위를 손가락으로 문질러 주세요', 2800); }
+    if (state.eraser) { toast('🧹 기존 글자 위를 마우스로 드래그(모바일은 손가락으로 문지르기)해 덮으세요', 2800); }
   });
   $('tLock').addEventListener('click', function () {
     if (!state.sel) { toast('먼저 잠글 글자를 톡 눌러 주세요'); return; }
