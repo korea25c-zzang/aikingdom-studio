@@ -861,6 +861,39 @@
     .col-left .dock .btn-secondary{font-size:12.5px;padding:11px 12px}
   }
   @media print{.col-left{position:static;height:auto;overflow:visible}}
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v1.7(P3-①) 모바일 390×844 첫 화면에서 사진 「제거」 버튼이 하단 고정 독에 46px 가리던 것
+       → 독의 주 버튼 글자를 한 줄로 줄이고(두 줄 84px → 한 줄 67px),
+         첫 화면 위쪽 여백을 몇 px만 당겨 사진 선택줄이 독 위로 올라오게 한다.
+         미리보기·템플릿·본문 글자 크기는 건드리지 않는다.
+     ══════════════════════════════════════════════════════════════════════ */
+  @media (max-width:899px){
+    body{ padding-top: 10px; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+    .aksw{ margin-bottom: 6px; }
+    .topbar{ padding: 9px 12px; margin-bottom: 10px; }
+    .wrap{ gap: 11px; }
+    .panel{ padding: 13px; }
+    .panel-head{ margin-bottom: 8px; }
+    .panel-title{ font-size: 13.5px; word-break: keep-all; }
+    .brand-sub{ line-height: 1.25; }
+    .grid-2{ gap: 9px; }
+    .tpl-btn{ padding: 7px 10px; }
+  }
+  /* 미리보기 헤더: 좌우로 몰려 '화면 미리보 / 기' 처럼 단어 중간에서 끊기지 않게 두 줄로 놓는다 */
+  @media (max-width:560px){
+    .preview-panel .panel-head{ flex-wrap: wrap; row-gap: 2px; }
+    .preview-panel .panel-title{ flex: 1 1 100%; }
+    .preview-panel .panel-hint{ flex: 1 1 100%; }
+  }
+  /* 하단 독: 좁은 폭에서 주 버튼 글자가 두 줄로 접혀 독이 84px까지 두꺼워지던 것을 한 줄로 */
+  @media (max-width:430px){
+    .dock{ padding-top: 7px; padding-bottom: calc(7px + env(safe-area-inset-bottom)); }
+    .dock .btn-primary{ font-size: 12px; padding: 10px 6px; letter-spacing: -0.02em; }
+  }
+  @media (max-width:560px){
+    .brand-sub{ font-size: 11.5px; }
+  }
 <style id="ak-order-css">
 /* ══════════════════════════════════════════════════════════════════════
    Ai KingDom · 담당 지명 · 오더 실행 (B.기획실 v1.5 · 2026-12-09)
@@ -881,7 +914,20 @@
 .panel.ak-order-card{ margin-top:0; padding:14px; }
 .ak-order-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .ak-order-title{ font-size:14px; font-weight:900; color:var(--ak-gold); letter-spacing:-.01em; }
-.ak-order-badge{ font-size:10.5px; font-weight:800; color:var(--ak-mut); }
+.ak-order-badge{ font-size:10.5px; font-weight:800; color:var(--ak-mut); white-space:nowrap; flex:0 0 auto; }
+/* v1.7(P3-②): 제목과 버전 배지를 한 줄에 — 1호처럼 배지를 오른쪽에 붙인다.
+   390px 처럼 좁은 폭에서 'v1.6 · / 2호' 로 배지가 쪼개지던 것을 막는다. */
+.ak-order-card .panel-title{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
+.ak-order-card .panel-head{ row-gap:2px; }
+.ak-order-card .panel-head .panel-title{ flex:1 1 auto; }
+.ak-order-card .panel-head .panel-hint{ flex:0 1 auto; min-width:0; }
+@media (max-width:520px){
+  /* 좁은 폭: 1줄 = 제목 + 배지(오른쪽), 2줄 = 안내문 — 배지는 절대 쪼개지지 않는다 */
+  .ak-order-card .panel-head{ flex-wrap:wrap; }
+  .ak-order-card .panel-head .panel-title{ flex:1 1 auto; order:1; }
+  .ak-order-card .panel-head .ak-order-badge{ order:2; }
+  .ak-order-card .panel-head .panel-hint{ flex:1 1 100%; order:3; }
+}
 .ak-order-sub{ margin:12px 0 6px; font-size:11.5px; font-weight:800; color:var(--ak-mut); letter-spacing:-.01em; }
 .ak-order-card > .ak-order-sub:first-of-type{ margin-top:10px; }
 .ak-check{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; margin-top:6px; border:1.5px solid rgba(120,140,170,.5); border-radius:10px; background:rgba(148,163,184,.08); font-size:12.5px; font-weight:700; cursor:pointer; }
@@ -1256,11 +1302,12 @@ body.ak-modal-open{ overflow:hidden; }
     </label>
   </section>
 
-  <!-- 6. 담당 지명 · 오더 실행 (v1.6) -->
+  <!-- 6. 담당 지명 · 오더 실행 (v1.7) -->
   <section class="panel ak-order-card" id="akOrder">
     <div class="panel-head">
-      <span class="panel-title">6. 👤 담당 지명 · 오더 실행 <span class="ak-order-badge">v1.6 · 2호</span></span>
+      <span class="panel-title">6. 👤 담당 지명 · 오더 실행</span>
       <span class="panel-hint" id="akOrderHint">누구에게 맡길까요?</span>
+      <span class="ak-order-badge">v1.7 · 2호</span>
     </div>
     <div class="ak-order-sub">✅ 함께 실행할 일</div>
     <label class="ak-check">

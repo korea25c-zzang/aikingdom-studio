@@ -519,7 +519,10 @@
 .panel.ak-order-card{ margin-top:0; padding:14px; }
 .ak-order-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .ak-order-title{ font-size:14px; font-weight:900; color:var(--ak-gold); letter-spacing:-.01em; }
-.ak-order-badge{ font-size:10.5px; font-weight:800; color:var(--ak-mut); }
+.ak-order-badge{ font-size:10.5px; font-weight:800; color:var(--ak-mut); white-space:nowrap; flex:0 0 auto; }
+/* v1.7(P3-②): 제목과 버전 배지를 한 줄에 — 1호처럼 배지를 오른쪽에 붙인다.
+   좁은 폭에서 'v1.6 · / 3호' 로 배지가 쪼개지던 것을 막는다. */
+.ak-order-card .panel-title{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
 .ak-order-sub{ margin:12px 0 6px; font-size:11.5px; font-weight:800; color:var(--ak-mut); letter-spacing:-.01em; }
 .ak-order-card > .ak-order-sub:first-of-type{ margin-top:10px; }
 .ak-check{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; margin-top:6px; border:1.5px solid rgba(120,140,170,.5); border-radius:10px; background:rgba(148,163,184,.08); font-size:12.5px; font-weight:700; cursor:pointer; }
@@ -806,9 +809,9 @@ body.ak-modal-open{ overflow:hidden; }
     </div>
   </section>
 
-  <!-- 5. 담당 지명 · 오더 실행 (v1.6) -->
+  <!-- 5. 담당 지명 · 오더 실행 (v1.7) -->
   <section class="panel ak-order-card" id="akOrder">
-    <div class="panel-title">5. 👤 담당 지명 · 오더 실행 <span class="ak-order-badge">v1.6 · 3호</span></div>
+    <div class="panel-title">5. 👤 담당 지명 · 오더 실행 <span class="ak-order-badge">v1.7 · 3호</span></div>
     <div class="ak-order-sub">✅ 함께 실행할 일</div>
     <label class="ak-check">
       <span>✍️ 시나리오 · 성우 대본 쓰기</span>

@@ -76,6 +76,16 @@
        같은 뜻의 토스트("기존 글자 위를 손가락으로 문질러 주세요")와 오른쪽 안내 4번 문장도 같이 고쳤다.
    · 저장 해상도는 이 페이지가 원래부터 이렇게 동작한다(바뀌지 않음 — 포털 안내문을 여기에 맞춤)
        원본 비율 = 올린 사진 크기 그대로, 긴 변 3000px 상한 / 9:16 = 1080×1920 / 16:9 = 1920×1080
+
+  [v1.7 · 2026-12-10 — A.총괄실 v1.6 실전 검수 P2 1건 (지우개 Ctrl+Z 1회 복구)]
+   · 증상: 지우개로 덮은 뒤 Ctrl+Z 를 눌러도 첫 번째는 화면이 그대로였고 두 번째에야 덮개가 사라졌다.
+   · 원인: 한 번의 지우개에 무변화 스냅샷이 2개 쌓였다 — addBox() 의 pushHistory() 와
+          enterEdit() 의 pushHistory()(빈 글자 칸이라 바뀐 내용이 없음)
+   · 고침: ① addBox(x, y, opts, noHistory) — 지우개는 pushHistory() 를 finishEraser 에서
+              최종 크기·배경·자연 채움 조각까지 정한 뒤 **한 번만** 남긴다.
+          ② enterEdit() 은 글이 들어 있는 칸만 편집 시작 상태를 쌓는다.
+          ③ 입력 중 빈 글자 상태에서 Ctrl+Z 1회 → 방금 만든 칸·덮개를 즉시 취소(v1.7).
+             첫 글자가 들어오는 순간의 빈 상태를 한 번 쌓아 두어, 글자를 쓴 뒤에는 글자만 취소된다.
   ============================================================================
 -->
 <style>
@@ -861,7 +871,7 @@ body.ak-modal-open{ overflow:hidden; }
       <section class="ak-order-card" id="akOrder">
         <div class="ak-order-head">
           <span class="ak-order-title">👤 담당 지명 · 오더 실행</span>
-          <span class="ak-order-badge">v1.6 · 1호</span>
+          <span class="ak-order-badge">v1.7 · 1호</span>
         </div>
         <div class="ak-order-sub">✅ 함께 실행할 일</div>
         <label class="ak-check">
@@ -891,7 +901,7 @@ body.ak-modal-open{ overflow:hidden; }
         <button type="button" class="ak-main" data-ak-main>💾 내가 직접 제작 — PNG 저장</button>
       </section>
 
-      <p class="footnote">사진 위 <b>빈 곳을 톡</b> 누르면 글자 칸이 생기고, <b>글자를 톡</b> 누르면 그 자리에서 바로 고쳐집니다.<br>B.기획실 3차 · C.홍보실 실전 검수(P0 4건) · A.총괄실 P1 2건 · 굵은 글꼴 뭉개짐(P0 1건) 수정 · 굵은 제목 글꼴 내장 · <b>🌀 글자 비틀기(Warp)</b> · <b>v1.6</b> 지우개 PC 마우스 안내 · 저장 해상도 안내</p>
+      <p class="footnote">사진 위 <b>빈 곳을 톡</b> 누르면 글자 칸이 생기고, <b>글자를 톡</b> 누르면 그 자리에서 바로 고쳐집니다.<br>B.기획실 3차 · C.홍보실 실전 검수(P0 4건) · A.총괄실 P1 2건 · 굵은 글꼴 뭉개짐(P0 1건) 수정 · 굵은 제목 글꼴 내장 · <b>🌀 글자 비틀기(Warp)</b> · <b>v1.7</b> 지우개 Ctrl+Z 한 번 복구 · 저장 해상도 안내</p>
     </div>
 
     <!-- 넓은 화면용 안내 -->
@@ -1176,6 +1186,7 @@ body.ak-modal-open{ overflow:hidden; }
     cc.drawImage(made.cv, 0, 0);
   }
   function buildBoxEl(b) {
+    var typedOnce = false;
     var el = document.createElement('div');
     el.className = 'tb' + (b.id === state.sel ? ' sel' : '') + (b.locked ? ' locked' : '');
     el.setAttribute('data-id', b.id);
@@ -1203,6 +1214,9 @@ body.ak-modal-open{ overflow:hidden; }
     applyTextStyle(txt, b);
 
     txt.addEventListener('input', function () {
+      /* v1.7: 첫 글자가 들어오는 순간의(빈 글자) 상태를 한 번만 쌓는다 —
+         그래야 빈 칸에서 바로 Ctrl+Z 했을 때는 칸 자체가, 글자를 쓴 뒤에는 글자만 취소된다. */
+      if (!typedOnce) { typedOnce = true; pushHistory(); }
       b.text = txt.innerText.replace(/\u00a0/g, ' ');
       txt.classList.toggle('stretch', !!b.bg && !String(b.text).replace(/\s/g, '') && !b.cover);
       /* 입력 즉시 저장 — blur 의 비교값이 이미 바뀌어 새로고침 시 글자가 사라지던 버그 */
@@ -1269,8 +1283,11 @@ body.ak-modal-open{ overflow:hidden; }
     var el = elOf(id);
     if (!el) { return; }
     var txt = el.firstChild;
-    /* 글자 입력도 되돌리기 대상이 되도록 편집 시작 상태를 한 번 쌓는다 */
-    pushHistory();
+    /* 글자 입력도 되돌리기 대상이 되도록 편집 시작 상태를 한 번 쌓는다
+       — v1.7(P2): 빈 칸은 편집을 시작해도 바뀐 내용이 없으므로 쌓지 않는다.
+         (지우개로 막 덮은 직후처럼 빈 글자 상태에서 Ctrl+Z 한 번이면
+          방금 만든 칸·덮개가 바로 취소되도록 하기 위함) */
+    if (String(b.text || '').length) { pushHistory(); }
     state.editing = id;
     txt.contentEditable = 'true';
     el.classList.add('editing');
@@ -1308,8 +1325,10 @@ body.ak-modal-open{ overflow:hidden; }
   }
 
   /* ────────────────────────── 박스 추가/삭제 ────────────────────────── */
-  function addBox(xPct, yPct, opts) {
-    pushHistory();
+  function addBox(xPct, yPct, opts, noHistory) {
+    /* v1.7: 지우개처럼 '한 동작 = 한 번 되돌리기' 여야 하는 곳은 noHistory 로 끄고
+       부른 쪽(finishEraser)이 최종 크기·배경을 적용한 뒤 pushHistory() 한 번만 남긴다. */
+    if (!noHistory) { pushHistory(); }
     var b = {
       id: 'b' + (state.nextId++),
       text: '',
@@ -1855,6 +1874,9 @@ body.ak-modal-open{ overflow:hidden; }
       patchImgs[pid] = pim;
     }
 
+    /* v1.7(P2): 지우개 한 번 = 되돌리기 한 번.
+       최종 크기·배경·조각(pid)까지 정해진 뒤에 스냅샷을 딱 한 번만 쌓는다. */
+    pushHistory();
     var b = addBox(xPct, yPct, {
       w: clamp(wPct, 4, 100),
       h: clamp(hPct, 2, 100),
@@ -1868,7 +1890,7 @@ body.ak-modal-open{ overflow:hidden; }
       stroke: false,
       bold: true,
       cover: true            /* 글자가 짧아도 덮개 폭이 줄지 않게 */
-    });
+    }, true /* noHistory — 위에서 한 번만 쌓았다 */);
 
     setEraser(false);
     toast('🧹 주변 배경에 맞춰 자연스럽게 덮었습니다\n톡 눌러 새 글자를 써 넣으세요', 3000);
@@ -2145,6 +2167,18 @@ body.ak-modal-open{ overflow:hidden; }
         var keep = state.editing;
         endEdit();
         if (keep) { selectBox(keep); }
+      }
+      /* v1.7(P2): 빈 글자 상태(지우개로 막 덮은 직후 등)에서 Ctrl+Z 1회 →
+         방금 만들어진 칸·지우개 덮개를 즉시 취소한다.
+         글자가 들어 있으면 브라우저 기본 되돌리기(입력 취소)에 맡긴다. */
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
+        var eb = getBox(state.editing);
+        if (eb && !String(eb.text || '').length) {
+          e.preventDefault();
+          state.editing = null;
+          undo();
+          return;
+        }
       }
       return;
     }
