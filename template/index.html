@@ -52,6 +52,19 @@
   /* v2.4.2 — 초기화 버튼 옆 안내 */
   .resetwrap{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
   .resetnote{font-size:10.5px;font-weight:700;color:var(--mut);line-height:1.35;text-align:right;word-break:keep-all;max-width:min(100%,230px)}
+  /* v2.4.3 — 초기화 인라인 확인 — 브라우저 기본 확인창(네이티브 confirm)을 쓰지 않는다. 웹뷰·팝업 차단에서도 화면 안에 그대로 뜬다 */
+  .resetconfirm{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:8px 0 0;padding:10px 12px;border:1px solid rgba(250,204,21,.5);border-left-width:4px;border-radius:0 12px 12px 0;background:rgba(250,204,21,.10)}
+  .resetconfirm[hidden]{display:none}
+  /* v2.4.3 — 초기화를 마쳤다는 것을 저장 상태 배지 자리에 또렷하게 */
+  .autosave.done{color:#BBF7D0}
+  .autosave.done b{display:inline-block;color:#4ADE80;background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.45);border-radius:7px;padding:1px 7px;font-size:12px;letter-spacing:.01em}
+  .resetconfirm .rcmsg{flex:1 1 250px;min-width:0;margin:0;font-size:12px;font-weight:700;color:#FDE68A;line-height:1.5;word-break:keep-all}
+  .resetconfirm .rcmsg b{display:block;margin-bottom:2px;font-size:13.5px;font-weight:900;color:#FACC15;letter-spacing:.01em}
+  .resetconfirm .rcacts{display:flex;flex:0 0 auto;gap:8px;margin-left:auto}
+  .resetconfirm .btn{min-height:44px;padding:0 14px;font-size:12.5px;font-weight:900;white-space:nowrap}
+  .resetconfirm .rcgo{border-color:#EAB308;background:linear-gradient(180deg,#FDE047,#FACC15);color:#241A00}
+  .resetconfirm .rcgo:hover{border-color:#FACC15;filter:brightness(1.05)}
+  .resetconfirm .rcno{background:var(--panel2);color:var(--ink)}
   /* v2.4.2 — 저장 버튼 위 형식 미리 안내 */
   .fmtpre{margin:10px 0 0;font-size:12px;font-weight:800;color:#DBEAFE;line-height:1.5;background:rgba(59,130,246,.10);border:1px solid rgba(59,130,246,.32);border-radius:10px;padding:8px 10px;word-break:keep-all}
   .fmtpre b{color:#FDE047}
@@ -301,7 +314,7 @@
     </a>
     <span class="advisor-badge" id="chiefAdvisorBadge" title='수석자문 : "Muse AI 몽실이"'>수석자문 : <b>"Muse AI 몽실이"</b></span>
     <nav class="topnav" aria-label="도구 이동">
-      <span class="ver">v2.4.2</span>
+      <span class="ver">v2.4.3</span>
       <a href="../">홈</a>
       <a href="../editor/">1호</a>
       <a href="../studio-169/">2호</a>
@@ -358,8 +371,15 @@
       <span class="autosave" id="autosaveNote">입력값은 이 기기에 자동 저장됩니다 · 올린 사진·소리 파일은 저장하지 않습니다</span>
       <span class="resetwrap">
         <span class="resetnote" id="resetNote">이미지·글자·소리 설정을 처음 상태로 되돌립니다</span>
-        <button type="button" class="btn" id="resetAllBtn"><span class="ico" aria-hidden="true">↺</span>초기화</button>
+        <button type="button" class="btn" id="resetAllBtn" aria-controls="resetConfirm" aria-expanded="false"><span class="ico" aria-hidden="true">↺</span>초기화</button>
       </span>
+    </div>
+    <div class="resetconfirm" id="resetConfirm" role="alertdialog" aria-labelledby="resetConfirmMsg" aria-describedby="resetConfirmSub" hidden>
+      <p class="rcmsg" id="resetConfirmMsg"><b>정말 초기화할까요?</b><span id="resetConfirmSub">이미지·글자·소리 설정이 처음 상태(따뜻한 캔들 · 아치형 · 크기 100% · 비틀기 0°)로 돌아가고, 이 기기에 저장해 둔 입력값도 지워집니다.</span></p>
+      <div class="rcacts">
+        <button type="button" class="btn rcgo" id="resetConfirmYes">네, 초기화</button>
+        <button type="button" class="btn rcno" id="resetConfirmNo">취소</button>
+      </div>
     </div>
     <p class="restore" id="restoreNote" role="status" aria-live="polite"></p>
 
@@ -607,7 +627,7 @@
 <footer>
   <div class="wrap">
     <div class="foottop">
-      <span><b>Ai KingDom · 4호 템플릿 AI 도구 v2.4.2</b> · B.기획실 · 2026.12.11</span>
+      <span><b>Ai KingDom · 4호 템플릿 AI 도구 v2.4.3</b> · B.기획실 · 2026.12.11</span>
       <span class="advisor">수석자문 : "Muse AI 몽실이"</span>
     </div>
     미리보기와 저장 파일은 같은 캔버스에서 그립니다(화면에 보이는 그대로). 세이프존 선은 저장 파일에 들어가지 않습니다.<br>
@@ -2938,6 +2958,8 @@
   function flashAutosave(){
     var el = $("#autosaveNote");
     if (!el) return;
+    el.classList.remove("done");
+    clearTimeout(resetDoneTimer);
     var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
     el.innerHTML = "<b>✓ 저장됨</b> · " + p(d.getHours()) + ":" + p(d.getMinutes()) + " — 이 기기 안에만 저장됩니다";
     clearTimeout(authTimer);
@@ -3081,9 +3103,48 @@
     toast($("#previewCol").classList.contains("collapsed") ? "미리보기를 접었습니다 — 다 보려면 '펼치기'" : "미리보기를 펼쳤습니다");
   });
 
-  /* 초기화 — 이미지·글자 모양·크기·비틀기·소리까지 전부 처음 값으로 (저장된 것도 지운다) */
+  /* 초기화 — 화면 안 인라인 확인(v2.4.3). 브라우저 기본 확인창(네이티브 confirm)은 헤드리스·임베디드 브라우저나
+     팝업 차단 환경에서 기본값 false로 막히거나 아예 무시되어 "눌러도 안 되는" 일이 생긴다.
+     그래서 확인 문구와 [네, 초기화] [취소] 버튼을 늘 화면 안에 두고 hidden만 바꿔 쓰고,
+     초기화를 마치면 저장 상태 배지 자리에 "✓ 초기화됐습니다"를 보여 준다. */
+  var resetConfirm = $("#resetConfirm"), resetAllBtn = $("#resetAllBtn");
+  var resetDoneTimer = null;
+  function flashResetDone(){
+    var el = $("#autosaveNote");
+    if (!el) return;
+    el.classList.add("done");
+    el.innerHTML = "<b>✓ 초기화됐습니다</b> · 이미지·글자·소리 설정이 처음 상태로 돌아왔습니다";
+    clearTimeout(resetDoneTimer);
+    resetDoneTimer = setTimeout(function(){
+      el.classList.remove("done");
+      el.textContent = AUTOSAVE_BASE;
+    }, 12000);
+  }
+  function showResetConfirm(){
+    resetConfirm.hidden = false;
+    resetAllBtn.setAttribute("aria-expanded", "true");
+    try { $("#resetConfirmYes").focus({ preventScroll: true }); } catch (e){ $("#resetConfirmYes").focus(); }
+    ensureConfirmVisible();
+  }
+  /* 폰에서는 미리보기(위 고정)가 확인 바를 덮을 수 있다 — 가려질 때만 살짝 내린다 */
+  function ensureConfirmVisible(){
+    try {
+      var r = resetConfirm.getBoundingClientRect();
+      var pv = $("#previewCol");
+      var cover = 64;
+      if (window.innerWidth < 1000 && pv) cover = Math.max(0, pv.getBoundingClientRect().bottom);
+      if (r.top < cover + 10 || r.bottom > window.innerHeight - 10){
+        window.scrollTo({ top: Math.max(0, window.scrollY + r.top - cover - 12), behavior: "smooth" });
+      }
+    } catch (e){}
+  }
+  function hideResetConfirm(backToBtn){
+    resetConfirm.hidden = true;
+    resetAllBtn.setAttribute("aria-expanded", "false");
+    if (backToBtn){ try { resetAllBtn.focus({ preventScroll: true }); } catch (e){ resetAllBtn.focus(); } }
+  }
   function resetAll(){
-    if (!window.confirm("정말 초기화할까요?\n이미지·글자·소리 설정이 모두 처음 상태(따뜻한 캔들 · 아치형 · 크기 100% · 비틀기 0°)로 돌아가고,\n이 기기에 저장해 둔 입력값도 지워집니다.")) return;
+    hideResetConfirm(false);
     try { localStorage.removeItem(DRAFT_KEY); } catch (e){}
     state.ratio = "9:16"; state.scene = 0; state.style = "candle"; state.motion = "zoom"; state.dur = 4;
     state.zoom = 1; state.x = 0; state.y = 0; state.target = "title"; state.safe = true;
@@ -3102,10 +3163,18 @@
     /* 방금 누른 클릭이 기본값을 다시 저장하지 않게 잠깐 막고, 저장본은 비워 둔다 */
     saveBlockUntil = Date.now() + 1500;
     try { localStorage.removeItem(DRAFT_KEY); } catch (e){}
-    $("#autosaveNote").textContent = AUTOSAVE_BASE;
-    toast("이미지·글자·소리 설정을 모두 처음 상태로 되돌렸습니다.");
+    flashResetDone();
+    toast("초기화됐습니다 — 이미지·글자·소리 설정이 처음 상태로 돌아왔습니다.");
   }
-  $("#resetAllBtn").addEventListener("click", resetAll);
+  resetAllBtn.addEventListener("click", function(e){
+    e.preventDefault();
+    if (resetConfirm.hidden) showResetConfirm(); else hideResetConfirm(false);
+  });
+  $("#resetConfirmYes").addEventListener("click", function(){ resetAll(); });
+  $("#resetConfirmNo").addEventListener("click", function(){ hideResetConfirm(true); });
+  document.addEventListener("keydown", function(e){
+    if ((e.key === "Escape" || e.key === "Esc") && !resetConfirm.hidden){ e.preventDefault(); hideResetConfirm(true); }
+  });
   $("#recCancelBtn").addEventListener("click", cancelRecording);
 
   /* 어느 입력이든 바뀌면 0.3초 뒤 저장 (버튼 처리가 끝난 뒤 도는 버블 단계) */
@@ -3124,7 +3193,7 @@
 
   /* 검증용 최소 공개 (읽기 전용 정보) */
   window.AK_TEMPLATE = {
-    version: "2.4.2",
+    version: "2.4.3",
     draft: function(){ return draftSnapshot(); },
     preview: function(){
       var col = $("#previewCol").getBoundingClientRect();
