@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#12161F">
+<meta name="robots" content="noindex, nofollow">
+<title>5호 상황판 · 올인원 기록 받기</title>
+<!--
+  ============================================================================
+   5호 상황판 기록 받기 · studio.korea24c.com/hub/receive.html (2026-12-11)
+   - 하는 일 하나: all.korea24c.com(올인원 스튜디오 v2.0)이 보낸 기록을
+     이 사이트의 localStorage["kdk_hub_audit_v1"](상황판 실행 감사 로그)에 넣고
+     /hub/ 로 넘긴다.
+   - 상황판 본문(hub/index.html)은 건드리지 않는다. 이 페이지가 쓰는 키·형식은
+     상황판이 이미 읽는 것과 같다(kdk_hub_audit_v1 · 최대 30건 · 최신이 앞).
+   - 기록은 URL 조각(#r=base64url(JSON))으로만 받는다 — 서버 요청·전송 0건.
+     썸네일은 90x160/160x90 JPEG(수 KB)로 작게 만들어 넘긴다.
+   - 데이터가 없거나 깨졌으면 아무것도 쓰지 않고 안내만 한다.
+  ============================================================================
+-->
+<style>
+  :root{--night:#12161F;--card:#1A2130;--line:#2A3245;--ink:#F8FAFC;--ink-soft:#CBD5E1;--muted:#95A3B8;--gold:#FACC15;--mint:#4FFFD0}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;
+    background:radial-gradient(700px 320px at 88% -10%,rgba(167,139,250,.12),transparent 62%),var(--night);
+    color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;word-break:keep-all}
+  main{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 34px rgba(0,0,0,.38)}
+  h1{margin:0 0 4px;font-size:18px;font-weight:900}
+  h1 span{color:var(--gold)}
+  p{margin:0 0 10px;color:var(--ink-soft);font-size:13px}
+  .state{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;background:#202839;border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:800}
+  .state.ok{background:rgba(79,255,208,.13);border-color:rgba(79,255,208,.4);color:var(--mint)}
+  .state.err{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.42);color:#FCA5A5}
+  .card{margin:12px 0;padding:11px;border-radius:12px;background:#101722;border:1px solid var(--line);display:flex;gap:11px;align-items:flex-start}
+  .card img{width:auto;height:96px;border-radius:7px;border:1px solid var(--line);background:#0A0E15;flex:0 0 auto}
+  .card .tx{min-width:0}
+  .card .ttl{font-weight:900;font-size:14px;margin-bottom:3px;overflow-wrap:break-word}
+  .card .meta{font-size:11.5px;color:var(--muted)}
+  .card .sc{margin-top:5px;font-size:10.5px;color:#8FA0B8;line-height:1.5;max-height:60px;overflow:hidden}
+  a{color:var(--gold);font-weight:900}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--gold);color:#1A1500;font-weight:900;text-decoration:none;border:none;font-size:14px}
+  .foot{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1><span>5호</span> 상황판 · 올인원 기록 받기</h1>
+  <p id="msg">받은 기록을 확인하고 있습니다…</p>
+  <span class="state" id="state">확인 중</span>
+  <div id="card"></div>
+  <div id="acts"></div>
+  <p class="foot">이 페이지는 기록을 <b>이 브라우저의 상황판 저장소</b>에 넣고 <b>/hub/</b>로 넘깁니다. 상황판 본문은 건드리지 않습니다 · 서버 전송 0건</p>
+</main>
+<script>
+(function(){
+  "use strict";
+  var KEY = "kdk_hub_audit_v1";     /* 상황판 허브가 읽는 실행 감사 로그 키 */
+  var MAX = 30;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var msg = $("msg"), state = $("state"), card = $("card"), acts = $("acts");
+
+  function setState(text, kind){
+    state.textContent = text;
+    state.className = "state" + (kind ? " " + kind : "");
+  }
+  function goHome(){
+    acts.innerHTML = '<a class="btn" href="./">상황판 열기 →</a>';
+  }
+  function fail(text){
+    msg.textContent = text;
+    setState("기록하지 않음", "err");
+    goHome();
+  }
+
+  function b64urlToStr(s){
+    s = String(s || "").replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+  function hashParam(name){
+    var h = String(location.hash || "").replace(/^#/, "");
+    if (!h) return "";
+    var parts = h.split("&");
+    for (var i = 0; i < parts.length; i++){
+      var k = parts[i].indexOf("=");
+      if (k > 0 && parts[i].slice(0, k) === name) return parts[i].slice(k + 1);
+    }
+    return "";
+  }
+  function str(v, max){
+    v = (v === null || v === undefined) ? "" : String(v);
+    v = v.replace(/[\u0000-\u001f\u007f]/g, " ").trim();
+    return max ? v.slice(0, max) : v;
+  }
+  function num(v, min, max, def){
+    var n = Number(v);
+    if (!isFinite(n)) return def;
+    return Math.max(min, Math.min(max, n));
+  }
+  function isoOrNow(v){
+    var d = v ? new Date(v) : null;
+    if (!d || isNaN(d.getTime())) d = new Date();
+    return d.toISOString();
+  }
+  function loadList(){
+    try {
+      var a = JSON.parse(localStorage.getItem(KEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (e){ return []; }
+  }
+
+  function run(){
+    var raw = hashParam("r");
+    if (!raw){
+      return fail("받을 기록이 없습니다. 올인원 스튜디오(all.korea24c.com) 6단계에서 ‘5호 상황판에 기록하기’를 눌러 주세요.");
+    }
+    var rec = null;
+    try { rec = JSON.parse(b64urlToStr(raw)); } catch (e){ rec = null; }
+    if (!rec || typeof rec !== "object"){
+      return fail("받은 기록을 읽지 못했습니다. 올인원 스튜디오에서 다시 보내 주세요.");
+    }
+
+    var title = str(rec.title, 90) || "(제목 없음)";
+    var dur = num(rec.duration || rec.totalSec, 0, 3600, 0);
+    var ratio = str(rec.ratio, 8) || "9:16";
+    var qual = rec.saveQual === "draft" ? "draft" : "final";
+    var resLabel = qual === "final" ? "1080p" : "480p";
+    var aiScenes = Array.isArray(rec.aiVideoScenes) ? rec.aiVideoScenes.map(function(x){ return Number(x) || 0; }).filter(Boolean).slice(0, 8) : [];
+    var thumb = (typeof rec.thumb === "string" && rec.thumb.indexOf("data:image/jpeg;base64,") === 0 && rec.thumb.length < 40000) ? rec.thumb : "";
+    var at = isoOrNow(rec.at);
+
+    var bits = [];
+    bits.push(String(Math.round(dur * 10) / 10) + "초");
+    bits.push(ratio + " · " + resLabel);
+    bits.push((rec.upscale === "ai") ? "AI 정밀 업스케일" : "기본 업스케일");
+    if (aiScenes.length) bits.push("AI 영상 " + aiScenes.join("·") + "장면");
+    else bits.push("Ken Burns 5장면");
+    if (rec.audio && rec.audio.voice) bits.push("성우 " + str(rec.audio.voice, 30));
+    if (thumb) bits.push("썸네일 첨부");
+
+    var entry = {
+      id: "run_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+      at: at,
+      kind: "올인원 영상 (2단계)",
+      target: "artifact_only",
+      status: "ok",
+      title: title,
+      resultUrl: "",
+      reason: "올인원 스튜디오(all.korea24c.com)에서 보냄 · " + bits.join(" · "),
+      mode: "all",
+      opts: { aspect: ratio, res: resLabel, duration: Math.round(dur), audio: "" },
+      payload: rec,
+      thumb: thumb,
+      src: "all.korea24c.com",
+      receivedAt: new Date().toISOString()
+    };
+
+    /* 같은 기록이 두 번 들어오면(새로고침·두 번 누름) 맨 앞의 것을 갱신한다 */
+    var list = loadList();
+    if (list.length && list[0] && list[0].src === "all.korea24c.com" && list[0].payload && list[0].payload.at === rec.at){
+      entry.id = list[0].id || entry.id;
+      list[0] = entry;
+    } else {
+      list.unshift(entry);
+    }
+    list = list.slice(0, MAX);
+
+    try {
+      localStorage.setItem(KEY, JSON.stringify(list));
+    } catch (e){
+      return fail("이 브라우저에 기록을 저장하지 못했습니다(저장 공간이 막힘). 상황판에서 직접 확인해 주세요.");
+    }
+
+    /* 화면 — 무엇을 남겼는지 한눈에 */
+    msg.textContent = "상황판 실행 감사 로그에 기록했습니다. 잠시 뒤 상황판으로 넘어갑니다.";
+    setState("기록 완료 · " + list.length + "건 중 1건", "ok");
+    card.innerHTML = "";
+    var box = document.createElement("div");
+    box.className = "card";
+    if (thumb){
+      var im = document.createElement("img");
+      im.src = thumb;
+      im.alt = "이번 편 썸네일";
+      box.appendChild(im);
+    }
+    var tx = document.createElement("div");
+    tx.className = "tx";
+    var t1 = document.createElement("div");
+    t1.className = "ttl";
+    t1.textContent = title;
+    var t2 = document.createElement("div");
+    t2.className = "meta";
+    t2.textContent = (rec.dateKst || str(rec.date, 24) || at) + " · " + bits.join(" · ");
+    var t3 = document.createElement("div");
+    t3.className = "sc";
+    var subs = Array.isArray(rec.scenes) ? rec.scenes.slice(0, 5).map(function(s){
+      return (s && (s.n || "")) + "장면 " + str((s && s.sub), 24);
+    }) : [];
+    t3.textContent = subs.join(" / ");
+    tx.appendChild(t1); tx.appendChild(t2); tx.appendChild(t3);
+    box.appendChild(tx);
+    card.appendChild(box);
+    goHome();
+
+    setTimeout(function(){ location.replace("./"); }, 1600);
+  }
+
+  try { run(); } catch (e){
+    fail("기록을 넣지 못했습니다. 올인원 스튜디오에서 다시 보내 주세요.");
+  }
+})();
+</script>
+</body>
+</html>
