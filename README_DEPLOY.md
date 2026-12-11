@@ -38,7 +38,9 @@
 
 **해시** — 포털 `2fae4463…`(44,575B) · **4호 `ca81147a…`(162,722B)** · 1호 `125c1119…` · 2호 `a5954ed4…` · 3호 `601e738c…` · 5호 `81c722c7…` · robots `72973db1…` 그대로
 
-**검증** — `ai_kingdom/evidence/v2_4_3_20261211/`(`verify.json` **30/30** · `RESULT.md` · `verify.py` · `shots/` PC 1920·모바일 390 · `live/live_check.json`)
+**검증** — `ai_kingdom/evidence/v2_4_3_20261211/`(`verify.json` **30/30** · `live/live_check.json` **12/12** · `RESULT.md` · `verify.py` · `live_check.py` · `shots/` PC 1920·모바일 390·확인 바·`✓ 초기화됐습니다` 배지·포털 푸터 · `live/`)
+
+**배포 기록** — 커밋 `6e13bdb` 14:14 KST 푸시 → Pages `built` 14:14:53(27.0초) → 라이브 7개 URL 200 + 내려받은 사본 md5 일치(`/` `2fae4463…` 44,575B · `/template/` `ca81147a…` 162,722B · 1·2·3·5호·robots 그대로) · 라이브 브라우저 실측 **12/12**(PC 1920·모바일 390, 네이티브 dialog 0회) · 콘솔 0 · 390px 넘침 0.
 
 ### 2026-12-11 v2.4.2 — 수석자문 「Muse AI 몽실이」 7대 지적 반영 (라이브 배포)
 
