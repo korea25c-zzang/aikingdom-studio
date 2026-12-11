@@ -264,6 +264,12 @@
   .logbtns{display:flex;flex-wrap:wrap;gap:6px}
   .logbtns .btn{min-height:38px;padding:7px 11px;font-size:13px;border-radius:10px;font-weight:700}
   .emptybox{padding:22px 16px;text-align:center;background:var(--night-2);border:1px dashed #3A4A66;border-radius:12px;color:var(--muted);font-size:14.5px}
+  /* v3.0 — 올인원 4팀 기록을 팀별로 보기 */
+  .logteam{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .logteam button{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13px;font-weight:700;cursor:pointer}
+  .logteam button.on{background:rgba(250,204,21,.16);border-color:rgba(250,204,21,.55);color:var(--gold)}
+  .logteam .n{font-size:11.5px;font-weight:800;opacity:.8}
+  .tmbadge{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(167,139,250,.16);border:1px solid rgba(167,139,250,.45);color:#C4B5FD;white-space:nowrap}
 
   details.acc{border:1px solid #33405A;border-radius:12px;background:var(--night-2);padding:0;margin:0}
   details.acc > summary{cursor:pointer;padding:12px 14px;font-size:14.5px;font-weight:700;color:var(--ink-soft);list-style:none;display:flex;align-items:center;gap:8px;min-height:var(--tap)}
@@ -735,6 +741,7 @@
       <button type="button" class="btn ghost small" id="btnClearLog">로그 전체 지우기</button>
       <span class="cnt" id="logCount">0건</span>
     </div>
+    <div class="logteam" id="logTeamFilter" role="group" aria-label="팀별로 보기"></div>
     <ul class="loglist" id="logList"></ul>
   </section>
 
@@ -882,6 +889,8 @@
     artifact_only: "아티팩트(파일)만"
   };
   var LABEL_STATUS = { wait: "대기", run: "진행", ok: "성공", fail: "실패" };
+  var TEAMS = { A:"A 총괄", B:"B 기획", C:"C 홍보", D:"D 디자인" };   /* v3.0 — 올인원 4팀 */
+  var logTeam = "";                                                   /* 지금 고른 팀 필터(빈 값=전체) */
   var LABEL_AUDIO = {
     tone_lofi: "Lo-Fi 톤 (임시 합성) · -16 LUFS",
     tone_soft: "잔잔한 톤 (임시 합성) · -16 LUFS",
@@ -1601,12 +1610,30 @@
     renderLog();
   }
 
+  function renderTeamTabs(all){
+    var host = $("logTeamFilter");
+    if (!host) return;
+    var defs = [["", "전체"], ["A", "A 총괄"], ["B", "B 기획"], ["C", "C 홍보"], ["D", "D 디자인"]];
+    host.innerHTML = defs.map(function(d){
+      var n = d[0] ? all.filter(function(e){ return e && e.team === d[0]; }).length : all.length;
+      var on = logTeam === d[0];
+      return '<button type="button" data-team="' + d[0] + '"' + (on ? ' class="on"' : '') +
+             ' aria-pressed="' + (on ? "true" : "false") + '">' + d[1] + '<span class="n">' + n + '</span></button>';
+    }).join("");
+  }
+
   function renderLog(){
-    var a = loadAudit();
+    var all = loadAudit();
+    var a = logTeam ? all.filter(function(e){ return e && e.team === logTeam; }) : all;
     var list = $("logList");
-    $("logCount").textContent = a.length + "건";
-    if (!a.length){
+    $("logCount").textContent = all.length + "건" + (logTeam ? " · " + a.length + "건 표시" : "");
+    renderTeamTabs(all);
+    if (!all.length){
       list.innerHTML = '<li class="emptybox">아직 실행 기록이 없습니다. 위에서 <b>승인하고 조립 요청</b>을 누르면 여기에 시간순으로 쌓입니다.</li>';
+      return;
+    }
+    if (!a.length){
+      list.innerHTML = '<li class="emptybox">' + escapeHtml(TEAMS[logTeam] || logTeam) + ' 팀 기록이 아직 없습니다. <b>전체</b>를 누르면 다른 기록을 볼 수 있습니다.</li>';
       return;
     }
     var html = a.map(function(e){
@@ -1625,6 +1652,7 @@
       var opt = [e.opts && e.opts.res, e.opts && (e.opts.duration + "초"), LABEL_AUDIO[e.opts && e.opts.audio]].filter(Boolean).join(" · ");
       return '<li class="logitem st-' + st + '" data-id="' + escapeHtml(e.id) + '">' +
         '<div class="logtop"><span class="st">' + stLabel + '</span>' +
+          (e.team ? '<span class="tmbadge">' + escapeHtml(e.teamName || TEAMS[e.team] || e.team) + '</span>' : '') +
           '<span class="lt">' + escapeHtml(e.title || "(제목 없음)") + '</span>' +
           '<span class="lw">' + escapeHtml(fmtKst(e.at)) + '</span></div>' +
         '<dl class="logmeta">' +
@@ -1977,6 +2005,14 @@
     $("btnShare").addEventListener("click", sharePost);
 
     $("btnReloadLog").addEventListener("click", function(){ renderLog(); toast("로그를 다시 읽었습니다."); });
+    var ltf = $("logTeamFilter");
+    if (ltf) ltf.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-team]");
+      if (!b) return;
+      logTeam = b.getAttribute("data-team") || "";
+      renderLog();
+      toast(logTeam ? ((TEAMS[logTeam] || logTeam) + " 팀 기록만 보입니다.") : "전체 기록을 봅니다.");
+    });
     $("btnClearLog").addEventListener("click", function(){
       if (!loadAudit().length) { toast("지울 기록이 없습니다."); return; }
       var ok = window.confirm("감사 로그를 모두 지울까요? 이 브라우저에서만 복구할 수 없습니다.");

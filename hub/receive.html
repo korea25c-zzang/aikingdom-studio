@@ -9,24 +9,27 @@
 <title>5호 상황판 · 올인원 기록 받기</title>
 <!--
   ============================================================================
-   5호 상황판 기록 받기 · studio.korea24c.com/hub/receive.html (2026-12-11)
-   - 하는 일 하나: all.korea24c.com(올인원 스튜디오 v2.0)이 보낸 기록을
+   5호 상황판 기록 받기 · studio.korea24c.com/hub/receive.html (2026-12-11 · v3.0)
+   - 하는 일 하나: all.korea24c.com(올인원 스튜디오 v3.0)이 보낸 기록을
      이 사이트의 localStorage["kdk_hub_audit_v1"](상황판 실행 감사 로그)에 넣고
      /hub/ 로 넘긴다.
    - 상황판 본문(hub/index.html)은 건드리지 않는다. 이 페이지가 쓰는 키·형식은
      상황판이 이미 읽는 것과 같다(kdk_hub_audit_v1 · 최대 30건 · 최신이 앞).
    - 기록은 URL 조각(#r=base64url(JSON))으로만 받는다 — 서버 요청·전송 0건.
      썸네일은 90x160/160x90 JPEG(수 KB)로 작게 만들어 넘긴다.
+   - v3.0: ① 배치 기록(rec.batch · rec.items[])은 편마다 감사 로그 한 건씩,
+     한 번에 넣는다 ② 팀(A 총괄·B 기획·C 홍보·D 디자인)을 entry.team 에 남겨
+     상황판이 팀별로 골라 볼 수 있게 한다. v2.0 단일 기록도 그대로 받는다.
    - 데이터가 없거나 깨졌으면 아무것도 쓰지 않고 안내만 한다.
   ============================================================================
 -->
 <style>
-  :root{--night:#12161F;--card:#1A2130;--line:#2A3245;--ink:#F8FAFC;--ink-soft:#CBD5E1;--muted:#95A3B8;--gold:#FACC15;--mint:#4FFFD0}
+  :root{--night:#12161F;--card:#1A2130;--line:#2A3245;--ink:#F8FAFC;--ink-soft:#CBD5E1;--muted:#95A3B8;--gold:#FACC15;--mint:#4FFFD0;--purple:#A78BFA}
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;
     background:radial-gradient(700px 320px at 88% -10%,rgba(167,139,250,.12),transparent 62%),var(--night);
     color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;word-break:keep-all}
-  main{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 34px rgba(0,0,0,.38)}
+  main{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 34px rgba(0,0,0,.38)}
   h1{margin:0 0 4px;font-size:18px;font-weight:900}
   h1 span{color:var(--gold)}
   p{margin:0 0 10px;color:var(--ink-soft);font-size:13px}
@@ -39,6 +42,7 @@
   .card .ttl{font-weight:900;font-size:14px;margin-bottom:3px;overflow-wrap:break-word}
   .card .meta{font-size:11.5px;color:var(--muted)}
   .card .sc{margin-top:5px;font-size:10.5px;color:#8FA0B8;line-height:1.5;max-height:60px;overflow:hidden}
+  .tmbadge{display:inline-flex;align-items:center;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(167,139,250,.16);border:1px solid rgba(167,139,250,.45);color:#C4B5FD;margin-left:4px}
   a{color:var(--gold);font-weight:900}
   .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--gold);color:#1A1500;font-weight:900;text-decoration:none;border:none;font-size:14px}
   .foot{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted)}
@@ -58,6 +62,7 @@
   "use strict";
   var KEY = "kdk_hub_audit_v1";     /* 상황판 허브가 읽는 실행 감사 로그 키 */
   var MAX = 30;
+  var TEAMS = { A:"A 총괄", B:"B 기획", C:"C 홍보", D:"D 디자인" };
 
   var $ = function(id){ return document.getElementById(id); };
   var msg = $("msg"), state = $("state"), card = $("card"), acts = $("acts");
@@ -114,11 +119,111 @@
       return Array.isArray(a) ? a : [];
     } catch (e){ return []; }
   }
+  function teamOf(rec){
+    var k = str(rec && rec.team, 2).toUpperCase();
+    if (!TEAMS[k]) return { key:"", name:"" };
+    return { key:k, name: TEAMS[k] };
+  }
+  function newId(i){
+    return "run_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6) + (i ? "_" + i : "");
+  }
+
+  /* 한 편(단일 기록 또는 배치의 한 편) → 감사 로그 entry 하나 */
+  function makeEntry(rec, item, idx){
+    var t = teamOf(rec);
+    var title = str(item.title, 90) || str(rec.title, 90) || "(제목 없음)";
+    var dur = num(item.duration || item.totalSec || rec.duration || rec.totalSec, 0, 3600, 0);
+    var ratio = str(item.ratio || rec.ratio, 8) || "9:16";
+    var qual = rec.saveQual === "draft" ? "draft" : "final";
+    var resLabel = qual === "final" ? "1080p" : "480p";
+    var thumb = (typeof rec.thumb === "string" && rec.thumb.indexOf("data:image/jpeg;base64,") === 0 && rec.thumb.length < 40000) ? rec.thumb : "";
+    var at = isoOrNow(item.at || rec.at);
+
+    var bits = [];
+    bits.push(String(Math.round(dur * 10) / 10) + "초");
+    bits.push(ratio + " · " + resLabel);
+    if (rec.batch){
+      bits.push("배치 " + num(rec.count, 1, 9, 1) + "편 중 " + ((idx || 0) + 1) + "번째");
+      if (item.chars) bits.push("대본 " + num(item.chars, 0, 9999, 0) + "자");
+      if (item.voiceSec) bits.push("성우 " + item.voiceSec + "초");
+      if (num(item.scenesTotal, 0, 20, 0)) bits.push(item.scenesTotal + "장면");
+    } else {
+      bits.push(rec.upscale === "ai" ? "AI 정밀 업스케일" : "기본 업스케일");
+      var aiScenes = Array.isArray(rec.aiVideoScenes) ? rec.aiVideoScenes.map(function(x){ return Number(x) || 0; }).filter(Boolean).slice(0, 8) : [];
+      if (aiScenes.length) bits.push("AI 영상 " + aiScenes.join("·") + "장면");
+      else bits.push("Ken Burns " + num(rec.scenesTotal, 0, 20, 5) + "장면");
+      if (rec.audio && rec.audio.voice) bits.push("성우 " + str(rec.audio.voice, 30));
+      if (thumb) bits.push("썸네일 첨부");
+    }
+    if (t.name) bits.push(t.name);
+
+    var payload = item;
+    if (rec.batch){
+      payload = JSON.parse(JSON.stringify(item || {}));
+      payload.batchAt = rec.at || "";
+      payload.batchTitle = str(rec.title, 90);
+      payload.team = t.key; payload.teamName = t.name;
+    }
+
+    return {
+      id: newId(idx),
+      at: at,
+      kind: rec.batch ? "올인원 영상 (3단계 · 배치)" : "올인원 영상 (3단계)",
+      target: "artifact_only",
+      status: "ok",
+      title: title,
+      resultUrl: "",
+      reason: "올인원 스튜디오(all.korea24c.com)에서 보냄 · " + bits.join(" · "),
+      mode: "all",
+      team: t.key,
+      teamName: t.name,
+      opts: { aspect: ratio, res: resLabel, duration: Math.round(dur), audio: "" },
+      payload: payload,
+      thumb: thumb,
+      src: "all.korea24c.com",
+      receivedAt: new Date().toISOString()
+    };
+  }
+
+  function cardOf(rec, item, entry){
+    var box = document.createElement("div");
+    box.className = "card";
+    if (entry.thumb && !rec.batch){
+      var im = document.createElement("img");
+      im.src = entry.thumb;
+      im.alt = "이번 편 썸네일";
+      box.appendChild(im);
+    }
+    var tx = document.createElement("div");
+    tx.className = "tx";
+    var t1 = document.createElement("div");
+    t1.className = "ttl";
+    t1.textContent = entry.title;
+    if (entry.teamName){
+      var tb = document.createElement("span");
+      tb.className = "tmbadge";
+      tb.textContent = entry.teamName;
+      t1.appendChild(tb);
+    }
+    var t2 = document.createElement("div");
+    t2.className = "meta";
+    t2.textContent = (rec.dateKst || entry.at) + " · " + Math.round(num(item.duration || rec.duration, 0, 3600, 0) * 10) / 10 + "초 · " + (item.ratio || rec.ratio || "9:16");
+    var t3 = document.createElement("div");
+    t3.className = "sc";
+    var subs = Array.isArray(item.scenes) ? item.scenes.slice(0, 5).map(function(s){
+      return (s && (s.n || "")) + "장면 " + str((s && s.sub), 24);
+    }) : [];
+    t3.textContent = subs.join(" / ");
+    tx.appendChild(t1); tx.appendChild(t2);
+    if (subs.length) tx.appendChild(t3);
+    box.appendChild(tx);
+    return box;
+  }
 
   function run(){
     var raw = hashParam("r");
     if (!raw){
-      return fail("받을 기록이 없습니다. 올인원 스튜디오(all.korea24c.com) 6단계에서 ‘5호 상황판에 기록하기’를 눌러 주세요.");
+      return fail("받을 기록이 없습니다. 올인원 스튜디오(all.korea24c.com) 1단계 ‘배치 생성’이나 6단계 ‘5호 상황판에 기록하기’를 눌러 주세요.");
     }
     var rec = null;
     try { rec = JSON.parse(b64urlToStr(raw)); } catch (e){ rec = null; }
@@ -126,50 +231,23 @@
       return fail("받은 기록을 읽지 못했습니다. 올인원 스튜디오에서 다시 보내 주세요.");
     }
 
-    var title = str(rec.title, 90) || "(제목 없음)";
-    var dur = num(rec.duration || rec.totalSec, 0, 3600, 0);
-    var ratio = str(rec.ratio, 8) || "9:16";
-    var qual = rec.saveQual === "draft" ? "draft" : "final";
-    var resLabel = qual === "final" ? "1080p" : "480p";
-    var aiScenes = Array.isArray(rec.aiVideoScenes) ? rec.aiVideoScenes.map(function(x){ return Number(x) || 0; }).filter(Boolean).slice(0, 8) : [];
-    var thumb = (typeof rec.thumb === "string" && rec.thumb.indexOf("data:image/jpeg;base64,") === 0 && rec.thumb.length < 40000) ? rec.thumb : "";
-    var at = isoOrNow(rec.at);
-
-    var bits = [];
-    bits.push(String(Math.round(dur * 10) / 10) + "초");
-    bits.push(ratio + " · " + resLabel);
-    bits.push((rec.upscale === "ai") ? "AI 정밀 업스케일" : "기본 업스케일");
-    if (aiScenes.length) bits.push("AI 영상 " + aiScenes.join("·") + "장면");
-    else bits.push("Ken Burns 5장면");
-    if (rec.audio && rec.audio.voice) bits.push("성우 " + str(rec.audio.voice, 30));
-    if (thumb) bits.push("썸네일 첨부");
-
-    var entry = {
-      id: "run_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
-      at: at,
-      kind: "올인원 영상 (2단계)",
-      target: "artifact_only",
-      status: "ok",
-      title: title,
-      resultUrl: "",
-      reason: "올인원 스튜디오(all.korea24c.com)에서 보냄 · " + bits.join(" · "),
-      mode: "all",
-      opts: { aspect: ratio, res: resLabel, duration: Math.round(dur), audio: "" },
-      payload: rec,
-      thumb: thumb,
-      src: "all.korea24c.com",
-      receivedAt: new Date().toISOString()
-    };
-
-    /* 같은 기록이 두 번 들어오면(새로고침·두 번 누름) 맨 앞의 것을 갱신한다 */
-    var list = loadList();
-    if (list.length && list[0] && list[0].src === "all.korea24c.com" && list[0].payload && list[0].payload.at === rec.at){
-      entry.id = list[0].id || entry.id;
-      list[0] = entry;
-    } else {
-      list.unshift(entry);
+    var items = (rec.batch && Array.isArray(rec.items) && rec.items.length) ? rec.items.slice(0, 9) : [rec];
+    var entries = [];
+    for (var i = 0; i < items.length; i++){
+      entries.push(makeEntry(rec, items[i], rec.batch ? i : 0));
     }
-    list = list.slice(0, MAX);
+
+    var list = loadList();
+    var stamp = str(rec.at, 40);
+    if (rec.batch && stamp){
+      /* 같은 배치가 두 번 들어오면(새로고침·두 번 누름) 그 배치 기록만 걷어내고 다시 넣는다 */
+      list = list.filter(function(e){
+        return !(e && e.src === "all.korea24c.com" && e.payload && e.payload.batchAt === stamp);
+      });
+    } else if (list.length && list[0] && list[0].src === "all.korea24c.com" && list[0].payload && list[0].payload.at === rec.at){
+      list = list.slice(1);
+    }
+    list = entries.concat(list).slice(0, MAX);
 
     try {
       localStorage.setItem(KEY, JSON.stringify(list));
@@ -178,37 +256,15 @@
     }
 
     /* 화면 — 무엇을 남겼는지 한눈에 */
-    msg.textContent = "상황판 실행 감사 로그에 기록했습니다. 잠시 뒤 상황판으로 넘어갑니다.";
-    setState("기록 완료 · " + list.length + "건 중 1건", "ok");
+    msg.textContent = rec.batch
+      ? ("상황판 실행 감사 로그에 " + entries.length + "편을 한 번에 기록했습니다. 잠시 뒤 상황판으로 넘어갑니다.")
+      : "상황판 실행 감사 로그에 기록했습니다. 잠시 뒤 상황판으로 넘어갑니다.";
+    setState("기록 완료 · " + list.length + "건 중 " + entries.length + "건", "ok");
     card.innerHTML = "";
-    var box = document.createElement("div");
-    box.className = "card";
-    if (thumb){
-      var im = document.createElement("img");
-      im.src = thumb;
-      im.alt = "이번 편 썸네일";
-      box.appendChild(im);
-    }
-    var tx = document.createElement("div");
-    tx.className = "tx";
-    var t1 = document.createElement("div");
-    t1.className = "ttl";
-    t1.textContent = title;
-    var t2 = document.createElement("div");
-    t2.className = "meta";
-    t2.textContent = (rec.dateKst || str(rec.date, 24) || at) + " · " + bits.join(" · ");
-    var t3 = document.createElement("div");
-    t3.className = "sc";
-    var subs = Array.isArray(rec.scenes) ? rec.scenes.slice(0, 5).map(function(s){
-      return (s && (s.n || "")) + "장면 " + str((s && s.sub), 24);
-    }) : [];
-    t3.textContent = subs.join(" / ");
-    tx.appendChild(t1); tx.appendChild(t2); tx.appendChild(t3);
-    box.appendChild(tx);
-    card.appendChild(box);
+    entries.forEach(function(en, k){ card.appendChild(cardOf(rec, items[k], en)); });
     goHome();
 
-    setTimeout(function(){ location.replace("./"); }, 1600);
+    setTimeout(function(){ location.replace("./"); }, rec.batch ? 2000 : 1600);
   }
 
   try { run(); } catch (e){
