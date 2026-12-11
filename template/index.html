@@ -47,6 +47,14 @@
   /* 수석자문 배지 (v2.4.1) — 상단 브랜드명 바로 옆, 금색 포인트 */
   .advisor-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(250,204,21,.5);background:linear-gradient(180deg,rgba(250,204,21,.2),rgba(250,204,21,.06));color:#FDE68A;font-size:11.5px;font-weight:900;letter-spacing:.01em;white-space:nowrap;box-shadow:0 0 16px rgba(250,204,21,.14)}
   .advisor-badge b{color:#FACC15}
+  /* v2.4.2 — 슬라이더 숫자 값을 알약으로 또렷하게 */
+  .slider .shead output{color:#DBEAFE;background:rgba(59,130,246,.16);border:1px solid rgba(59,130,246,.42);border-radius:8px;padding:1px 7px;font-size:11px;font-weight:900;line-height:1.5}
+  /* v2.4.2 — 초기화 버튼 옆 안내 */
+  .resetwrap{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
+  .resetnote{font-size:10.5px;font-weight:700;color:var(--mut);line-height:1.35;text-align:right;word-break:keep-all;max-width:min(100%,230px)}
+  /* v2.4.2 — 저장 버튼 위 형식 미리 안내 */
+  .fmtpre{margin:10px 0 0;font-size:12px;font-weight:800;color:#DBEAFE;line-height:1.5;background:rgba(59,130,246,.10);border:1px solid rgba(59,130,246,.32);border-radius:10px;padding:8px 10px;word-break:keep-all}
+  .fmtpre b{color:#FDE047}
 
   /* ── 작업대 ── */
   .workspace{padding:16px 16px 30px}
@@ -161,7 +169,7 @@
   .shapehint b{color:#BFDBFE}
   .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
   .sgrid .shead{font-size:10.5px;gap:4px}
-  .sgrid .shead output{flex:0 0 auto;font-variant-numeric:tabular-nums}
+  .sgrid .shead output{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:11px;font-weight:900;color:#DBEAFE;background:rgba(59,130,246,.16);border:1px solid rgba(59,130,246,.42);border-radius:7px;padding:0 6px;line-height:1.5}
 
   /* 소리 · 성우+BGM 믹싱 (v2.3) */
   .audiobox{margin-top:14px;padding:12px 11px 13px;border:1.5px solid #33425E;border-radius:13px;background:#0E1622;min-width:0}
@@ -259,7 +267,8 @@
   .workrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .autosave{font-size:11.5px;font-weight:700;color:var(--mut);line-height:1.45;word-break:keep-all;min-width:0}
   .autosave b{color:var(--mint)}
-  .workrow .btn{min-height:42px;font-size:12.5px;padding:0 12px;margin-left:auto}
+  .workrow .btn{min-height:42px;font-size:12.5px;padding:0 12px}
+  .resetwrap .btn{margin-left:0}
   .restore{display:none;font-size:11.5px;font-weight:700;color:#BFDBFE;line-height:1.45;margin:2px 0 0;word-break:keep-all;border-left:3px solid rgba(59,130,246,.6);background:rgba(59,130,246,.08);border-radius:0 10px 10px 0;padding:7px 10px}
   .restore.on{display:block}
   .restore b{color:var(--gold)}
@@ -290,9 +299,9 @@
         <span class="bsub">4호 · 템플릿 AI 도구</span>
       </span>
     </a>
-    <span class="advisor-badge" id="chiefAdvisorBadge" title='수석자문 : "Muse AI 몽실이."'>수석자문 : <b>"Muse AI 몽실이."</b></span>
+    <span class="advisor-badge" id="chiefAdvisorBadge" title='수석자문 : "Muse AI 몽실이"'>수석자문 : <b>"Muse AI 몽실이"</b></span>
     <nav class="topnav" aria-label="도구 이동">
-      <span class="ver">v2.4.1</span>
+      <span class="ver">v2.4.2</span>
       <a href="../">홈</a>
       <a href="../editor/">1호</a>
       <a href="../studio-169/">2호</a>
@@ -347,7 +356,10 @@
 
     <div class="workrow" id="workRow">
       <span class="autosave" id="autosaveNote">입력값은 이 기기에 자동 저장됩니다 · 올린 사진·소리 파일은 저장하지 않습니다</span>
-      <button type="button" class="btn" id="resetAllBtn"><span class="ico" aria-hidden="true">↺</span>초기화</button>
+      <span class="resetwrap">
+        <span class="resetnote" id="resetNote">이미지·글자·소리 설정을 처음 상태로 되돌립니다</span>
+        <button type="button" class="btn" id="resetAllBtn"><span class="ico" aria-hidden="true">↺</span>초기화</button>
+      </span>
     </div>
     <p class="restore" id="restoreNote" role="status" aria-live="polite"></p>
 
@@ -569,6 +581,7 @@
           <span class="fb" id="fmtBadge">확인 중…</span>
           <span id="fmtNote"></span>
         </div>
+        <p class="fmtpre" id="fmtPre" role="status" aria-live="polite">영상 저장 형식을 확인하는 중…</p>
         <button type="button" class="btn primary" id="saveVideo" style="min-height:54px;font-size:15px"><span class="ico" aria-hidden="true">🎬</span>영상 파일 저장 (3장면 재생 → 저장)</button>
         <button type="button" class="btn gold" id="savePoster" style="min-height:52px"><span class="ico" aria-hidden="true">🖼️</span>포스터 PNG 저장 (지금 장면 · 체크 없이)</button>
         <div class="recbox" id="recBox" role="status" aria-live="polite">
@@ -594,10 +607,10 @@
 <footer>
   <div class="wrap">
     <div class="foottop">
-      <span><b>Ai KingDom · 4호 템플릿 AI 도구 v2.4.1</b> · B.기획실 · 2026.12.11</span>
-      <span class="advisor">설계 자문: Ai몽실</span>
+      <span><b>Ai KingDom · 4호 템플릿 AI 도구 v2.4.2</b> · B.기획실 · 2026.12.11</span>
+      <span class="advisor">수석자문 : "Muse AI 몽실이"</span>
     </div>
-    미리보기와 저장 파일은 같은 캔버스에서 그립니다(WYSIWYG). 세이프존 선은 저장 파일에 들어가지 않습니다.<br>
+    미리보기와 저장 파일은 같은 캔버스에서 그립니다(화면에 보이는 그대로). 세이프존 선은 저장 파일에 들어가지 않습니다.<br>
     사진·글자는 서버로 보내지 않습니다. 검색 노출은 <code>robots.txt</code>로 막아 둔 내부 시험판입니다.
   </div>
 </footer>
@@ -1565,11 +1578,13 @@
   function layoutScene(idx, sr, clamp){
     clamp = clamp || 1;
     var R = RATIOS[state.ratio], min = Math.min(R.w, R.h), T = state.text;
-    var items = [], y = sr.y0 + min*.012*clamp;
+    /* v2.4.2 — 세이프존 점선에 글자가 닿지 않게 좌우 안쪽 여백을 둔다 */
+    var padX = Math.max(8, sr.w*.008), innerW = sr.w - padX*2;
+    var items = [], y = sr.y0 + Math.max(min*.026, 14)*clamp;
     function sizeScale(kind){ return (clampNum(cfgOf(kind).size, 70, 150)/100) * clamp; }
     function meas(text, maxH, size, weight, lh, minSize, kind){
       var k = sizeScale(kind);
-      return measureBlock(text, sr.w, Math.max(min*.08, maxH), size*k, weight, lh, minSize*k);
+      return measureBlock(text, innerW, Math.max(min*.08, maxH), size*k, weight, lh, minSize*k);
     }
     var kb = meas("# " + (T.topic.trim() || T.title.trim() || "Ai KingDom"), min*.09, min*.030, 800, 1.2, 20, "body");
     items.push({ k:"kicker", kind:"body", b:kb, y:y });
@@ -1598,9 +1613,9 @@
       items.push({ k:"title2", kind:"title", b:tb3, y:y });
       y += tb3.lines.length*tb3.size*tb3.lh + min*.020*clamp;
       var kp = sizeScale("price");
-      var pb = fitBlock(T.price.trim() || "가격을 적어 주세요", sr.w, min*.20*kp, min*.088*kp, 900, 1.12, 24*kp);
+      var pb = fitBlock(T.price.trim() || "가격을 적어 주세요", innerW, min*.20*kp, min*.088*kp, 900, 1.12, 24*kp);
       pb.weight = 900;
-      var pm = priceMetrics(pb, sr.w);
+      var pm = priceMetrics(pb, innerW);
       items.push({ k:"price", kind:"price", b:pb, y:y, m:pm });
       y += pm.boxH + min*.036*clamp;
       var cb = meas(T.closing.trim() || "3장면 마무리", sr.y1 - y, min*.055, 800, 1.30, 22, "body");
@@ -1691,17 +1706,18 @@
 
   function layoutFitted(idx, sr){
     var f = 1, L = null, need = 1;
+    var padX = Math.max(8, sr.w*.008), innerW = sr.w - padX*2;
     for (var i = 0; i < 6; i++){
       L = layoutScene(idx, sr, f);
       buildGeometry(L, sr);
       var w = L.box.maxX - L.box.minX, h = L.box.maxY - L.box.minY;
-      need = Math.min(1, (sr.w*0.996)/Math.max(1, w), (sr.h*0.996)/Math.max(1, h));
+      need = Math.min(1, (innerW*0.996)/Math.max(1, w), (sr.h*0.996)/Math.max(1, h));
       if (need > 0.994) break;
       f = f * need * 0.995;
     }
     L.scaleUsed = f;
     var min = L.min;
-    var ox = sr.x0 - L.box.minX;
+    var ox = sr.x0 + padX - L.box.minX;
     var oy = sr.y0 - L.box.minY + min*.006;
     var over = (L.box.maxY + oy) - (sr.y0 + sr.h);
     if (over > 0) oy -= over;
@@ -1798,18 +1814,47 @@
     ctx.moveTo(W*(1-s.r), 0); ctx.lineTo(W*(1-s.r), H);
     ctx.stroke();
     ctx.setLineDash([]);
-    /* 라벨 */
+    /* 라벨 — 읽기 쉽게 어두운 바탕을 깔고, 오른쪽 세로 라벨은 오른쪽 띠 한가운데에 둔다 (v2.4.2) */
     var fs = Math.max(18, Math.min(W, H)*.022);
-    setFont(fs, 900);
-    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    function chip(x, y, w, h){
+      var r = Math.min(w, h)*.42;
+      var prev = ctx.fillStyle;
+      ctx.fillStyle = "rgba(8,12,20,.66)";
+      ctx.beginPath();
+      ctx.moveTo(x+r, y); ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+      ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+      ctx.lineTo(x+r, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+      ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = prev;
+    }
     ctx.fillStyle = "#FDE047";
     ctx.shadowColor = "rgba(0,0,0,.8)"; ctx.shadowBlur = 8;
-    ctx.fillText("상단 UI 가림", fs*.7, Math.max(fs*.3, H*s.t - fs*1.5));
-    ctx.fillText("하단 UI 가림", fs*.7, H*(1-s.b) + fs*.35);
+    /* 상단 라벨 — 조금 키워 읽기 쉽게 */
+    var tfs = fs*1.0, tTxt = "상단 UI 가림";
+    setFont(tfs, 900); ctx.textAlign = "left"; ctx.textBaseline = "top";
+    var ttw = ctx.measureText(tTxt).width;
+    var ttx = fs*.7, tty = Math.max(fs*.24, H*s.t - tfs*1.5);
+    chip(ttx - tfs*.26, tty - tfs*.16, ttw + tfs*.52, tfs*1.32);
+    ctx.fillText(tTxt, ttx, tty);
+    /* 하단 라벨 */
+    var bfs = fs*.9, bTxt = "하단 UI 가림";
+    setFont(bfs, 900); ctx.textBaseline = "top";
+    var btw = ctx.measureText(bTxt).width;
+    var btx = fs*.7, bty = H*(1-s.b) + bfs*.3;
+    chip(btx - bfs*.26, bty - bfs*.16, btw + bfs*.52, bfs*1.32);
+    ctx.fillText(bTxt, btx, bty);
+    /* 오른쪽 세로 라벨 — 띠 한가운데, 캔버스 끝에서 8px 이상 안쪽 */
+    var rfs = fs*1.1, rTxt = "버튼 자리";
+    setFont(rfs, 900); ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    var rtw = ctx.measureText(rTxt).width;
+    var bandMid = (W*(1-s.r) + W)/2;
+    var lx = Math.min(Math.max(bandMid, W*(1-s.r) + 8 + rfs*.95), W - 8 - rfs*.95);
     ctx.save();
-    ctx.translate(W*(1-s.r) + fs*.45, H*s.btnT + fs*.2);
+    ctx.translate(lx, H*s.btnT + rfs*1.3);
     ctx.rotate(Math.PI/2);
-    ctx.fillText("버튼 자리", 0, 0);
+    chip(-rfs*.55, -rfs*.74, rtw + rfs*1.1, rfs*1.48);
+    ctx.fillText(rTxt, 0, 0);
     ctx.restore();
     ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
     ctx.restore();
@@ -2556,6 +2601,30 @@
   bindCfgSlider("cfgTilt", "cfgTiltOut", "tilt", function(v){ return (v > 0 ? "+" : "") + Math.round(v) + "°"; });
   bindCfgSlider("cfgSkew", "cfgSkewOut", "skew", function(v){ return (v > 0 ? "+" : "") + Math.round(v) + "°"; });
 
+  /* v2.4.2 — 방향키 한 번에 1%·1°씩만 (브라우저마다 다른 건너뜀을 막고 값을 직접 계산) */
+  function bindArrowStep(id, outId, key, fmt){
+    var el = $("#" + id);
+    if (!el) return;
+    el.addEventListener("keydown", function(e){
+      var d = 0;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") d = 1;
+      else if (e.key === "ArrowLeft" || e.key === "ArrowDown") d = -1;
+      else return;
+      e.preventDefault();
+      var c = cfgOf(state.target);
+      var v = clampNum(Math.round(Number(this.value)) + d, Number(this.min), Number(this.max));
+      c[key] = v;
+      this.value = String(v);
+      $("#" + outId).textContent = fmt(v);
+      invalidateLayout();
+    });
+  }
+  bindArrowStep("cfgStrength", "cfgStrengthOut", "strength", function(v){ return Math.round(v) + "%"; });
+  bindArrowStep("cfgSize", "cfgSizeOut", "size", function(v){ return Math.round(v) + "%"; });
+  bindArrowStep("cfgStretch", "cfgStretchOut", "stretch", function(v){ return Math.round(v) + "%"; });
+  bindArrowStep("cfgTilt", "cfgTiltOut", "tilt", function(v){ return (v > 0 ? "+" : "") + Math.round(v) + "°"; });
+  bindArrowStep("cfgSkew", "cfgSkewOut", "skew", function(v){ return (v > 0 ? "+" : "") + Math.round(v) + "°"; });
+
   $all("#targetSeg button").forEach(function(b){
     b.addEventListener("click", function(){
       state.target = b.getAttribute("data-target");
@@ -2796,13 +2865,24 @@
   function initFormat(){
     var withAudio = !!(AU.voiceBuf || AU.bgmBuf);
     var m = pickVideoMime(withAudio);
-    var badge = $("#fmtBadge"), note = $("#fmtNote");
+    var badge = $("#fmtBadge"), note = $("#fmtNote"), pre = $("#fmtPre");
     badge.classList.remove("webm");
     if (!m){
       badge.textContent = "지원 안 함";
       badge.classList.add("webm");
       note.textContent = "이 브라우저는 영상 녹화를 지원하지 않습니다. 포스터 PNG는 저장됩니다.";
+      if (pre) pre.textContent = "이 브라우저는 영상 녹화를 지원하지 않습니다. 포스터 PNG는 그대로 저장됩니다.";
       return;
+    }
+    /* 저장 버튼 위에 "소리 없을 때 / 소리 있을 때"를 미리 함께 보여 준다 (v2.4.2) */
+    var silent = pickVideoMime(false);
+    var mAudio = pickVideoMime(true);
+    var silentExt = isMp4(silent) ? "MP4" : (silent ? "WebM" : "?");
+    var audioExt = !mAudio ? "?" : (isMp4(mAudio) ? (hasAac(mAudio) ? "MP4(AAC)" : "MP4") : "WebM");
+    if (pre){
+      var josa = /[A-Za-z]$/.test(audioExt) ? "으로" : "로";
+      pre.innerHTML = "소리 없으면 <b>" + silentExt + "</b>, 소리 있으면 " +
+        (audioExt === "WebM" ? "이 브라우저는 <b>WebM</b>" : "<b>" + audioExt + "</b>") + josa + " 저장됩니다.";
     }
     if (isMp4(m)){
       badge.textContent = withAudio ? (hasAac(m) ? "MP4 · AAC" : "MP4") : "MP4";
@@ -2813,8 +2893,8 @@
       badge.textContent = withAudio ? "WebM · Opus" : "WebM";
       badge.classList.add("webm");
       note.textContent = withAudio
-        ? "이 브라우저는 소리 있는 MP4(AAC)를 만들지 못해 WebM(.webm, Opus)으로 저장합니다. 유튜브·쇼츠에 그대로 올릴 수 있습니다."
-        : "이 브라우저는 MP4 녹화를 지원하지 않아 WebM(.webm)으로 저장됩니다. 유튜브·쇼츠에 그대로 올릴 수 있습니다.";
+        ? "WebM(.webm, Opus)도 유튜브·쇼츠에 그대로 올릴 수 있습니다."
+        : "이 브라우저는 MP4 녹화를 지원하지 않아 WebM(.webm)으로 저장됩니다.";
     }
   }
 
@@ -2824,6 +2904,7 @@
      올린 사진·소리 파일은 브라우저 보안상 다시 올려야 한다(안내만 표시).
      ══════════════════════════════════════════════════════════ */
   var DRAFT_KEY = "kdk_template_v24_draft";
+  var saveBlockUntil = 0;
   var AUTOSAVE_BASE = "입력값은 이 기기에 자동 저장됩니다 · 올린 사진·소리 파일은 저장하지 않습니다";
   var authTimer = null, restoredAt = "";
 
@@ -2860,6 +2941,7 @@
   }
   function scheduleSave(){
     clearTimeout(authTimer);
+    if (Date.now() < saveBlockUntil) return;
     authTimer = setTimeout(function(){ if (saveDraft()) flashAutosave(); }, 300);
   }
   function fmtWhen(iso){
@@ -2995,9 +3077,9 @@
     toast($("#previewCol").classList.contains("collapsed") ? "미리보기를 접었습니다 — 다 보려면 '펼치기'" : "미리보기를 펼쳤습니다");
   });
 
-  /* 초기화 — 입력한 글자·설정을 처음 값으로 (저장된 것도 지운다) */
+  /* 초기화 — 이미지·글자 모양·크기·비틀기·소리까지 전부 처음 값으로 (저장된 것도 지운다) */
   function resetAll(){
-    if (!window.confirm("입력한 글자와 설정을 모두 처음 값으로 되돌립니다.\n저장해 둔 입력값도 지워집니다. 계속할까요?")) return;
+    if (!window.confirm("정말 초기화할까요?\n이미지·글자·소리 설정이 모두 처음 상태(따뜻한 캔들 · 아치형 · 크기 100% · 비틀기 0°)로 돌아가고,\n이 기기에 저장해 둔 입력값도 지워집니다.")) return;
     try { localStorage.removeItem(DRAFT_KEY); } catch (e){}
     state.ratio = "9:16"; state.scene = 0; state.style = "candle"; state.motion = "zoom"; state.dur = 4;
     state.zoom = 1; state.x = 0; state.y = 0; state.target = "title"; state.safe = true;
@@ -3013,8 +3095,11 @@
     $("#restoreNote").classList.remove("on");
     syncAllFromState();
     renderIdle();
-    saveDraft();
-    toast("모든 입력값을 처음 상태로 되돌렸습니다.");
+    /* 방금 누른 클릭이 기본값을 다시 저장하지 않게 잠깐 막고, 저장본은 비워 둔다 */
+    saveBlockUntil = Date.now() + 1500;
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e){}
+    $("#autosaveNote").textContent = AUTOSAVE_BASE;
+    toast("이미지·글자·소리 설정을 모두 처음 상태로 되돌렸습니다.");
   }
   $("#resetAllBtn").addEventListener("click", resetAll);
   $("#recCancelBtn").addEventListener("click", cancelRecording);
@@ -3035,7 +3120,7 @@
 
   /* 검증용 최소 공개 (읽기 전용 정보) */
   window.AK_TEMPLATE = {
-    version: "2.4.1",
+    version: "2.4.2",
     draft: function(){ return draftSnapshot(); },
     preview: function(){
       var col = $("#previewCol").getBoundingClientRect();
