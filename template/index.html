@@ -1814,8 +1814,12 @@
     ctx.moveTo(W*(1-s.r), 0); ctx.lineTo(W*(1-s.r), H);
     ctx.stroke();
     ctx.setLineDash([]);
-    /* 라벨 — 읽기 쉽게 어두운 바탕을 깔고, 오른쪽 세로 라벨은 오른쪽 띠 한가운데에 둔다 (v2.4.2) */
+    /* 라벨 — 읽기 쉽게 어두운 바탕을 깔고, 오른쪽 세로 라벨은 오른쪽 띠 한가운데에 둔다 (v2.4.2)
+       미리보기가 작게 줄어도 화면에서 최소 9px은 되게 캔버스 글자 크기를 키운다(가이드라 저장 파일에는 안 들어감) */
+    var dispW = (stage.clientWidth || 0);
+    var sc = dispW > 0 ? Math.min(1, dispW / W) : 1;
     var fs = Math.max(18, Math.min(W, H)*.022);
+    fs = Math.min(Math.max(fs, 9/sc), 56);
     function chip(x, y, w, h){
       var r = Math.min(w, h)*.42;
       var prev = ctx.fillStyle;
