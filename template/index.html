@@ -1579,7 +1579,7 @@
     clamp = clamp || 1;
     var R = RATIOS[state.ratio], min = Math.min(R.w, R.h), T = state.text;
     /* v2.4.2 — 세이프존 점선에 글자가 닿지 않게 좌우 안쪽 여백을 둔다 */
-    var padX = Math.max(8, sr.w*.008), innerW = sr.w - padX*2;
+    var padX = Math.max(12, sr.w*.012), innerW = sr.w - padX*2;
     var items = [], y = sr.y0 + Math.max(min*.026, 14)*clamp;
     function sizeScale(kind){ return (clampNum(cfgOf(kind).size, 70, 150)/100) * clamp; }
     function meas(text, maxH, size, weight, lh, minSize, kind){
@@ -1706,7 +1706,7 @@
 
   function layoutFitted(idx, sr){
     var f = 1, L = null, need = 1;
-    var padX = Math.max(8, sr.w*.008), innerW = sr.w - padX*2;
+    var padX = Math.max(12, sr.w*.012), innerW = sr.w - padX*2;
     for (var i = 0; i < 6; i++){
       L = layoutScene(idx, sr, f);
       buildGeometry(L, sr);
