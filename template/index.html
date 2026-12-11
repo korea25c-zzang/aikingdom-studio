@@ -23,7 +23,7 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;max-width:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  body{overflow-x:hidden;font-size:15px;line-height:1.55}
+  body{overflow-x:hidden;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
   button,input,textarea,select{font-family:inherit;font-size:15px;color:inherit}
   a{color:inherit}
   h1,h2,h3,p{margin:0}
@@ -55,11 +55,29 @@
   .pv-title{font-size:12.5px;font-weight:900;letter-spacing:.02em;color:var(--mut)}
   .pv-title b{color:var(--ink)}
   .pv-badge{margin-left:auto;font-size:11px;font-weight:800;color:var(--sky,#93C5FD);border:1px solid rgba(59,130,246,.45);background:rgba(59,130,246,.12);border-radius:999px;padding:3px 8px;white-space:nowrap}
+  .pv-body{min-width:0}
+  .pv-toggle{display:none}
+  .pv-head .pv-toggle{display:none}
   .canvas-wrap{position:relative;display:flex;justify-content:center;align-items:center;background:#05070C;border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:6px}
   #stage{display:block;width:auto;height:auto;max-width:100%;max-height:min(58vh,560px);border-radius:8px;background:#000;touch-action:manipulation}
   @media (max-width:999px){
-    #stage{max-height:min(30vh,262px)}
+    /* v2.4 — 미리보기 캔버스를 키우고(142×253 → 약 194×346), 접기/펼치기로 화면을 넓게 쓴다 */
+    #stage{max-height:min(41vh,380px)}
     .canvas-wrap{padding:4px}
+    .preview-col{padding:6px 0 8px;margin-bottom:12px}
+    .pv-head{margin-bottom:6px;flex-wrap:nowrap;gap:6px}
+    .pv-title{font-size:11.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pv-badge{flex:0 0 auto;font-size:10px;padding:2px 6px}
+    .pv-barbar{margin-top:6px;gap:5px}
+    .pv-barbar .mini{padding:0 8px;font-size:12px}
+    .pv-barbar .mini.play{min-width:82px}
+    .scenes{gap:4px}
+    .pv-note{display:none}
+    .pv-head .pv-toggle{display:inline-flex;order:3;min-height:44px;padding:0 10px;font-size:12px;border-radius:10px}
+    .preview-col.collapsed .pv-body{display:none}
+    .preview-col.collapsed{padding-bottom:4px}
+    .preview-col.collapsed .pv-head{margin-bottom:0}
+    .steps .step{scroll-margin-top:calc(var(--pv-h, 42vh) + 12px)}
     .topin{flex-wrap:wrap;padding:8px 0 4px;row-gap:6px}
     .brand{flex:1 1 auto;min-width:0}
     .bsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -216,7 +234,11 @@
   .format .fb.webm{border-color:rgba(250,204,21,.45);background:rgba(250,204,21,.12);color:var(--gold)}
   .recbox{display:none;margin-top:8px;border:1px solid rgba(220,38,38,.5);background:rgba(220,38,38,.1);border-radius:11px;padding:9px 11px;font-size:12px;font-weight:800}
   .recbox.on{display:block}
-  .recbar{height:6px;border-radius:999px;background:#3A1218;margin-top:7px;overflow:hidden}
+  .recrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .recrow #recText{min-width:0;flex:1 1 150px;line-height:1.4}
+  .recrow .btn{min-height:40px;padding:0 12px;font-size:12.5px;border-color:rgba(251,113,133,.6);background:rgba(251,113,133,.16);color:#FECDD3;margin-left:auto}
+  .recrow .btn:hover{border-color:#FB7185;color:#fff}
+  .recbar{display:block;height:6px;border-radius:999px;background:#3A1218;margin-top:7px;overflow:hidden}
   .recbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#EF4444,#FCA5A5);transition:width .1s linear}
   .saved{display:none;margin-top:10px;border:1px solid rgba(59,130,246,.45);background:rgba(59,130,246,.1);border-radius:11px;padding:10px 11px;font-size:12px;font-weight:700;line-height:1.55;word-break:break-all}
   .saved.on{display:block}
@@ -226,6 +248,16 @@
 
   footer{border-top:1px solid var(--line);margin-top:26px;padding:16px 0 30px;font-size:12px;font-weight:600;color:var(--mut);line-height:1.7;word-break:keep-all}
   footer b{color:var(--ink)}
+  footer .advisor{display:inline-block;margin-top:2px;font-size:11px;font-weight:800;color:#E7D48A;border:1px solid rgba(250,204,21,.26);background:rgba(250,204,21,.08);border-radius:999px;padding:1px 9px;letter-spacing:.01em;white-space:nowrap}
+
+  /* 입력값 자동 저장 · 초기화 (v2.4) */
+  .workrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .autosave{font-size:11.5px;font-weight:700;color:var(--mut);line-height:1.45;word-break:keep-all;min-width:0}
+  .autosave b{color:var(--mint)}
+  .workrow .btn{min-height:42px;font-size:12.5px;padding:0 12px;margin-left:auto}
+  .restore{display:none;font-size:11.5px;font-weight:700;color:#BFDBFE;line-height:1.45;margin:2px 0 0;word-break:keep-all;border-left:3px solid rgba(59,130,246,.6);background:rgba(59,130,246,.08);border-radius:0 10px 10px 0;padding:7px 10px}
+  .restore.on{display:block}
+  .restore b{color:var(--gold)}
   footer code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:1px 5px;border-radius:6px;color:#C7D6F0}
 
   .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:120;max-width:min(92vw,460px);background:#0B1220;border:1.5px solid #3B82F6;border-radius:14px;padding:12px 15px;color:#EAF2FF;font-size:13px;font-weight:800;line-height:1.5;box-shadow:0 18px 40px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.22s;text-align:center;word-break:keep-all}
@@ -253,7 +285,7 @@
       </span>
     </a>
     <nav class="topnav" aria-label="도구 이동">
-      <span class="ver">v2.3</span>
+      <span class="ver">v2.4</span>
       <a href="../">홈</a>
       <a href="../editor/">1호</a>
       <a href="../studio-169/">2호</a>
@@ -271,7 +303,9 @@
     <div class="pv-head">
       <span class="pv-title">미리보기 <b id="pvSceneName">1장면 · 훅</b></span>
       <span class="pv-badge" id="pvSize">9:16 · 1080×1920</span>
+      <button type="button" class="mini pv-toggle" id="pvToggleBtn" aria-expanded="true" aria-controls="pvBody">접기 ▴</button>
     </div>
+    <div class="pv-body" id="pvBody">
     <div class="canvas-wrap">
       <span class="rec-flag" id="recFlag"><span class="dot"></span>녹화 중</span>
       <canvas id="stage" width="1080" height="1920" aria-label="완성될 3장면 영상 미리보기"></canvas>
@@ -287,6 +321,7 @@
       <button type="button" class="mini on" id="safeBtn" aria-pressed="true" title="세이프존 가이드는 저장 파일에 들어가지 않습니다">📐 세이프존</button>
     </div>
     <p class="pv-note">화면에 보이는 그대로가 결과물입니다. <b>세이프존 선은 저장 파일에 들어가지 않습니다.</b></p>
+    </div>
 
     <div class="pv-extra">
       <h3>3장면 흐름 — 눌러서 바로 보기</h3>
@@ -302,6 +337,12 @@
 
   <!-- ── 5단계 ── -->
   <div class="steps">
+
+    <div class="workrow" id="workRow">
+      <span class="autosave" id="autosaveNote">입력값은 이 기기에 자동 저장됩니다 · 올린 사진·소리 파일은 저장하지 않습니다</span>
+      <button type="button" class="btn" id="resetAllBtn"><span class="ico" aria-hidden="true">↺</span>초기화</button>
+    </div>
+    <p class="restore" id="restoreNote" role="status" aria-live="polite"></p>
 
     <!-- 1 목적 -->
     <section class="step" id="step1" aria-labelledby="h1">
@@ -512,6 +553,7 @@
         <label class="chk"><input type="checkbox" id="chk1"><span>글자가 <b>잘리지 않고</b> 세이프존 안에 있습니다.</span></label>
         <label class="chk"><input type="checkbox" id="chk2"><span>작은 화면에서도 <b>읽힙니다</b> (굵기·크기 확인).</span></label>
         <label class="chk"><input type="checkbox" id="chk3"><span>장면마다 <b>3~5초 안에</b> 다 읽힙니다 (너무 길지 않습니다).</span></label>
+        <p class="fineprint">이 체크리스트는 <b>영상 녹화</b> 기준입니다. 포스터 PNG는 지금 장면을 그대로 저장하므로 <b>체크 없이 바로 저장</b>됩니다.</p>
       </div>
 
       <div class="saverow">
@@ -521,9 +563,12 @@
           <span id="fmtNote"></span>
         </div>
         <button type="button" class="btn primary" id="saveVideo" style="min-height:54px;font-size:15px"><span class="ico" aria-hidden="true">🎬</span>영상 파일 저장 (3장면 재생 → 저장)</button>
-        <button type="button" class="btn gold" id="savePoster" style="min-height:52px"><span class="ico" aria-hidden="true">🖼️</span>포스터 PNG 저장 (지금 장면)</button>
-        <div class="recbox" id="recBox">
-          <span id="recText">녹화 중…</span>
+        <button type="button" class="btn gold" id="savePoster" style="min-height:52px"><span class="ico" aria-hidden="true">🖼️</span>포스터 PNG 저장 (지금 장면 · 체크 없이)</button>
+        <div class="recbox" id="recBox" role="status" aria-live="polite">
+          <div class="recrow">
+            <span id="recText">녹화 중…</span>
+            <button type="button" class="btn" id="recCancelBtn">■ 중단·취소</button>
+          </div>
           <span class="recbar"><i id="recBar"></i></span>
         </div>
         <div class="saved" id="savedInfo" role="status" aria-live="polite"></div>
@@ -541,7 +586,8 @@
 
 <footer>
   <div class="wrap">
-    <b>Ai KingDom · 4호 템플릿 AI 도구 v2.3</b> · B.기획실 · 2026.12.11<br>
+    <b>Ai KingDom · 4호 템플릿 AI 도구 v2.4</b> · B.기획실 · 2026.12.11
+    <span class="advisor">설계 자문: Ai몽실</span><br>
     미리보기와 저장 파일은 같은 캔버스에서 그립니다(WYSIWYG). 세이프존 선은 저장 파일에 들어가지 않습니다.<br>
     사진·글자는 서버로 보내지 않습니다. 검색 노출은 <code>robots.txt</code>로 막아 둔 내부 시험판입니다.
   </div>
@@ -574,6 +620,16 @@
   };
   var SCENE_NAME = ["1장면 · 훅", "2장면 · 설명", "3장면 · 마무리"];
 
+  var DEFAULT_TEXT = {
+    topic:"따뜻한 캔들 가게 홍보",
+    title:"만개의 캔들",
+    hook:"촛불 하나로 방의 공기가 달라집니다",
+    desc:"천연 콩왁스와 향료만 골라 담았습니다.\n타는 내내 은은하게, 연기 없이.",
+    price:"오늘만 9,900원부터",
+    closing:"지금 주문하면 오늘 바로 보내 드립니다"
+  };
+  function defaultText(){ return JSON.parse(JSON.stringify(DEFAULT_TEXT)); }
+
   var state = {
     ratio:"9:16",
     scene:0,
@@ -588,14 +644,7 @@
     safe:true,
     imgKey:"candle",
     img:null,
-    text:{
-      topic:"따뜻한 캔들 가게 홍보",
-      title:"만개의 캔들",
-      hook:"촛불 하나로 방의 공기가 달라집니다",
-      desc:"천연 콩왁스와 향료만 골라 담았습니다.\n타는 내내 은은하게, 연기 없이.",
-      price:"오늘만 9,900원부터",
-      closing:"지금 주문하면 오늘 바로 보내 드립니다"
-    }
+    text: defaultText()
   };
   ["title", "body", "price"].forEach(function(k){ state.cfg[k] = cfgDefault(k); });
 
@@ -1300,6 +1349,35 @@
     return b;
   }
 
+  /* 리본(가격 배지·띠지)의 중심선 — 글자를 실제로 앉힌 자리를 따라간다.
+     볼록형·오목형은 글자마다 배율이 달라서 단순 곡선표로는 폭이 어긋나,
+     마지막 글자가 리본 오른쪽 밖으로 나갔다(v2.4 수정). */
+  function placedCurve(L, x0, yTop, size, cfg, n){
+    var P = warpPlacements(L, x0, yTop, size, cfg);
+    var C = P.chars;
+    if (!C.length) return { pts:curvePoints(L, x0, yTop, size, cfg, n || 40), maxSc:1 };
+    var maxSc = 1;
+    C.forEach(function(c){ if (c.sc > maxSc) maxSc = c.sc; });
+    /* 글자 중심 + 양 끝 글자의 가장자리 — 리본 폭이 글자 폭과 정확히 맞는다 */
+    var anchors = [{ x:C[0].x - (C[0].w * C[0].sc)/2, y:C[0].y }];
+    C.forEach(function(c){ anchors.push({ x:c.x, y:c.y }); });
+    anchors.push({ x:C[C.length-1].x + (C[C.length-1].w * C[C.length-1].sc)/2, y:C[C.length-1].y });
+    n = Math.max(16, n || 40);
+    var pts = [], total = anchors.length - 1;
+    for (var i = 0; i <= n; i++){
+      var u = i / n * total, k = Math.min(total - 1, Math.floor(u)), f = u - k;
+      pts.push({ x: anchors[k].x + (anchors[k+1].x - anchors[k].x)*f,
+                 y: anchors[k].y + (anchors[k+1].y - anchors[k].y)*f });
+    }
+    return { pts:pts, maxSc:maxSc };
+  }
+  function badgeCurve(L, x0, yTop, size, cfg, n){
+    var s = clampNum(cfg.strength, 0, 100) / 100;
+    var shape = s > 0.001 ? cfg.shape : "line";
+    if (shape === "convex" || shape === "concave") return placedCurve(L, x0, yTop, size, cfg, n);
+    return { pts:curvePoints(L, x0, yTop, size, cfg, n), maxSc:1 };
+  }
+
   /* 글자를 감싸는 띠(가격 배지·포스터 띠지) — 곡선을 따라 같은 두께로 휜다.
      곡선을 굵게 그어 띠를 만든다(끝은 둥글게). */
   function polyPath(g, pts){
@@ -1401,9 +1479,9 @@
     var Lm = textChars(widest, b.size, b.weight || 900);
     var nL = b.lines.length;
     var yCenter = it.y + m.padY + ((nL-1)*step + b.size)/2;
-    var pts = curvePoints(Lm, tx, yCenter - b.size*0.5, b.size, cfg, 30);
-    var thick = (nL-1)*step + b.size*1.02 + m.padY*1.0;
-    return bandBounds(pts, pts, thick/2 + Math.max(2, b.size*.02));
+    var curve = badgeCurve(Lm, tx, yCenter - b.size*0.5, b.size, cfg, 30);
+    var thick = (nL-1)*step + b.size*1.02*curve.maxSc + m.padY*1.0;
+    return bandBounds(curve.pts, curve.pts, thick/2 + Math.max(2, b.size*.02));
   }
 
   function drawPriceItem(it, x0){
@@ -1425,14 +1503,14 @@
         var Lm = textChars(widest, b.size, b.weight || 900);
         var nL = b.lines.length;
         var yCenter = it.y + m.padY + ((nL-1)*step + b.size)/2;
-        var pts = curvePoints(Lm, tx, yCenter - b.size*0.5, b.size, cfg, 40);
-        var thick = (nL-1)*step + b.size*1.02 + m.padY*1.0;
-        var bb = bandBounds(pts, pts, thick/2);
+        var curve = badgeCurve(Lm, tx, yCenter - b.size*0.5, b.size, cfg, 40);
+        var thick = (nL-1)*step + b.size*1.02*curve.maxSc + m.padY*1.0;
+        var bb = bandBounds(curve.pts, curve.pts, thick/2);
         var g2 = ctx.createLinearGradient(bb.minX, bb.minY, bb.minX, bb.maxY);
         g2.addColorStop(0, st.priceFill[0]);
         g2.addColorStop(1, st.priceFill[1]);
         var borderCol = st.priceBorder !== "rgba(0,0,0,0)" ? st.priceBorder : null;
-        ribbon(ctx, pts, thick, g2, borderCol, borderCol ? Math.max(2, b.size*.035) : 0, true);
+        ribbon(ctx, curve.pts, thick, g2, borderCol, borderCol ? Math.max(2, b.size*.035) : 0, true);
       } else {
         var boxW = Math.max(m.boxW*stretch, b.size*0.9);
         var bg = ctx.createLinearGradient(x0, it.y, x0, it.y + m.boxH);
@@ -2099,7 +2177,8 @@
     el.classList.add("on");
   }
 
-  var rec = { active:false, media:null, chunks:[], mime:"", stream:null, timer:null };
+  var rec = { active:false, media:null, chunks:[], mime:"", stream:null, timer:null,
+              canceled:false, startScene:0, hasAudio:false, videoStream:null };
 
   function allChecked(){
     return $("#chk1").checked && $("#chk2").checked && $("#chk3").checked;
@@ -2126,12 +2205,14 @@
       return;
     }
     stopPlay();
+    rec.startScene = state.scene;
     anim.t = 0; state.scene = 0; syncSceneUI();
     render(1, { guides:false });
 
     rec.mime = mime;
     rec.chunks = [];
     rec.active = true;
+    rec.canceled = false;
     rec.hasAudio = withAudio;
     /* 사용자 클릭 안에서 AudioContext를 먼저 깨워 둔다(자동재생 정책) */
     var actx = ensureAudio();
@@ -2177,8 +2258,16 @@
 
     rec.media.ondataavailable = function(e){ if (e.data && e.data.size) rec.chunks.push(e.data); };
     rec.media.onstop = function(){
+      var canceled = rec.canceled;
       var m = rec.mime;
-      var blob = new Blob(rec.chunks, { type: m.split(";")[0] });
+      var chunks = rec.chunks.slice();
+      rec.chunks = [];
+      finishCleanup({ canceled: canceled });
+      if (canceled){
+        toast("녹화를 중단했습니다 — 파일을 저장하지 않았습니다.");
+        return;
+      }
+      var blob = new Blob(chunks, { type: m.split(";")[0] });
       var ext = extOf(m);
       var name = fileName(ext);
       if (blob.size < 1000){
@@ -2191,7 +2280,6 @@
         showSaved("<b>영상 저장 완료</b> — " + name + "<br>형식 " + note + "<br>크기 " + fmtMB(blob.size) + " · 길이 " + totalSec() + "초 · " + RATIOS[state.ratio].label + " " + RATIOS[state.ratio].w + "×" + RATIOS[state.ratio].h + "<br>소리 " + (rec.hasAudio ? "포함 — 올린 성우·배경음악이 섞여 들어갔습니다" : "없음 — 4단계에서 성우·배경음악을 올리면 들어갑니다") + "<br><span style='color:#9AAAC6'>내려받기 폴더에서 확인하세요. 위 형식은 이 브라우저가 실제로 만든 파일 형식입니다.</span>");
         toast("영상 저장 완료 — " + ext.toUpperCase() + " · " + fmtMB(blob.size));
       }
-      finishCleanup();
     };
 
     $("#recFlag").classList.add("on");
@@ -2200,6 +2288,7 @@
     $("#recText").textContent = "녹화 준비 중…";
     $("#saveVideo").disabled = true;
     $("#savePoster").disabled = true;
+    $("#recCancelBtn").disabled = false;
     anim.recording = true;
     anim.t = 0; anim.running = false; anim.last = 0;
 
@@ -2225,7 +2314,26 @@
     if (!rec.media) return;
     if (rec.media.state !== "inactive") rec.media.stop();
   }
-  function finishCleanup(){
+  /* 녹화 중 "중단·취소" — 바로 멈추고 파일은 저장하지 않고 원래 장면으로 돌아간다 (v2.4) */
+  function cancelRecording(){
+    if (!rec.active) return;
+    rec.canceled = true;
+    $("#recCancelBtn").disabled = true;
+    $("#recText").textContent = "녹화 중단 중…";
+    if (rec.timer){ clearTimeout(rec.timer); rec.timer = null; }
+    anim.running = false;
+    anim.recording = false;
+    cancelAnimationFrame(anim.raf);
+    stopAudioNow();
+    if (rec.media && rec.media.state !== "inactive"){
+      try { rec.media.stop(); } catch (e){ finishCleanup({ canceled:true }); }
+    } else if (!rec.media){
+      finishCleanup({ canceled:true });
+    }
+  }
+  function finishCleanup(opts){
+    opts = opts || {};
+    var backScene = rec.startScene || 0;
     anim.recording = false;
     anim.running = false;
     cancelAnimationFrame(anim.raf);
@@ -2238,19 +2346,22 @@
       rec.stream.getVideoTracks().forEach(function(t){ try { t.stop(); } catch (e) {} });
     }
     rec.media = null; rec.stream = null; rec.videoStream = null; rec.active = false;
+    rec.canceled = false;
     $("#recFlag").classList.remove("on");
     $("#saveVideo").disabled = false;
     $("#savePoster").disabled = false;
+    $("#recCancelBtn").disabled = false;
     setPlayUI(false);
-    setTimeout(function(){ $("#recBox").classList.remove("on"); }, 900);
-    state.scene = 2;
+    if (opts.canceled) $("#recBox").classList.remove("on");
+    else setTimeout(function(){ $("#recBox").classList.remove("on"); }, 900);
+    state.scene = opts.canceled ? backScene : 2;
+    anim.t = state.scene * state.dur;
     syncSceneUI();
     renderIdle();
   }
 
   function savePoster(){
     if (rec.active) return;
-    if (!needChecklist()) return;
     stopPlay();
     render(1, { guides:false });
     var name = fileName("png");
@@ -2525,6 +2636,11 @@
     $("#posXOut").textContent = String(state.x);
     $("#posY").value = String(state.y);
     $("#posYOut").textContent = String(state.y);
+    $all("#thumbs .thumb").forEach(function(t){
+      var on = state.imgKey !== "upload" && t.getAttribute("data-key") === state.imgKey;
+      t.classList.toggle("on", on);
+      t.setAttribute("aria-pressed", on ? "true" : "false");
+    });
   }
   $("#zoom").addEventListener("input", function(){
     state.zoom = Number($("#zoom").value) / 100;
@@ -2694,22 +2810,267 @@
   }
 
   /* ══════════════════════════════════════════════════════════
+     4-b. 입력값 자동 저장·복원 · 초기화 · 미리보기 접기 (v2.4)
+     글자·설정은 localStorage에 두고 새로고침해도 그대로 살린다.
+     올린 사진·소리 파일은 브라우저 보안상 다시 올려야 한다(안내만 표시).
+     ══════════════════════════════════════════════════════════ */
+  var DRAFT_KEY = "kdk_template_v24_draft";
+  var AUTOSAVE_BASE = "입력값은 이 기기에 자동 저장됩니다 · 올린 사진·소리 파일은 저장하지 않습니다";
+  var authTimer = null, restoredAt = "";
+
+  function cpCfg(c){
+    return { shape:c.shape, strength:c.strength, size:c.size, stretch:c.stretch, tilt:c.tilt, skew:c.skew };
+  }
+  function draftSnapshot(){
+    var t = state.text;
+    return {
+      v:1, at:new Date().toISOString(),
+      ratio:state.ratio, style:state.style, motion:state.motion, dur:state.dur,
+      zoom:+(state.zoom.toFixed(3)), x:state.x, y:state.y,
+      safe:state.safe, target:state.target,
+      text:{ topic:t.topic, title:t.title, hook:t.hook, desc:t.desc, price:t.price, closing:t.closing },
+      cfg:{ title:cpCfg(state.cfg.title), body:cpCfg(state.cfg.body), price:cpCfg(state.cfg.price) },
+      audio:{ voiceVol:AU.set.voiceVol, bgmVol:AU.set.bgmVol, loop:AU.set.loop, duck:AU.set.duck, fade:AU.set.fade, monitor:AU.set.monitor },
+      imgKey: state.imgKey === "upload" ? "candle" : state.imgKey,
+      imgUploaded: state.imgKey === "upload",
+      audioFiles:{ voice:!!AU.voiceBuf, bgm:!!AU.bgmBuf },
+      collapsed: $("#previewCol").classList.contains("collapsed")
+    };
+  }
+  function saveDraft(){
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draftSnapshot())); return true; }
+    catch (e){ return false; }
+  }
+  function flashAutosave(){
+    var el = $("#autosaveNote");
+    if (!el) return;
+    var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
+    el.innerHTML = "<b>✓ 저장됨</b> · " + p(d.getHours()) + ":" + p(d.getMinutes()) + " — 이 기기 안에만 저장됩니다";
+    clearTimeout(authTimer);
+    authTimer = setTimeout(function(){ el.textContent = AUTOSAVE_BASE; }, 1600);
+  }
+  function scheduleSave(){
+    clearTimeout(authTimer);
+    authTimer = setTimeout(function(){ if (saveDraft()) flashAutosave(); }, 300);
+  }
+  function fmtWhen(iso){
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return (d.getMonth()+1) + "월 " + d.getDate() + "일 " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function showRestoreNote(notes){
+    var el = $("#restoreNote");
+    if (!el) return;
+    var html = "지난번에 입력한 <b>글자·설정을 그대로 불러왔습니다</b>" + (restoredAt ? " (" + fmtWhen(restoredAt) + ")" : "") + ".";
+    if (notes.length) html += " " + notes.join(" · ") + ".";
+    html += " 처음부터 다시 하려면 오른쪽 <b>초기화</b>를 누르세요.";
+    el.innerHTML = html;
+    el.classList.add("on");
+    setTimeout(function(){ el.classList.remove("on"); }, 16000);
+  }
+  function restoreDraft(){
+    var raw = null;
+    try { raw = localStorage.getItem(DRAFT_KEY); } catch (e){ raw = null; }
+    if (!raw) return false;
+    var d = null;
+    try { d = JSON.parse(raw); } catch (e){ return false; }
+    if (!d || d.v !== 1) return false;
+    var notes = [];
+    if (RATIOS[d.ratio]) state.ratio = d.ratio;
+    if (STYLE_NAME[d.style]) state.style = d.style;
+    if (["zoom", "pan", "up"].indexOf(d.motion) >= 0) state.motion = d.motion;
+    if ([3, 4, 5].indexOf(Number(d.dur)) >= 0) state.dur = Number(d.dur);
+    if (d.zoom != null) state.zoom = clampNum(d.zoom, 1, 2.2);
+    if (d.x != null) state.x = clampNum(d.x, -50, 50);
+    if (d.y != null) state.y = clampNum(d.y, -50, 50);
+    if (typeof d.safe === "boolean") state.safe = d.safe;
+    if (TARGET_NAME[d.target]) state.target = d.target;
+    var t = d.text || {};
+    ["topic", "title", "hook", "desc", "price", "closing"].forEach(function(k){
+      if (typeof t[k] === "string") state.text[k] = t[k].slice(0, 800);
+    });
+    var c = d.cfg || {};
+    ["title", "body", "price"].forEach(function(k){
+      var src = c[k];
+      if (!src) return;
+      var dst = state.cfg[k];
+      if (SHAPE_NAME[src.shape]) dst.shape = src.shape;
+      dst.strength = clampNum(src.strength, 0, 100);
+      dst.size = clampNum(src.size, 70, 150);
+      dst.stretch = clampNum(src.stretch, 70, 150);
+      dst.tilt = clampNum(src.tilt, -20, 20);
+      dst.skew = clampNum(src.skew, -25, 25);
+    });
+    if (d.audio){
+      AU.set.voiceVol = clampNum(d.audio.voiceVol, 0, 150);
+      AU.set.bgmVol = clampNum(d.audio.bgmVol, 0, 100);
+      ["loop", "duck", "fade", "monitor"].forEach(function(k){
+        if (typeof d.audio[k] === "boolean") AU.set[k] = d.audio[k];
+      });
+    }
+    if (assets[d.imgKey]){
+      state.imgKey = d.imgKey;
+      state.img = assets[d.imgKey];
+    }
+    if (d.imgUploaded) notes.push("올렸던 <b>사진</b>은 이 기기 보안상 복원되지 않으니 다시 골라 주세요");
+    if (d.audioFiles && (d.audioFiles.voice || d.audioFiles.bgm)) notes.push("올렸던 <b>소리 파일</b>도 다시 올려 주세요");
+    restoredAt = d.at || "";
+    if (d.collapsed) setTimeout(function(){ setPreviewCollapsed(true, { silent:true }); }, 0);
+    showRestoreNote(notes);
+    return true;
+  }
+
+  function setSegGroup(sel, attr, val){
+    $all(sel + " button").forEach(function(o){
+      var on = o.getAttribute(attr) === String(val);
+      o.classList.toggle("on", on);
+      o.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function syncSegs(){
+    setSegGroup("#ratioSeg", "data-ratio", state.ratio);
+    setSegGroup("#styleSeg", "data-style", state.style);
+    setSegGroup("#motionSeg", "data-motion", state.motion);
+    setSegGroup("#durSeg", "data-dur", state.dur);
+    $("#totalTag").textContent = "3장면 · " + totalSec() + "초";
+  }
+  function syncAudioControls(){
+    $("#voiceVol").value = String(AU.set.voiceVol);
+    $("#voiceVolOut").textContent = AU.set.voiceVol + "%";
+    $("#bgmVol").value = String(AU.set.bgmVol);
+    $("#bgmVolOut").textContent = AU.set.bgmVol + "%";
+    $("#audLoop").checked = !!AU.set.loop;
+    $("#audDuck").checked = !!AU.set.duck;
+    $("#audFade").checked = !!AU.set.fade;
+    $("#audMonitor").checked = !!AU.set.monitor;
+    applyAudioSet();
+  }
+  function syncAllFromState(){
+    syncTextInputs();
+    syncRatioUI();
+    syncSegs();
+    syncImgUI();
+    syncCfgUI();
+    syncAudioControls();
+    syncAudioUI();
+    setSafe(state.safe);
+    updateChkCount();
+    syncSceneUI();
+    initFormat();
+  }
+
+  /* 미리보기 접기 / 펼치기 — 모바일에서 편집할 때 화면을 넓게 쓴다 */
+  function syncPanelHeight(){
+    var col = $("#previewCol");
+    if (!col) return;
+    if (window.innerWidth < 1000){
+      document.documentElement.style.setProperty("--pv-h", Math.round(col.getBoundingClientRect().height) + "px");
+    } else {
+      document.documentElement.style.removeProperty("--pv-h");
+    }
+  }
+  function setPreviewCollapsed(on, opts){
+    opts = opts || {};
+    var col = $("#previewCol"), btn = $("#pvToggleBtn");
+    col.classList.toggle("collapsed", !!on);
+    btn.setAttribute("aria-expanded", on ? "false" : "true");
+    btn.textContent = on ? "펼치기 ▾" : "접기 ▴";
+    col.setAttribute("data-collapsed", on ? "1" : "0");
+    syncPanelHeight();
+    if (!opts.silent) scheduleSave();
+  }
+  $("#pvToggleBtn").addEventListener("click", function(){
+    setPreviewCollapsed(!$("#previewCol").classList.contains("collapsed"));
+    toast($("#previewCol").classList.contains("collapsed") ? "미리보기를 접었습니다 — 다 보려면 '펼치기'" : "미리보기를 펼쳤습니다");
+  });
+
+  /* 초기화 — 입력한 글자·설정을 처음 값으로 (저장된 것도 지운다) */
+  function resetAll(){
+    if (!window.confirm("입력한 글자와 설정을 모두 처음 값으로 되돌립니다.\n저장해 둔 입력값도 지워집니다. 계속할까요?")) return;
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e){}
+    state.ratio = "9:16"; state.scene = 0; state.style = "candle"; state.motion = "zoom"; state.dur = 4;
+    state.zoom = 1; state.x = 0; state.y = 0; state.target = "title"; state.safe = true;
+    state.imgKey = "candle"; state.img = assets.candle;
+    state.text = defaultText();
+    ["title", "body", "price"].forEach(function(k){ state.cfg[k] = cfgDefault(k); });
+    AU.set = { voiceVol:100, bgmVol:35, loop:true, duck:true, fade:true, monitor:true };
+    AU.voiceBuf = null; AU.voiceName = ""; AU.bgmBuf = null; AU.bgmName = "";
+    stopPlay(); anim.t = 0;
+    ["#chk1", "#chk2", "#chk3"].forEach(function(s){ $(s).checked = false; });
+    invalidateLayout();
+    setPreviewCollapsed(false, { silent:true });
+    $("#restoreNote").classList.remove("on");
+    syncAllFromState();
+    renderIdle();
+    saveDraft();
+    toast("모든 입력값을 처음 상태로 되돌렸습니다.");
+  }
+  $("#resetAllBtn").addEventListener("click", resetAll);
+  $("#recCancelBtn").addEventListener("click", cancelRecording);
+
+  /* 어느 입력이든 바뀌면 0.3초 뒤 저장 (버튼 처리가 끝난 뒤 도는 버블 단계) */
+  document.addEventListener("input", scheduleSave);
+  document.addEventListener("change", scheduleSave);
+  document.addEventListener("click", scheduleSave);
+
+  /* ══════════════════════════════════════════════════════════
      5. 시작
      ══════════════════════════════════════════════════════════ */
   buildAssets();
-  syncTextInputs();
-  syncRatioUI();
-  syncImgUI();
-  syncAudioUI();
-  initFormat();
-  updateChkCount();
-  syncSceneUI();
-  $("#totalTag").textContent = "3장면 · " + totalSec() + "초";
+  restoreDraft();
+  syncAllFromState();
+  syncPanelHeight();
   renderIdle();
 
   /* 검증용 최소 공개 (읽기 전용 정보) */
   window.AK_TEMPLATE = {
-    version: "2.3",
+    version: "2.4",
+    draft: function(){ return draftSnapshot(); },
+    preview: function(){
+      var col = $("#previewCol").getBoundingClientRect();
+      var st = stage.getBoundingClientRect();
+      return { collapsed: $("#previewCol").classList.contains("collapsed"),
+        panelW:+col.width.toFixed(1), panelH:+col.height.toFixed(1),
+        stageW:+st.width.toFixed(1), stageH:+st.height.toFixed(1), vh:window.innerHeight, vw:window.innerWidth };
+    },
+    badgeProbe: function(shape, strength, stretch){
+      var c = state.cfg.price;
+      var keep = { shape:c.shape, strength:c.strength, stretch:c.stretch };
+      c.shape = shape || c.shape;
+      if (strength != null) c.strength = strength;
+      if (stretch != null) c.stretch = stretch;
+      invalidateLayout();
+      var L = currentLayout(), it = null;
+      L.items.forEach(function(o){ if (o.k === "price") it = o; });
+      var out = null;
+      if (it && it.m){
+        var cfg = cfgOf("price"), m = it.m;
+        var tx = safeRect().x0 + m.padX*clampNum(cfg.stretch, 70, 150)/100;
+        var step = it.b.size*it.b.lh, nL = it.b.lines.length;
+        var yCenter = it.y + m.padY + ((nL-1)*step + it.b.size)/2;
+        var widest = "", ww = -1;
+        setFont(it.b.size, it.b.weight || 900);
+        it.b.lines.forEach(function(l){ var mw = ctx.measureText(l).width; if (mw > ww){ ww = mw; widest = l; } });
+        var Lm = textChars(widest, it.b.size, it.b.weight || 900);
+        var curve = badgeCurve(Lm, tx, yCenter - it.b.size*0.5, it.b.size, cfg, 40);
+        var thick = (nL-1)*step + it.b.size*1.02*curve.maxSc + m.padY;
+        var band = bandBounds(curve.pts, curve.pts, thick/2);
+        var glyph = warpBlockBox(it.b, cfg, tx, it.y + m.padY);
+        out = { shape:cfg.shape, strength:cfg.strength, stretch:cfg.stretch, size:+it.b.size.toFixed(1),
+          thick:+thick.toFixed(1), maxSc:+curve.maxSc.toFixed(3), lines:it.b.lines,
+          p0:{x:+curve.pts[0].x.toFixed(1), y:+curve.pts[0].y.toFixed(1)},
+          pN:{x:+curve.pts[curve.pts.length-1].x.toFixed(1), y:+curve.pts[curve.pts.length-1].y.toFixed(1)},
+          tx:+tx.toFixed(1), band:band, glyph:glyph,
+          padL:+(glyph.minX - band.minX).toFixed(1), padR:+(band.maxX - glyph.maxX).toFixed(1),
+          padT:+(glyph.minY - band.minY).toFixed(1), padB:+(band.maxY - glyph.maxY).toFixed(1),
+          outL:+(band.minX - glyph.minX).toFixed(1), outR:+(glyph.maxX - band.maxX).toFixed(1) };
+      }
+      c.shape = keep.shape; c.strength = keep.strength; c.stretch = keep.stretch;
+      invalidateLayout();
+      return out;
+    },
     state: state,
     videoMime: pickVideoMime,
     totalSec: totalSec,
@@ -2740,6 +3101,7 @@
   };
 
   window.addEventListener("resize", function(){
+    syncPanelHeight();
     if (!anim.running && !rec.active) renderIdle();
   });
 })();
