@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="사진 한 장과 다섯 줄의 글자로 3장면 쇼츠 영상(MP4/WebM)과 포스터 PNG를 만드는 Ai KingDom 4호 도구">
+<meta name="description" content="사진 한 장과 다섯 줄의 글자로 성우·배경음악이 섞인 3장면 쇼츠 영상(MP4/WebM)과 포스터 PNG를 만드는 Ai KingDom 4호 도구">
 <title>템플릿 AI 도구 · Ai KingDom</title>
 <style>
   :root{
@@ -123,6 +123,47 @@
   @media (min-width:560px){.seg.styles button{flex:1 1 22%}}
   .seg button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 
+  /* 글자 모양 · 대상별 조절 (v2.2) */
+  .cfgbox{margin-top:2px;padding:11px 11px 13px;border:1.5px solid #33425E;border-radius:13px;background:#0E1622}
+  .cfgbox .fl{margin-top:10px}
+  .seg.tgt button{flex:1 1 30%;font-size:12.5px;padding:7px 4px;min-height:50px}
+  .seg.tgt button small{font-size:10px;margin-top:1px}
+  .shapegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:4px}
+  .shapegrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:62px;padding:5px 3px 4px;border:1.5px solid #33425E;border-radius:11px;background:#101725;color:var(--ink);font-weight:800;font-size:11px;cursor:pointer;line-height:1.15;min-width:0}
+  .shapegrid button canvas{display:block;width:100%;height:32px}
+  .shapegrid button span{font-size:11px;font-weight:800;color:var(--mut);white-space:nowrap}
+  .shapegrid button.on{border-color:var(--royal);background:rgba(59,130,246,.18);box-shadow:inset 0 0 0 1px rgba(59,130,246,.35)}
+  .shapegrid button.on span{color:#DBEAFE}
+  .shapegrid button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+  .shapehint{font-size:11px;font-weight:700;color:var(--mut);line-height:1.45;margin:6px 0 0;word-break:keep-all}
+  .shapehint b{color:#BFDBFE}
+  .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
+  .sgrid .shead{font-size:10.5px;gap:4px}
+  .sgrid .shead output{flex:0 0 auto;font-variant-numeric:tabular-nums}
+
+  /* 소리 · 성우+BGM 믹싱 (v2.3) */
+  .audiobox{margin-top:14px;padding:12px 11px 13px;border:1.5px solid #33425E;border-radius:13px;background:#0E1622;min-width:0}
+  .audiobox .lead{font-size:11.5px;font-weight:700;color:var(--mut);line-height:1.5;margin:0 0 9px;word-break:keep-all}
+  .audiobox .lead b{color:var(--mint)}
+  .at{padding:9px 10px 10px;border:1.5px solid #2E3C57;border-radius:11px;background:#101725;min-width:0}
+  .at + .at{margin-top:8px}
+  .at-head{display:flex;align-items:center;gap:8px;min-width:0}
+  .at-head b{font-size:12px;font-weight:900;color:#BFDBFE;white-space:nowrap}
+  .at-meta{margin-left:auto;min-width:0;font-size:11px;font-weight:800;color:#7C8CA8;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .at-meta.has{color:var(--mint)}
+  .uploadrow.at2{gap:6px;margin-top:6px;align-items:center}
+  .uploadrow.at2 .btn{min-height:44px;padding:0 11px;font-size:12.5px;border-radius:11px;font-weight:800}
+  .at-x{flex:0 0 auto;min-width:44px;min-height:44px;padding:0;border:1.5px solid rgba(251,113,133,.5);background:rgba(251,113,133,.12);color:#FECDD3;border-radius:11px;font-size:19px;font-weight:900;line-height:1;cursor:pointer}
+  .at-x:hover{border-color:#FB7185;color:#fff}
+  .at-x[hidden]{display:none}
+  .at-x:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+  .audiobox .switchrow{margin-top:7px;padding:8px 10px}
+  .audiobox .switchrow .txt{font-size:12px}
+  .audiobox .switchrow .txt small{font-size:10.5px}
+  .audiobox .switchrow .txt small b{color:#BFDBFE}
+  .audiobox .astatus{font-size:11px;font-weight:700;color:var(--mut);line-height:1.5;margin:8px 0 0;word-break:keep-all}
+  .audiobox .astatus b{color:var(--mint)}
+
   /* 이미지 단계 */
   .uploadrow{display:flex;gap:8px;flex-wrap:wrap}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:0 15px;border-radius:12px;border:1.5px solid #33425E;background:var(--panel);color:var(--ink);font-weight:900;font-size:14px;cursor:pointer;text-decoration:none;line-height:1.2}
@@ -212,7 +253,7 @@
       </span>
     </a>
     <nav class="topnav" aria-label="도구 이동">
-      <span class="ver">v1.0</span>
+      <span class="ver">v2.3</span>
       <a href="../">홈</a>
       <a href="../editor/">1호</a>
       <a href="../studio-169/">2호</a>
@@ -321,19 +362,47 @@
         <button type="button" data-style="minimal" aria-pressed="false">미니멀<small>가는 선·여백</small></button>
       </div>
 
-      <div class="slider" style="margin-top:12px">
-        <div class="shead"><label for="textScale">글자 크기</label><output id="textScaleOut" for="textScale">100%</output></div>
-        <input id="textScale" type="range" min="80" max="140" step="5" value="100">
+      <div class="cfgbox" id="cfgBox">
+        <label class="fl" style="margin-top:0">조절할 글자</label>
+        <div class="seg tgt" id="targetSeg" role="group" aria-label="조절할 글자">
+          <button type="button" class="on" data-target="title" aria-pressed="true">제목<small>1·2·3장면 제목</small></button>
+          <button type="button" data-target="body" aria-pressed="false">장면 글자<small>훅·설명·마무리</small></button>
+          <button type="button" data-target="price" aria-pressed="false">가격 배지<small>3장면 가격</small></button>
+        </div>
+
+        <label class="fl">글자 모양 <span class="cnt" id="shapeName">아치형</span></label>
+        <div class="shapegrid" id="shapeSeg" role="group" aria-label="글자 모양 9종"></div>
+        <p class="shapehint">글자 하나하나가 모양을 따라 휘어요. 지금 고른 <b id="shapeTargetName">제목</b>에 바로 반영됩니다.</p>
+
+        <div class="slider" style="margin-top:6px">
+          <div class="shead"><label for="cfgStrength">모양 세기</label><output id="cfgStrengthOut" for="cfgStrength">80%</output></div>
+          <input id="cfgStrength" type="range" min="0" max="100" step="1" value="80">
+        </div>
+        <div class="sgrid">
+          <div class="slider">
+            <div class="shead"><label for="cfgSize">글자 크기</label><output id="cfgSizeOut" for="cfgSize">100%</output></div>
+            <input id="cfgSize" type="range" min="70" max="150" step="1" value="100">
+          </div>
+          <div class="slider">
+            <div class="shead"><label for="cfgStretch">옆으로 늘이기</label><output id="cfgStretchOut" for="cfgStretch">100%</output></div>
+            <input id="cfgStretch" type="range" min="70" max="150" step="1" value="100">
+          </div>
+          <div class="slider">
+            <div class="shead"><label for="cfgTilt">기울기</label><output id="cfgTiltOut" for="cfgTilt">0°</output></div>
+            <input id="cfgTilt" type="range" min="-20" max="20" step="1" value="0">
+          </div>
+          <div class="slider">
+            <div class="shead"><label for="cfgSkew">비틀기</label><output id="cfgSkewOut" for="cfgSkew">0°</output></div>
+            <input id="cfgSkew" type="range" min="-25" max="25" step="1" value="0">
+          </div>
+        </div>
+        <div class="subrow">
+          <button type="button" class="btn" id="cfgResetBtn"><span class="ico" aria-hidden="true">↺</span>이 대상 초기화</button>
+          <button type="button" class="btn" id="cfgResetAllBtn">셋 다 초기화</button>
+        </div>
+        <p class="fineprint">제목·장면 글자·가격 배지는 <b>따로따로</b> 기억합니다. 저장한 영상·PNG에도 그대로 들어가고,
+          모양을 크게 걸어 세이프존을 넘을 것 같으면 글자를 조금 줄여 맞춥니다.</p>
       </div>
-      <div class="slider">
-        <div class="shead"><label for="textTilt">글자 비틀기 (회전)</label><output id="textTiltOut" for="textTilt">0°</output></div>
-        <input id="textTilt" type="range" min="-15" max="15" step="1" value="0">
-      </div>
-      <div class="subrow">
-        <button type="button" class="btn" id="textResetBtn"><span class="ico" aria-hidden="true">↺</span>글자 크기·비틀기 초기화</button>
-      </div>
-      <p class="fineprint">크기·비틀기는 <b>3장면 모두</b>에 함께 적용되고, 저장한 영상·PNG에도 그대로 들어갑니다.
-        비틀면 세이프존을 넘지 않도록 글자를 조금 줄여 맞춥니다.</p>
 
       <label class="fl" for="title">제목 <span class="cnt" data-cnt="title">0자</span></label>
       <input class="inp" id="title" type="text" autocomplete="off" value="만개의 캔들" placeholder="예) 만개의 캔들">
@@ -354,7 +423,7 @@
 
     <!-- 4 움직임 -->
     <section class="step" id="step4" aria-labelledby="h4">
-      <div class="step-h"><span class="n" aria-hidden="true">4</span><h2 id="h4">움직임</h2><span class="tag" id="totalTag">3장면 · 12초</span></div>
+      <div class="step-h"><span class="n" aria-hidden="true">4</span><h2 id="h4">움직임·소리</h2><span class="tag" id="totalTag">3장면 · 12초</span></div>
       <label class="fl">사진 움직임</label>
       <div class="seg" id="motionSeg" role="group" aria-label="사진 움직임">
         <button type="button" class="on" data-motion="zoom" aria-pressed="true">천천히 확대<small>기본</small></button>
@@ -371,6 +440,58 @@
         <button type="button" class="btn" id="restartBtn"><span class="ico" aria-hidden="true">⟲</span>처음부터</button>
         <button type="button" class="btn" id="jumpBtn"><span class="ico" aria-hidden="true">⏭</span>다음 장면</button>
       </div>
+      <div class="audiobox" id="audioBox">
+        <label class="fl" style="margin-top:0">소리 <span class="cnt" id="audioMeta">소리 없음</span></label>
+        <p class="lead">성우 음성과 배경음악을 올리면 <b>미리보기와 저장 영상에 함께</b> 섞입니다. 올리지 않으면 지금처럼 조용한 영상이 됩니다.</p>
+
+        <div class="at">
+          <div class="at-head"><b>🎙️ 성우 음성</b><span class="at-meta" id="voiceMeta">파일 없음</span></div>
+          <div class="uploadrow at2">
+            <label class="btn" for="voiceInput">파일 선택</label>
+            <input id="voiceInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" hidden>
+            <button type="button" class="btn" id="voiceTestBtn">테스트 톤</button>
+            <button type="button" class="at-x" id="voiceClear" hidden aria-label="성우 음성 빼기">×</button>
+          </div>
+        </div>
+
+        <div class="at">
+          <div class="at-head"><b>🎵 배경음악</b><span class="at-meta" id="bgmMeta">파일 없음</span></div>
+          <div class="uploadrow at2">
+            <label class="btn" for="bgmInput">파일 선택</label>
+            <input id="bgmInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" hidden>
+            <button type="button" class="btn" id="bgmTestBtn">테스트 톤</button>
+            <button type="button" class="at-x" id="bgmClear" hidden aria-label="배경음악 빼기">×</button>
+          </div>
+        </div>
+
+        <div class="slider" style="margin-top:9px">
+          <div class="shead"><label for="voiceVol">성우 음량</label><output id="voiceVolOut" for="voiceVol">100%</output></div>
+          <input id="voiceVol" type="range" min="0" max="150" step="1" value="100">
+        </div>
+        <div class="slider" style="margin-top:2px">
+          <div class="shead"><label for="bgmVol">배경음악 음량</label><output id="bgmVolOut" for="bgmVol">35%</output></div>
+          <input id="bgmVol" type="range" min="0" max="100" step="1" value="35">
+        </div>
+
+        <div class="switchrow">
+          <span class="txt">배경음악 반복<small>영상보다 짧아도 끝까지 깔립니다</small></span>
+          <label class="switch" title="배경음악 반복"><input type="checkbox" id="audLoop" checked aria-label="배경음악 반복"><span class="tr"></span><span class="kn"></span></label>
+        </div>
+        <div class="switchrow">
+          <span class="txt">성우 나올 때 배경음악 줄이기<small>성우 소리가 나오면 배경음악을 35%로 부드럽게 낮춥니다</small></span>
+          <label class="switch" title="성우 나올 때 배경음악 줄이기"><input type="checkbox" id="audDuck" checked aria-label="성우 나올 때 배경음악 줄이기"><span class="tr"></span><span class="kn"></span></label>
+        </div>
+        <div class="switchrow">
+          <span class="txt">마지막 1초 페이드아웃<small>영상 끝 1초 동안 소리를 서서히 줄입니다</small></span>
+          <label class="switch" title="마지막 1초 페이드아웃"><input type="checkbox" id="audFade" checked aria-label="마지막 1초 페이드아웃"><span class="tr"></span><span class="kn"></span></label>
+        </div>
+        <div class="switchrow">
+          <span class="txt">미리보기 소리<small>끄면 조용히 보기만 하고, <b>저장 영상에는 소리가 그대로 들어갑니다</b></small></span>
+          <label class="switch" title="미리보기 소리 켜기/끄기"><input type="checkbox" id="audMonitor" checked aria-label="미리보기 소리"><span class="tr"></span><span class="kn"></span></label>
+        </div>
+        <p class="astatus" id="audioStatus" role="status" aria-live="polite">소리는 <b>이 기기 안에서</b> 섞입니다 — 서버로 올라가지 않습니다.</p>
+      </div>
+
       <p class="fineprint">재생 버튼은 <b>연습</b>입니다. 실제 파일은 아래 5단계의 저장 버튼을 눌러야 만들어집니다.</p>
     </section>
 
@@ -409,7 +530,7 @@
       </div>
 
       <p class="fineprint">
-        영상에는 <b>소리가 들어가지 않습니다</b>(무음). 소리는 편집에서 따로 얹습니다.
+        올린 성우 음성·배경음악이 <b>영상에 함께 저장</b>됩니다(4단계 소리). 아무것도 올리지 않으면 조용한 영상이 됩니다.
         파일은 이 기기 안에서 만들어지고 바로 내려받아집니다 — 서버로 올라가지 않습니다.
         한글 글꼴은 기기에 있는 글꼴을 씁니다(깨짐 없이 그려집니다).
       </p>
@@ -420,7 +541,7 @@
 
 <footer>
   <div class="wrap">
-    <b>Ai KingDom · 4호 템플릿 AI 도구 v1.0</b> · B.기획실 · 2026.12.11<br>
+    <b>Ai KingDom · 4호 템플릿 AI 도구 v2.3</b> · B.기획실 · 2026.12.11<br>
     미리보기와 저장 파일은 같은 캔버스에서 그립니다(WYSIWYG). 세이프존 선은 저장 파일에 들어가지 않습니다.<br>
     사진·글자는 서버로 보내지 않습니다. 검색 노출은 <code>robots.txt</code>로 막아 둔 내부 시험판입니다.
   </div>
@@ -462,8 +583,8 @@
     zoom:1,
     x:0,
     y:0,
-    textScale:1,
-    textTilt:0,
+    target:"title",
+    cfg:{ title:null, body:null, price:null },
     safe:true,
     imgKey:"candle",
     img:null,
@@ -476,6 +597,7 @@
       closing:"지금 주문하면 오늘 바로 보내 드립니다"
     }
   };
+  ["title", "body", "price"].forEach(function(k){ state.cfg[k] = cfgDefault(k); });
 
   function $(s){ return document.querySelector(s); }
   function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
@@ -765,8 +887,9 @@
       w: R.w*(1-s.l-s.r), h: R.h*(1-s.t-s.b)
     };
   }
-  function setFont(size, weight){
-    ctx.font = (weight || 700) + " " + Math.round(size) + "px " + FONT;
+  function setFont(size, weight, g){
+    g = g || ctx;
+    g.font = (weight || 700) + " " + Math.round(size) + "px " + FONT;
   }
   function wrapText(text, maxW){
     var out = [];
@@ -924,75 +1047,479 @@
     };
   }
 
-  function drawPriceItem(it, x){
-    var st = STYLES[state.style], b = it.b, m = it.m;
-    if (state.style === "poster"){
+  /* ══════════════════════════════════════════════════════════
+     2-1. 글자 모양 9종 · 대상별 조절 (v2.2)
+     제목 / 장면 글자 / 가격 배지가 각자 모양·세기·크기·늘임·기울기·비틀기를
+     따로 기억하고, 캔버스에서 글자 하나하나를 곡선 위에 놓아 휜다.
+     ══════════════════════════════════════════════════════════ */
+  var SHAPES = [
+    ["line","직선"], ["arch","아치형"], ["fan","부채꼴"],
+    ["invarch","역아치"], ["wave","물결형"], ["convex","볼록형"],
+    ["concave","오목형"], ["stair","계단형"], ["perspective","원근형"]
+  ];
+  var SHAPE_NAME = {};
+  SHAPES.forEach(function(s){ SHAPE_NAME[s[0]] = s[1]; });
+  var TARGET_NAME = { title:"제목", body:"장면 글자", price:"가격 배지" };
+  var ITEM_KIND = { kicker:"body", title:"title", title2:"title", hook:"body", desc:"body", closing:"body", price:"price" };
+
+  function clampNum(v, a, b){
+    v = Number(v);
+    if (!isFinite(v)) v = a;
+    return Math.max(a, Math.min(b, v));
+  }
+  /* 처음 값 — 제목만 아치형이 살짝 걸려 있어 바로 눈에 보인다. */
+  function cfgDefault(kind){
+    return {
+      shape: kind === "title" ? "arch" : "line",
+      strength: 80, size: 100, stretch: 100, tilt: 0, skew: 0
+    };
+  }
+  function cfgOf(kind){ return state.cfg[kind] || state.cfg.body; }
+
+  /* 모양 곡선 — 줄 폭 W(px)·글자 크기 em(px) 위 t(0~1) 위치에서
+     좌우 이동 x, 위아래 이동 y, 회전각 ang, 글자 배율 sc.
+     s = 모양 세기(0~1). s가 0이면 모든 모양이 직선과 같다. */
+  function shapeCurve(shape, t, s, W, em){
+    var A = s * em;
+    var x = t * W, y = 0, ang = 0, sc = 1, d;
+    var Ws = Math.max(1, W);
+    if (!s || shape === "line") return { x:x, y:0, ang:0, sc:1 };
+    if (shape === "arch"){
+      y = -0.80 * A * Math.sin(Math.PI * t);
+      d = -0.80 * A * Math.PI * Math.cos(Math.PI * t) / Ws;
+      ang = Math.atan(d);
+    } else if (shape === "invarch"){
+      y = 0.80 * A * Math.sin(Math.PI * t);
+      d = 0.80 * A * Math.PI * Math.cos(Math.PI * t) / Ws;
+      ang = Math.atan(d);
+    } else if (shape === "fan"){
+      var th = 0.40 * s + 0.002;
+      var R = Ws / (2 * th);
+      var ph = (t - 0.5) * 2 * th;
+      x = Ws/2 + R * Math.sin(ph);
+      y = -R * (1 - Math.cos(ph)) + R * (1 - Math.cos(th)) * 0.42;
+      ang = ph * 0.70;
+    } else if (shape === "wave"){
+      y = 0.42 * A * Math.sin(2 * Math.PI * t);
+      d = 0.42 * A * 2 * Math.PI * Math.cos(2 * Math.PI * t) / Ws;
+      ang = Math.atan(d);
+    } else if (shape === "convex"){
+      y = -0.26 * A * Math.sin(Math.PI * t);
+      sc = 1 + 0.30 * s * Math.sin(Math.PI * t);
+    } else if (shape === "concave"){
+      y = 0.26 * A * Math.sin(Math.PI * t);
+      sc = 1 - 0.26 * s * Math.sin(Math.PI * t);
+    } else if (shape === "stair"){
+      var q = Math.min(3, Math.floor(t * 4)) / 3;
+      y = -0.85 * A * q;
+    } else if (shape === "perspective"){
+      sc = 1 - 0.40 * s * t;
+      y = -0.22 * A * t;
+      x = t * Ws * (1 - 0.045 * s * t);
+    }
+    return { x:x, y:y, ang:ang, sc:sc };
+  }
+
+  /* 한 줄을 글자 단위로 재 둔다 (글꼴은 부르는 쪽에서 이미 맞춰 둔 상태) */
+  function textChars(text, size, weight, g){
+    g = g || ctx;
+    setFont(size, weight, g);
+    var chars = Array.from(String(text == null ? "" : text));
+    var widths = chars.map(function(ch){ return g.measureText(ch).width; });
+    var total = 0;
+    widths.forEach(function(w){ total += w; });
+    return { chars:chars, widths:widths, total:total };
+  }
+
+  function drawWarpLine(g, L, x0, yTop, size, weight, color, cfg, opt){
+    opt = opt || {};
+    var P = warpPlacements(L, x0, yTop, size, cfg);
+    g.save();
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    if (opt.stroke){
+      g.lineJoin = "round";
+      g.strokeStyle = opt.stroke;
+      g.lineWidth = opt.lineWidth || Math.max(6, size * 0.14);
+    }
+    for (var i = 0; i < P.chars.length; i++){
+      var c = P.chars[i];
+      if (!c.ch || c.ch === " ") continue;
+      g.save();
+      g.translate(c.x, c.y);
+      if (c.ang) g.rotate(c.ang);
+      if (c.sc !== 1) g.scale(c.sc, c.sc);
+      if (opt.stroke) g.strokeText(c.ch, 0, 0);
+      g.fillStyle = color;
+      g.fillText(c.ch, 0, 0);
+      g.restore();
+    }
+    g.restore();
+  }
+
+  function unionBox(a, b){
+    return {
+      minX: Math.min(a.minX, b.minX), maxX: Math.max(a.maxX, b.maxX),
+      minY: Math.min(a.minY, b.minY), maxY: Math.max(a.maxY, b.maxY)
+    };
+  }
+  function padBox(a, p){
+    return { minX:a.minX-p, maxX:a.maxX+p, minY:a.minY-p, maxY:a.maxY+p };
+  }
+
+  /* 한 줄이 실제로 차지하는 네모 (회전·배율 포함) */
+  function warpLineBox(L, x0, yTop, size, cfg){
+    var P = warpPlacements(L, x0, yTop, size, cfg);
+    var bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9;
+    P.chars.forEach(function(c){
+      var hw = Math.max(c.w, size*0.30*c.sc) / 2;
+      var hh = size * c.sc * 0.56;
+      var cs = Math.cos(c.ang), sn = Math.sin(c.ang);
+      var pts = [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]];
+      for (var j = 0; j < 4; j++){
+        var px = c.x + pts[j][0]*cs - pts[j][1]*sn;
+        var py = c.y + pts[j][0]*sn + pts[j][1]*cs;
+        if (px < bx0) bx0 = px;
+        if (px > bx1) bx1 = px;
+        if (py < by0) by0 = py;
+        if (py > by1) by1 = py;
+      }
+    });
+    if (bx0 > bx1){ bx0 = x0; bx1 = x0 + L.total; by0 = yTop; by1 = yTop + size; }
+    return { minX:bx0, maxX:bx1, minY:by0, maxY:by1 };
+  }
+
+  /* 글자 하나하나를 곡선 위에 놓아 둔 결과 (그리기와 재기가 같은 것을 쓴다) */
+  function warpPlacements(L, x0, yTop, size, cfg){
+    var s = clampNum(cfg.strength, 0, 100) / 100;
+    var stretch = clampNum(cfg.stretch, 70, 150) / 100;
+    var shape = s > 0.001 ? cfg.shape : "line";
+    var out = [], cum = 0, i;
+    if (shape === "line"){
+      for (i = 0; i < L.chars.length; i++){
+        var w0 = L.widths[i];
+        out.push({ ch:L.chars[i], w:w0*stretch, x:x0 + (cum + w0/2)*stretch, y:yTop + size*0.5, ang:0, sc:1 });
+        cum += w0;
+      }
+      return { chars:out };
+    }
+    if (shape === "convex" || shape === "concave"){
+      /* 글자 배율만큼 간격도 같이 늘리고 줄여 — 큰 글자가 옆 글자를 침범하지 않는다 */
+      var adv = 0;
+      for (i = 0; i < L.chars.length; i++){
+        var wv = L.widths[i];
+        var tv = L.total > 0 ? (cum + wv/2) / L.total : 0.5;
+        var pv = shapeCurve(shape, tv, s, L.total, size);
+        out.push({ ch:L.chars[i], w:wv*stretch, x:x0 + (adv + wv*pv.sc/2)*stretch, y:yTop + size*0.5 + pv.y, ang:0, sc:pv.sc });
+        adv += wv * pv.sc * 1.04;
+        cum += wv;
+      }
+      return { chars:out };
+    }
+    var T = curveTable(shape, s, L.total, size, 64);
+    for (i = 0; i < L.chars.length; i++){
+      var w = L.widths[i];
+      var f = L.total > 0 ? (cum + w/2) / L.total : 0.5;
+      var p = tableAt(T, f * T.len);
+      out.push({ ch:L.chars[i], w:w*stretch, x:x0 + p.x*stretch, y:yTop + size*0.5 + p.y, ang:p.ang, sc:p.sc });
+      cum += w;
+    }
+    return { chars:out };
+  }
+
+  /* 곡선을 길이 기준으로 고르게 나눈 표 — 글자 간격이 곡선을 따라 일정해진다 */
+  function curveTable(shape, s, W, em, n){
+    n = n || 64;
+    var pts = [], acc = 0, prev = null;
+    for (var i = 0; i <= n; i++){
+      var t = i / n, p = shapeCurve(shape, t, s, W, em);
+      if (prev) acc += Math.sqrt((p.x-prev.x)*(p.x-prev.x) + (p.y-prev.y)*(p.y-prev.y));
+      pts.push({ x:p.x, y:p.y, ang:p.ang, sc:p.sc, len:acc });
+      prev = p;
+    }
+    return { pts:pts, len:acc || 1 };
+  }
+  function tableAt(T, dist){
+    var pts = T.pts, lo = 0, hi = pts.length - 1;
+    if (dist <= 0) return pts[0];
+    if (dist >= T.len) return pts[hi];
+    while (hi - lo > 1){
+      var mid = (lo + hi) >> 1;
+      if (pts[mid].len <= dist) lo = mid; else hi = mid;
+    }
+    var a = pts[lo], b = pts[hi];
+    var span = (b.len - a.len) || 1;
+    var f = (dist - a.len) / span;
+    return {
+      x: a.x + (b.x - a.x)*f, y: a.y + (b.y - a.y)*f,
+      ang: a.ang + (b.ang - a.ang)*f, sc: a.sc + (b.sc - a.sc)*f
+    };
+  }
+
+  function warpBlockBox(b, cfg, x0, yTop){
+    var step = b.size * b.lh, box = null;
+    for (var i = 0; i < b.lines.length; i++){
+      var L = textChars(b.lines[i], b.size, b.weight || 800);
+      var bb = warpLineBox(L, x0, yTop + i*step, b.size, cfg);
+      box = box ? unionBox(box, bb) : bb;
+    }
+    return box || { minX:x0, maxX:x0, minY:yTop, maxY:yTop };
+  }
+
+  /* 곡선 위 표본점 — 배지·띠지·밑줄이 같은 곡선을 쓰게 한다 */
+  function curvePoints(L, x0, yTop, size, cfg, n){
+    var s = clampNum(cfg.strength, 0, 100) / 100;
+    var stretch = clampNum(cfg.stretch, 70, 150) / 100;
+    var shape = s > 0.001 ? cfg.shape : "line";
+    var pts = [];
+    n = n || 28;
+    if (shape === "line"){
+      for (var k = 0; k <= n; k++){
+        var tk = k / n;
+        pts.push({ x:x0 + tk*L.total*stretch, y:yTop + size*0.5 });
+      }
+      return pts;
+    }
+    var T = curveTable(shape, s, L.total, size, 64);
+    for (var i = 0; i <= n; i++){
+      var p = tableAt(T, (i/n) * T.len);
+      pts.push({ x:x0 + p.x*stretch, y:yTop + size*0.5 + p.y });
+    }
+    return pts;
+  }
+  function bandBounds(ptsT, ptsB, pad){
+    var b = { minX:1e9, maxX:-1e9, minY:1e9, maxY:-1e9 };
+    [ptsT, ptsB].forEach(function(arr){
+      arr.forEach(function(p){
+        if (p.x - pad < b.minX) b.minX = p.x - pad;
+        if (p.x + pad > b.maxX) b.maxX = p.x + pad;
+        if (p.y - pad < b.minY) b.minY = p.y - pad;
+        if (p.y + pad > b.maxY) b.maxY = p.y + pad;
+      });
+    });
+    return b;
+  }
+
+  /* 글자를 감싸는 띠(가격 배지·포스터 띠지) — 곡선을 따라 같은 두께로 휜다.
+     곡선을 굵게 그어 띠를 만든다(끝은 둥글게). */
+  function polyPath(g, pts){
+    g.beginPath();
+    g.moveTo(pts[0].x, pts[0].y);
+    for (var i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y);
+  }
+  function ribbon(g, pts, thick, fill, border, borderW, round){
+    g.save();
+    g.lineJoin = "round";
+    g.lineCap = round === false ? "butt" : "round";
+    if (border && borderW > 0){
+      polyPath(g, pts);
+      g.lineWidth = thick + borderW * 2;
+      g.strokeStyle = border;
+      g.stroke();
+    }
+    polyPath(g, pts);
+    g.lineWidth = thick;
+    g.strokeStyle = fill;
+    g.stroke();
+    g.restore();
+  }
+
+  /* 여러 줄 블록 그리기 — 모양이 직선이면 예전과 똑같은 빠른 길로 */
+  function drawWarpBlockText(b, x0, yTop, color, kind, opt){
+    opt = opt || {};
+    var cfg = cfgOf(kind);
+    var s = clampNum(cfg.strength, 0, 100) / 100;
+    var step = b.size * b.lh;
+    if (cfg.shape === "line" || s <= 0.001){
+      if (opt.stroke){
+        setFont(b.size, b.weight || 900);
+        ctx.save();
+        ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.lineJoin = "round";
+        ctx.strokeStyle = opt.stroke;
+        ctx.lineWidth = opt.lineWidth || Math.max(6, b.size*.14);
+        ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = Math.max(10, b.size*.2);
+        for (var k = 0; k < b.lines.length; k++){
+          if (b.lines[k]) ctx.strokeText(b.lines[k], x0, yTop + k*step);
+        }
+        ctx.restore();
+      }
+      drawLines(b, x0, yTop, color, "left", opt.stroke ? false : opt.shadow);
+      return;
+    }
+    ctx.save();
+    if (opt.shadow !== false){
+      ctx.shadowColor = "rgba(0,0,0,.55)";
+      ctx.shadowBlur = Math.max(10, b.size * 0.22);
+      ctx.shadowOffsetY = Math.max(2, b.size * 0.05);
+    }
+    for (var i = 0; i < b.lines.length; i++){
+      if (!b.lines[i]) continue;
+      var L = textChars(b.lines[i], b.size, b.weight || 800);
+      drawWarpLine(ctx, L, x0, yTop + i*step, b.size, b.weight || 800, color, cfg, opt);
+    }
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.restore();
+  }
+
+  function drawTitleBand(b, x0, yTop){
+    var cfg = cfgOf("title");
+    var s = clampNum(cfg.strength, 0, 100) / 100;
+    var stretch = clampNum(cfg.stretch, 70, 150) / 100;
+    var padT = b.size * 0.24;
+    var step = b.size * b.lh;
+    if (cfg.shape === "line" || s <= 0.001){
       setFont(b.size, 900);
-      ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.lineJoin = "round";
-      ctx.strokeStyle = "rgba(0,0,0,.92)";
-      ctx.lineWidth = Math.max(6, b.size*.14);
-      ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = Math.max(10, b.size*.2);
-      b.lines.forEach(function(l, i){ ctx.strokeText(l, x, it.y + i*b.size*b.lh); });
-      ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
-      drawLines(b, x, it.y, st.priceFill[0], "left", false);
+      var tw = 0;
+      b.lines.forEach(function(l){ tw = Math.max(tw, ctx.measureText(l).width); });
+      ctx.fillStyle = "rgba(0,0,0,.82)";
+      ctx.fillRect(x0 - padT, yTop - padT*.55, tw*stretch + padT*2, b.lines.length*step + padT*1.1);
+      return;
+    }
+    var first = textChars(b.lines[0] || "", b.size, b.weight || 900);
+    var last = textChars(b.lines[b.lines.length-1] || "", b.size, b.weight || 900);
+    var ptsT = curvePoints(first, x0, yTop, b.size, cfg, 48);
+    var ptsB = curvePoints(last, x0, yTop + (b.lines.length-1)*step, b.size, cfg, 48);
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,.82)";
+    ribbon(ctx, ptsT, (b.lines.length-1)*step + b.size*1.48 + padT*2.2, "rgba(0,0,0,.82)", null, 0, false);
+    ctx.restore();
+  }
+
+  function priceBox(it, x0, cfg){
+    var b = it.b, m = it.m;
+    var stretch = clampNum(cfg.stretch, 70, 150) / 100;
+    var warped = cfg.shape !== "line" && clampNum(cfg.strength, 0, 100) > 0.5;
+    if (state.style === "poster" || !warped){
+      if (state.style === "poster") return warpBlockBox(b, cfg, x0, it.y);
+      return { minX:x0, maxX:x0 + m.boxW*stretch, minY:it.y, maxY:it.y + m.boxH };
+    }
+    var tx = x0 + m.padX*stretch;
+    var step = b.size*b.lh;
+    var widest = "", ww = -1;
+    setFont(b.size, b.weight || 900);
+    b.lines.forEach(function(l){ var mw = ctx.measureText(l).width; if (mw > ww){ ww = mw; widest = l; } });
+    var Lm = textChars(widest, b.size, b.weight || 900);
+    var nL = b.lines.length;
+    var yCenter = it.y + m.padY + ((nL-1)*step + b.size)/2;
+    var pts = curvePoints(Lm, tx, yCenter - b.size*0.5, b.size, cfg, 30);
+    var thick = (nL-1)*step + b.size*1.02 + m.padY*1.0;
+    return bandBounds(pts, pts, thick/2 + Math.max(2, b.size*.02));
+  }
+
+  function drawPriceItem(it, x0){
+    var st = STYLES[state.style], b = it.b, m = it.m, cfg = cfgOf("price");
+    var stretch = clampNum(cfg.stretch, 70, 150) / 100;
+    var warped = cfg.shape !== "line" && clampNum(cfg.strength, 0, 100) > 0.5;
+    if (state.style === "poster"){
+      drawWarpBlockText(b, x0, it.y, st.priceFill[0], "price",
+        { stroke:"rgba(0,0,0,.92)", lineWidth:Math.max(6, b.size*.14) });
       return;
     }
     if (!st.plainPrice){
-      var bg = ctx.createLinearGradient(x, it.y, x, it.y + m.boxH);
-      bg.addColorStop(0, st.priceFill[0]); bg.addColorStop(1, st.priceFill[1]);
-      ctx.fillStyle = bg;
-      rr(ctx, x, it.y, m.boxW, m.boxH, Math.min(m.boxH*.28, Math.max(8, b.size*.16))); ctx.fill();
-      if (st.priceBorder !== "rgba(0,0,0,0)"){
-        ctx.strokeStyle = st.priceBorder;
-        ctx.lineWidth = Math.max(2, b.size*.035);
-        ctx.stroke();
+      var tx = x0 + m.padX*stretch;
+      if (warped){
+        var step = b.size*b.lh;
+        var widest = "", ww = -1;
+        setFont(b.size, b.weight || 900);
+        b.lines.forEach(function(l){ var mw = ctx.measureText(l).width; if (mw > ww){ ww = mw; widest = l; } });
+        var Lm = textChars(widest, b.size, b.weight || 900);
+        var nL = b.lines.length;
+        var yCenter = it.y + m.padY + ((nL-1)*step + b.size)/2;
+        var pts = curvePoints(Lm, tx, yCenter - b.size*0.5, b.size, cfg, 40);
+        var thick = (nL-1)*step + b.size*1.02 + m.padY*1.0;
+        var bb = bandBounds(pts, pts, thick/2);
+        var g2 = ctx.createLinearGradient(bb.minX, bb.minY, bb.minX, bb.maxY);
+        g2.addColorStop(0, st.priceFill[0]);
+        g2.addColorStop(1, st.priceFill[1]);
+        var borderCol = st.priceBorder !== "rgba(0,0,0,0)" ? st.priceBorder : null;
+        ribbon(ctx, pts, thick, g2, borderCol, borderCol ? Math.max(2, b.size*.035) : 0, true);
+      } else {
+        var boxW = Math.max(m.boxW*stretch, b.size*0.9);
+        var bg = ctx.createLinearGradient(x0, it.y, x0, it.y + m.boxH);
+        bg.addColorStop(0, st.priceFill[0]); bg.addColorStop(1, st.priceFill[1]);
+        ctx.fillStyle = bg;
+        rr(ctx, x0, it.y, boxW, m.boxH, Math.min(m.boxH*.28, Math.max(8, b.size*.16)));
+        ctx.fill();
+        if (st.priceBorder !== "rgba(0,0,0,0)"){
+          ctx.strokeStyle = st.priceBorder;
+          ctx.lineWidth = Math.max(2, b.size*.035);
+          ctx.stroke();
+        }
       }
+      ctx.save();
       ctx.shadowColor = "rgba(0,0,0,.30)"; ctx.shadowBlur = Math.max(6, b.size*.12);
-      drawLines(b, x + m.padX, it.y + m.padY, st.priceInk, "left", false);
-      ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
+      drawWarpBlockText(b, tx, it.y + m.padY, st.priceInk, "price", { shadow:false });
+      ctx.restore();
     } else {
-      drawLines(b, x, it.y + m.padY, st.priceInk, "left", false);
+      drawWarpBlockText(b, x0, it.y + m.padY, st.priceInk, "price", { shadow:false });
+      var th = Math.max(3, b.size*.05);
+      ctx.save();
       ctx.fillStyle = "rgba(255,255,255,.88)";
-      ctx.fillRect(x, it.y + m.boxH - Math.max(3, b.size*.05), m.textW, Math.max(3, b.size*.05));
+      if (warped){
+        var L0 = textChars(b.lines[b.lines.length-1] || "", b.size, b.weight || 900);
+        var pts = curvePoints(L0, x0, it.y + m.padY + (b.lines.length-1)*b.size*b.lh, b.size, cfg, 24);
+        ctx.beginPath();
+        pts.forEach(function(p, i){
+          var yy = p.y + b.size*0.48;
+          if (i) ctx.lineTo(p.x, yy); else ctx.moveTo(p.x, yy);
+        });
+        ctx.lineWidth = th; ctx.lineJoin = "round";
+        ctx.strokeStyle = "rgba(255,255,255,.88)";
+        ctx.stroke();
+      } else {
+        ctx.fillRect(x0, it.y + m.boxH - th, m.textW*stretch, th);
+      }
+      ctx.restore();
     }
   }
 
-  /* 한 장면의 글자 배치를 먼저 재고(layout) → 필요하면 흰 카드(상품형)를 깔고 → 글자를 그린다 */
-  /* scale = 글자 크기 배율(회장님 슬라이더), 비틀기는 그리기 단계에서 회전 */
-  function layoutScene(idx, sr, scale){
-    scale = scale || 1;
+  /* 한 장면의 글자 배치를 먼저 재고 → 대상별 모양·기울기·비틀기를 적용해
+     실제로 차지하는 네모를 구하고 → 세이프존에 안 들어가면 글자를 줄여 다시 잰다 */
+  function layoutScene(idx, sr, clamp){
+    clamp = clamp || 1;
     var R = RATIOS[state.ratio], min = Math.min(R.w, R.h), T = state.text;
-    var items = [], y = sr.y0 + min*.012*scale;
-    function meas(text, maxH, size, weight, lh, minSize){
-      return measureBlock(text, sr.w, Math.max(min*.08, maxH), size*scale, weight, lh, minSize*scale);
+    var items = [], y = sr.y0 + min*.012*clamp;
+    function sizeScale(kind){ return (clampNum(cfgOf(kind).size, 70, 150)/100) * clamp; }
+    function meas(text, maxH, size, weight, lh, minSize, kind){
+      var k = sizeScale(kind);
+      return measureBlock(text, sr.w, Math.max(min*.08, maxH), size*k, weight, lh, minSize*k);
     }
-    var kb = meas("# " + (T.topic.trim() || T.title.trim() || "Ai KingDom"), min*.09, min*.030, 800, 1.2, 20);
-    items.push({ k:"kicker", b:kb, y:y }); y += kb.lines.length*kb.size*kb.lh + min*.020*scale;
+    var kb = meas("# " + (T.topic.trim() || T.title.trim() || "Ai KingDom"), min*.09, min*.030, 800, 1.2, 20, "body");
+    items.push({ k:"kicker", kind:"body", b:kb, y:y });
+    y += kb.lines.length*kb.size*kb.lh + min*.020*clamp;
 
     if (idx === 0){
-      var tb = meas(T.title.trim() || "제목", min*.17, min*.062, 900, 1.10, 22);
-      items.push({ k:"title", b:tb, y:y }); y += tb.lines.length*tb.size*tb.lh + min*.018*scale;
-      items.push({ k:"rule", y:y, w:sr.w*.16 }); y += Math.max(3, min*.005*scale) + min*.026*scale;
-      var hb = meas(T.hook.trim() || "1장면 훅 문구", sr.y1 - y, min*.098, 900, 1.18, 26);
-      items.push({ k:"hook", b:hb, y:y }); y += hb.lines.length*hb.size*hb.lh;
+      var tb = meas(T.title.trim() || "제목", min*.17, min*.062, 900, 1.10, 22, "title");
+      items.push({ k:"title", kind:"title", b:tb, y:y });
+      y += tb.lines.length*tb.size*tb.lh + min*.018*clamp;
+      items.push({ k:"rule", kind:"title", y:y, w:sr.w*.16 });
+      y += Math.max(3, min*.005*clamp) + min*.026*clamp;
+      var hb = meas(T.hook.trim() || "1장면 훅 문구", sr.y1 - y, min*.098, 900, 1.18, 26, "body");
+      items.push({ k:"hook", kind:"body", b:hb, y:y });
+      y += hb.lines.length*hb.size*hb.lh;
     } else if (idx === 1){
-      var tb2 = meas(T.title.trim() || "제목", min*.14, min*.052, 800, 1.12, 22);
-      items.push({ k:"title2", b:tb2, y:y }); y += tb2.lines.length*tb2.size*tb2.lh + min*.018*scale;
-      items.push({ k:"rule", y:y, w:sr.w*.12 }); y += Math.max(3, min*.005*scale) + min*.026*scale;
-      var db = meas(T.desc.trim() || "2장면 설명", sr.y1 - y, min*.074, 700, 1.32, 24);
-      items.push({ k:"desc", b:db, y:y }); y += db.lines.length*db.size*db.lh;
+      var tb2 = meas(T.title.trim() || "제목", min*.14, min*.052, 800, 1.12, 22, "title");
+      items.push({ k:"title2", kind:"title", b:tb2, y:y });
+      y += tb2.lines.length*tb2.size*tb2.lh + min*.018*clamp;
+      items.push({ k:"rule", kind:"title", y:y, w:sr.w*.12 });
+      y += Math.max(3, min*.005*clamp) + min*.026*clamp;
+      var db = meas(T.desc.trim() || "2장면 설명", sr.y1 - y, min*.074, 700, 1.32, 24, "body");
+      items.push({ k:"desc", kind:"body", b:db, y:y });
+      y += db.lines.length*db.size*db.lh;
     } else {
-      var tb3 = meas(T.title.trim() || "제목", min*.12, min*.050, 800, 1.12, 22);
-      items.push({ k:"title2", b:tb3, y:y }); y += tb3.lines.length*tb3.size*tb3.lh + min*.020*scale;
-      var pb = fitBlock(T.price.trim() || "가격을 적어 주세요", sr.w, min*.20*scale, min*.088*scale, 900, 1.12, 24*scale);
+      var tb3 = meas(T.title.trim() || "제목", min*.12, min*.050, 800, 1.12, 22, "title");
+      items.push({ k:"title2", kind:"title", b:tb3, y:y });
+      y += tb3.lines.length*tb3.size*tb3.lh + min*.020*clamp;
+      var kp = sizeScale("price");
+      var pb = fitBlock(T.price.trim() || "가격을 적어 주세요", sr.w, min*.20*kp, min*.088*kp, 900, 1.12, 24*kp);
       pb.weight = 900;
       var pm = priceMetrics(pb, sr.w);
-      items.push({ k:"price", b:pb, y:y, m:pm });
-      y += pm.boxH + min*.036*scale;
-      var cb = meas(T.closing.trim() || "3장면 마무리", sr.y1 - y, min*.055, 800, 1.30, 22);
-      items.push({ k:"closing", b:cb, y:y }); y += cb.lines.length*cb.size*cb.lh;
+      items.push({ k:"price", kind:"price", b:pb, y:y, m:pm });
+      y += pm.boxH + min*.036*clamp;
+      var cb = meas(T.closing.trim() || "3장면 마무리", sr.y1 - y, min*.055, 800, 1.30, 22, "body");
+      items.push({ k:"closing", kind:"body", b:cb, y:y });
+      y += cb.lines.length*cb.size*cb.lh;
     }
-    /* 가장 넓은 줄 폭 — 비틀었을 때 세이프존 안에 들어오는지 계산에 쓴다 */
     var maxW = 0;
     items.forEach(function(it){
       if (!it.b) return;
@@ -1003,44 +1530,129 @@
     return { items:items, top:sr.y0, bottom:y, min:min, maxW:maxW };
   }
 
-  /* 크기·비틀기를 적용한 배치. 비틀면 글자가 세이프존을 넘지 않게 조금 줄인다. */
+  function buildGeometry(L, sr){
+    var groups = {};
+    L.items.forEach(function(it){
+      var kind = ITEM_KIND[it.k] || "body";
+      var cfg = cfgOf(kind);
+      var box = null;
+      if (it.k === "price"){
+        box = priceBox(it, sr.x0, cfg);
+        box = padBox(box, it.b.size * 0.05);
+      } else if (it.b){
+        box = warpBlockBox(it.b, cfg, sr.x0, it.y);
+        box = padBox(box, it.b.size * 0.08);
+      } else if (it.k === "rule"){
+        box = { minX:sr.x0, maxX:sr.x0 + it.w, minY:it.y, maxY:it.y + Math.max(3, L.min*.005) };
+      }
+      it.box = box;
+    });
+    /* 모양이 위로 솟으면 앞 블록을 침범한다 — 겹치면 아래로 밀어 준다 */
+    var push = 0, prevBottom = -1e9, gap = L.min * 0.010;
+    L.items.forEach(function(it){
+      if (!it.box) return;
+      var top = it.box.minY + push;
+      var extra = 0;
+      if (prevBottom > -1e8 && top < prevBottom + gap) extra = prevBottom + gap - top;
+      var shift = push + extra;
+      if (shift !== 0){
+        it.box = { minX:it.box.minX, maxX:it.box.maxX, minY:it.box.minY + shift, maxY:it.box.maxY + shift };
+        it.y += shift;
+      }
+      push = shift;
+      prevBottom = it.box.maxY;
+    });
+    L.items.forEach(function(it){
+      if (!it.box) return;
+      var kind = ITEM_KIND[it.k] || "body";
+      var cfg = cfgOf(kind);
+      if (!groups[kind]) groups[kind] = { ubox:{ minX:1e9, maxX:-1e9, minY:1e9, maxY:-1e9 }, cfg:cfg };
+      groups[kind].ubox = unionBox(groups[kind].ubox, it.box);
+    });
+
+    var total = null;
+    Object.keys(groups).forEach(function(kind){
+      var g = groups[kind];
+      var c = { x:(g.ubox.minX + g.ubox.maxX)/2, y:(g.ubox.minY + g.ubox.maxY)/2 };
+      var cfg = g.cfg;
+      var rad = clampNum(cfg.tilt, -20, 20) * Math.PI/180;
+      var tk = Math.tan(clampNum(cfg.skew, -25, 25) * Math.PI/180);
+      var cs = Math.cos(rad), sn = Math.sin(rad);
+      var corners = [
+        [g.ubox.minX, g.ubox.minY], [g.ubox.maxX, g.ubox.minY],
+        [g.ubox.maxX, g.ubox.maxY], [g.ubox.minX, g.ubox.maxY]
+      ];
+      var box = { minX:1e9, maxX:-1e9, minY:1e9, maxY:-1e9 };
+      corners.forEach(function(p){
+        var x = p[0] - c.x, yy = p[1] - c.y;
+        x = x + tk*yy;
+        var rx = x*cs - yy*sn + c.x;
+        var ry = x*sn + yy*cs + c.y;
+        if (rx < box.minX) box.minX = rx;
+        if (rx > box.maxX) box.maxX = rx;
+        if (ry < box.minY) box.minY = ry;
+        if (ry > box.maxY) box.maxY = ry;
+      });
+      g.box = box;
+      g.center = c;
+      total = total ? unionBox(total, box) : box;
+    });
+    L.groups = groups;
+    L.box = total || { minX:sr.x0, maxX:sr.x0 + 1, minY:sr.y0, maxY:sr.y0 + 1 };
+    return L;
+  }
+
   function layoutFitted(idx, sr){
-    var f = state.textScale || 1, tilt = state.textTilt || 0, L = null;
-    for (var i = 0; i < 4; i++){
+    var f = 1, L = null, need = 1;
+    for (var i = 0; i < 6; i++){
       L = layoutScene(idx, sr, f);
-      if (!tilt) break;
-      var rad = Math.abs(tilt) * Math.PI/180;
-      var w = Math.max(1, L.maxW), h = Math.max(1, L.bottom - L.top);
-      var rw = w*Math.cos(rad) + h*Math.sin(rad);
-      var rh = w*Math.sin(rad) + h*Math.cos(rad);
-      var need = Math.min(1, (sr.w*0.992)/rw, (sr.h*0.992)/rh);
-      if (need > 0.995) break;
+      buildGeometry(L, sr);
+      var w = L.box.maxX - L.box.minX, h = L.box.maxY - L.box.minY;
+      need = Math.min(1, (sr.w*0.996)/Math.max(1, w), (sr.h*0.996)/Math.max(1, h));
+      if (need > 0.994) break;
       f = f * need * 0.995;
     }
     L.scaleUsed = f;
+    var min = L.min;
+    var ox = sr.x0 - L.box.minX;
+    var oy = sr.y0 - L.box.minY + min*.006;
+    var over = (L.box.maxY + oy) - (sr.y0 + sr.h);
+    if (over > 0) oy -= over;
+    L.offsetX = ox;
+    L.offsetY = oy;
+    L.maxW = L.box.maxX - L.box.minX;
     return L;
+  }
+
+  var layoutCache = { key:"", L:null };
+  function currentLayout(){
+    var sr = safeRect();
+    var c = state.cfg;
+    var key = [state.scene, state.ratio, state.style, state.text.topic, state.text.title,
+      state.text.hook, state.text.desc, state.text.price, state.text.closing,
+      c.title.shape, c.title.strength, c.title.size, c.title.stretch, c.title.tilt, c.title.skew,
+      c.body.shape, c.body.strength, c.body.size, c.body.stretch, c.body.tilt, c.body.skew,
+      c.price.shape, c.price.strength, c.price.size, c.price.stretch, c.price.tilt, c.price.skew
+    ].join("|");
+    if (layoutCache.key === key) return layoutCache.L;
+    var L = layoutFitted(state.scene, sr);
+    layoutCache.key = key;
+    layoutCache.L = L;
+    return L;
+  }
+  function invalidateLayout(){
+    layoutCache.key = "";
+    if (!anim.running && !rec.active) renderIdle();
   }
 
   function drawSceneLayout(L, sr){
     var st = STYLES[state.style], min = L.min;
-    var tilt = state.textTilt || 0;
     ctx.save();
-    if (tilt){
-      /* 회전한 글자 덩어리의 바운딩 박스를 세이프존 왼쪽 위에 맞춰 놓는다
-         (어느 방향으로 비틀어도 글자가 존재 가능 영역 밖으로 새지 않는다) */
-      var rad = tilt * Math.PI/180, cs = Math.cos(rad), sn = Math.sin(rad);
-      var bw = Math.max(1, L.maxW), bh = Math.max(1, L.bottom - L.top);
-      var xs = [0, bw*cs, -bh*sn, bw*cs - bh*sn];
-      var ys = [0, bw*sn, bh*cs, bw*sn + bh*cs];
-      var minX = Math.min.apply(null, xs), minY = Math.min.apply(null, ys);
-      ctx.translate(sr.x0 - minX, sr.y0 - minY + min*.012);
-      ctx.rotate(rad);
-      ctx.translate(0, -L.top);
-    }
-    if (st.panel){
-      var pad = min*.030;
-      var px = sr.x0 - pad*.9, py = Math.max(sr.y0 - pad*.5, L.top - pad);
-      var pw = sr.w + pad*.9, ph = (L.bottom - py) + pad;
+    ctx.translate(L.offsetX || 0, L.offsetY || 0);
+    if (st.panel && L.box){
+      var pad = min*.030, b = L.box;
+      var pw = (b.maxX - b.minX) + pad*1.8, ph = (b.maxY - b.minY) + pad*1.4;
+      var px = b.minX - pad*.9, py = b.minY - pad*.7;
       ctx.save();
       ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = min*.03; ctx.shadowOffsetY = min*.008;
       ctx.fillStyle = "rgba(255,255,255,.945)";
@@ -1049,27 +1661,34 @@
       ctx.strokeStyle = "rgba(17,24,39,.10)"; ctx.lineWidth = Math.max(2, min*.003);
       rr(ctx, px, py, pw, ph, min*.026); ctx.stroke();
     }
-    L.items.forEach(function(it){
-      if (it.k === "kicker") drawLines(it.b, sr.x0, it.y, st.kicker, "left");
-      else if (it.k === "title"){
-        if (st.titleBand){
-          setFont(it.b.size, 900);
-          var tw = 0;
-          it.b.lines.forEach(function(l){ tw = Math.max(tw, ctx.measureText(l).width); });
-          var padT = it.b.size*.24;
-          ctx.fillStyle = "rgba(0,0,0,.82)";
-          ctx.fillRect(sr.x0 - padT, it.y - padT*.55, tw + padT*2, it.b.lines.length*it.b.size*it.b.lh + padT*1.1);
+    ["title", "body", "price"].forEach(function(kind){
+      var g = L.groups[kind];
+      if (!g) return;
+      var cfg = cfgOf(kind);
+      var c = g.center;
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      if (cfg.skew) ctx.transform(1, 0, Math.tan(clampNum(cfg.skew, -25, 25) * Math.PI/180), 1, 0, 0);
+      if (cfg.tilt) ctx.rotate(clampNum(cfg.tilt, -20, 20) * Math.PI/180);
+      ctx.translate(-c.x, -c.y);
+      L.items.forEach(function(it){
+        var k = ITEM_KIND[it.k] || "body";
+        if (k !== kind) return;
+        if (it.k === "kicker") drawWarpBlockText(it.b, sr.x0, it.y, st.kicker, "body");
+        else if (it.k === "title"){
+          if (st.titleBand) drawTitleBand(it.b, sr.x0, it.y);
+          drawWarpBlockText(it.b, sr.x0, it.y, st.title, "title");
         }
-        drawLines(it.b, sr.x0, it.y, st.title, "left");
-      }
-      else if (it.k === "title2") drawLines(it.b, sr.x0, it.y, st.title2, "left");
-      else if (it.k === "rule"){
-        ctx.fillStyle = st.rule;
-        ctx.fillRect(sr.x0, it.y, it.w, Math.max(3, min*.005));
-      }
-      else if (it.k === "hook" || it.k === "desc") drawLines(it.b, sr.x0, it.y, st.body, "left");
-      else if (it.k === "price") drawPriceItem(it, sr.x0);
-      else if (it.k === "closing") drawLines(it.b, sr.x0, it.y, st.closing, "left");
+        else if (it.k === "title2") drawWarpBlockText(it.b, sr.x0, it.y, st.title2, "title");
+        else if (it.k === "rule"){
+          ctx.fillStyle = st.rule;
+          ctx.fillRect(sr.x0, it.y, it.w, Math.max(3, min*.005));
+        }
+        else if (it.k === "hook" || it.k === "desc") drawWarpBlockText(it.b, sr.x0, it.y, st.body, "body");
+        else if (it.k === "price") drawPriceItem(it, sr.x0);
+        else if (it.k === "closing") drawWarpBlockText(it.b, sr.x0, it.y, st.closing, "body");
+      });
+      ctx.restore();
     });
     ctx.restore();
   }
@@ -1123,7 +1742,7 @@
     drawPhoto(p == null ? 1 : p);
     drawVeil();
     var sr = safeRect();
-    drawSceneLayout(layoutFitted(state.scene, sr), sr);
+    drawSceneLayout(currentLayout(), sr);
     if (opts.guides) drawGuides();
     ctx.restore();
   }
@@ -1156,11 +1775,13 @@
       anim.t = totalSec();
       drawAt(anim.t);
       anim.running = false;
+      stopAudioNow();
       if (anim.recording) finishRecording();
       else setPlayUI(false);
       return;
     }
     drawAt(anim.t);
+    updateDuck();
     anim.raf = requestAnimationFrame(frame);
   }
   function startPlay(){
@@ -1169,17 +1790,20 @@
     if (anim.t >= totalSec() - 0.001) anim.t = 0;
     anim.running = true; anim.last = 0;
     setPlayUI(true);
+    startAudioAt(anim.t);
     anim.raf = requestAnimationFrame(frame);
   }
   function pausePlay(){
     anim.running = false;
     cancelAnimationFrame(anim.raf);
+    stopAudioNow();
     setPlayUI(false);
     render(1, { guides:state.safe });
   }
   function stopPlay(){
     anim.running = false;
     cancelAnimationFrame(anim.raf);
+    stopAudioNow();
     setPlayUI(false);
   }
   function setPlayUI(playing){
@@ -1199,21 +1823,258 @@
     render(1, { guides: state.safe });
   }
 
+  /* ══════════════════════════════════════════════════════════
+     3-b. 소리 — 성우·BGM 믹싱 (v2.3, Web Audio)
+     그래프: 성우→voiceGain→┐                        ┌→ recDest (녹화 트랙, 항상)
+                          ├→mix→fade→out┤
+            BGM→bgmGain→duck→┘             └→ monitorGain→스피커 (미리보기만)
+     → 그래서 미리보기 소리를 꺼도 녹화 트랙에는 소리가 그대로 들어간다.
+     ══════════════════════════════════════════════════════════ */
+  var AU = {
+    ctx:null, mix:null, fade:null, out:null, monitor:null, recDest:null,
+    voiceGain:null, bgmGain:null, duck:null, analyser:null, anaBuf:null, anaSink:null,
+    voiceBuf:null, bgmBuf:null, voiceName:"", bgmName:"",
+    voiceSrc:null, bgmSrc:null, playing:false, ducked:false,
+    set:{ voiceVol:100, bgmVol:35, loop:true, duck:true, fade:true, monitor:true }
+  };
+
+  function audioSupported(){ return !!(window.AudioContext || window.webkitAudioContext); }
+
+  function ensureAudio(){
+    if (AU.ctx) return AU.ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    var c;
+    try { c = new AC(); } catch (e){ return null; }
+    AU.ctx = c;
+    AU.mix = c.createGain();
+    AU.fade = c.createGain();
+    AU.out = c.createGain();
+    AU.monitor = c.createGain();
+    AU.voiceGain = c.createGain();
+    AU.bgmGain = c.createGain();
+    AU.duck = c.createGain();
+    AU.analyser = c.createAnalyser();
+    AU.analyser.fftSize = 1024;
+    AU.anaBuf = new Float32Array(AU.analyser.fftSize);
+    AU.anaSink = c.createGain();
+    AU.anaSink.gain.value = 0;
+    AU.voiceGain.connect(AU.mix);
+    AU.voiceGain.connect(AU.analyser);
+    AU.analyser.connect(AU.anaSink);
+    AU.anaSink.connect(c.destination);
+    AU.bgmGain.connect(AU.duck);
+    AU.duck.connect(AU.mix);
+    AU.mix.connect(AU.fade);
+    AU.fade.connect(AU.out);
+    AU.recDest = c.createMediaStreamDestination();
+    AU.out.connect(AU.recDest);
+    AU.out.connect(AU.monitor);
+    AU.monitor.connect(c.destination);
+    applyAudioSet();
+    return c;
+  }
+
+  function gainTo(node, v){
+    if (!AU.ctx || !node) return;
+    try { node.gain.setTargetAtTime(v, AU.ctx.currentTime, 0.04); }
+    catch (e){ node.gain.value = v; }
+  }
+
+  function applyAudioSet(){
+    if (!AU.ctx) return;
+    gainTo(AU.voiceGain, AU.set.voiceVol / 100);
+    gainTo(AU.bgmGain, AU.set.bgmVol / 100);
+    gainTo(AU.monitor, AU.set.monitor ? 1 : 0);
+    if (!AU.set.duck) gainTo(AU.duck, 1);
+  }
+
+  function fmtSec(sec){
+    if (!isFinite(sec)) return "0초";
+    if (sec < 60) return sec.toFixed(1) + "초";
+    var m = Math.floor(sec / 60), s = sec - m * 60;
+    return m + "분 " + (s < 10 ? "0" : "") + s.toFixed(1) + "초";
+  }
+
+  function syncAudioUI(){
+    var vm = $("#voiceMeta"), bm = $("#bgmMeta");
+    vm.textContent = AU.voiceBuf ? (AU.voiceName + " · " + fmtSec(AU.voiceBuf.duration)) : "파일 없음";
+    vm.classList.toggle("has", !!AU.voiceBuf);
+    bm.textContent = AU.bgmBuf ? (AU.bgmName + " · " + fmtSec(AU.bgmBuf.duration)) : "파일 없음";
+    bm.classList.toggle("has", !!AU.bgmBuf);
+    vm.title = AU.voiceBuf ? AU.voiceName : "";
+    bm.title = AU.bgmBuf ? AU.bgmName : "";
+    $("#voiceClear").hidden = !AU.voiceBuf;
+    $("#bgmClear").hidden = !AU.bgmBuf;
+    $("#audioMeta").textContent = (AU.voiceBuf || AU.bgmBuf) ? "소리 있음" : "소리 없음";
+    if (typeof initFormat === "function" && $("#fmtBadge")) initFormat();
+    var st = $("#audioStatus");
+    if (!AU.voiceBuf && !AU.bgmBuf){
+      st.innerHTML = "소리는 <b>이 기기 안에서</b> 섞입니다 — 서버로 올라가지 않습니다.";
+    } else {
+      var bits = [];
+      if (AU.voiceBuf) bits.push("성우 " + fmtSec(AU.voiceBuf.duration));
+      if (AU.bgmBuf) bits.push("BGM " + fmtSec(AU.bgmBuf.duration));
+      st.textContent = "준비됨 — " + bits.join(" · ") + ". 미리보기 소리는 " + (AU.set.monitor ? "켜짐" : "꺼짐(저장 영상에는 들어감)") + ".";
+    }
+  }
+
+  function setAudioBuffer(slot, buf, name){
+    if (slot === "voice"){ AU.voiceBuf = buf; AU.voiceName = name; }
+    else { AU.bgmBuf = buf; AU.bgmName = name; }
+    syncAudioUI();
+    toast((slot === "voice" ? "성우 음성" : "배경음악") + " — " + name + " (" + fmtSec(buf.duration) + ")");
+  }
+
+  function loadAudioFile(file, slot){
+    if (!file) return;
+    var ctx = ensureAudio();
+    if (!ctx){ toast("이 브라우저는 소리 기능을 지원하지 않습니다. 크롬·엣지·사파리 최신 버전에서 열어 주세요."); return; }
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        ctx.decodeAudioData(reader.result, function(buf){
+          if (!buf || !buf.length){ toast("빈 소리 파일입니다."); return; }
+          setAudioBuffer(slot, buf, file.name.replace(/\.[a-z0-9]+$/i, ""));
+        }, function(){ toast("이 소리 파일은 읽지 못했습니다. MP3나 WAV로 다시 시도해 주세요."); });
+      } catch (e){ toast("소리를 읽지 못했습니다: " + e.message); }
+    };
+    reader.onerror = function(){ toast("파일을 읽지 못했습니다."); };
+    reader.readAsArrayBuffer(file);
+  }
+
+  /* 파일 없이 확인하는 테스트 톤 — 성우는 말소리 느낌의 4초 톤, BGM은 8초 잔잔한 화음 */
+  function makeTestTone(slot){
+    var ctx = ensureAudio();
+    if (!ctx){ toast("이 브라우저는 소리 기능을 지원하지 않습니다."); return; }
+    var sr = ctx.sampleRate;
+    var dur = slot === "voice" ? Math.max(2, Math.min(5, totalSec() - 1)) : 8;
+    var len = Math.floor(sr * dur);
+    var buf = ctx.createBuffer(2, len, sr);
+    var i, t, s, ch, d;
+    for (i = 0; i < len; i++){
+      t = i / sr;
+      if (slot === "voice"){
+        var ph = t % 1.6;
+        var env = ph < 1.15 ? Math.min(1, ph * 14) * Math.min(1, (1.15 - ph) * 9) : 0;
+        var f = 392 * (1 + 0.012 * Math.sin(2 * Math.PI * 5.2 * t));
+        s = Math.sin(2 * Math.PI * f * t) * 0.5
+          + Math.sin(2 * Math.PI * f * 2 * t) * 0.17
+          + Math.sin(2 * Math.PI * f * 3 * t) * 0.07;
+        s = s * env * 0.62;
+      } else {
+        var fr = [196, 246.94, 293.66, 392];
+        s = 0;
+        for (var k = 0; k < fr.length; k++) s += Math.sin(2 * Math.PI * fr[k] * t) / fr.length;
+        s = s * (0.72 + 0.28 * Math.sin(2 * Math.PI * 0.22 * t)) * 0.3;
+      }
+      for (ch = 0; ch < 2; ch++){
+        d = buf.getChannelData(ch);
+        d[i] = ch === 1 ? s * 0.94 : s;
+      }
+    }
+    setAudioBuffer(slot, buf, slot === "voice" ? "테스트 톤(성우)" : "테스트 톤(BGM)");
+  }
+
+  function stopAudioNow(){
+    if (AU.voiceSrc){ try { AU.voiceSrc.stop(); } catch (e) {} try { AU.voiceSrc.disconnect(); } catch (e) {} AU.voiceSrc = null; }
+    if (AU.bgmSrc){ try { AU.bgmSrc.stop(); } catch (e) {} try { AU.bgmSrc.disconnect(); } catch (e) {} AU.bgmSrc = null; }
+    AU.playing = false;
+    AU.ducked = false;
+  }
+
+  function startAudioAt(t0){
+    if (!audioSupported() || (!AU.voiceBuf && !AU.bgmBuf)){ AU.playing = false; return; }
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    if (ctx.state === "suspended"){ try { ctx.resume(); } catch (e) {} }
+    stopAudioNow();
+    var T = totalSec();
+    var at = ctx.currentTime + 0.04;
+    if (AU.voiceBuf && t0 < AU.voiceBuf.duration - 0.04){
+      var vs = ctx.createBufferSource();
+      vs.buffer = AU.voiceBuf;
+      vs.connect(AU.voiceGain);
+      try { vs.start(at, t0); AU.voiceSrc = vs; } catch (e) {}
+    }
+    if (AU.bgmBuf){
+      var bs = ctx.createBufferSource();
+      bs.buffer = AU.bgmBuf;
+      bs.loop = AU.set.loop && AU.bgmBuf.duration > 0.3;
+      bs.connect(AU.bgmGain);
+      var off = bs.loop ? (t0 % AU.bgmBuf.duration) : t0;
+      if (off < AU.bgmBuf.duration - 0.02){
+        try { bs.start(at, off); AU.bgmSrc = bs; } catch (e) {}
+      }
+    }
+    try {
+      AU.fade.gain.cancelScheduledValues(ctx.currentTime);
+      AU.fade.gain.setValueAtTime(1, ctx.currentTime);
+      if (AU.set.fade && T - t0 > 0.15){
+        var fadeStart = ctx.currentTime + Math.max(0, T - 1 - t0);
+        AU.fade.gain.setValueAtTime(1, fadeStart);
+        AU.fade.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + (T - t0));
+      }
+    } catch (e) {}
+    AU.duck.gain.cancelScheduledValues(ctx.currentTime);
+    AU.duck.gain.setValueAtTime(1, ctx.currentTime);
+    AU.playing = true;
+  }
+
+  /* 성우 소리를 실제로 재어(RMS) 나올 때만 BGM을 35%로 낮춘다 */
+  function updateDuck(){
+    if (!AU.ctx || !AU.playing) return;
+    if (!AU.set.duck){ if (AU.ducked){ gainTo(AU.duck, 1); AU.ducked = false; } return; }
+    var rms = 0;
+    try {
+      AU.analyser.getFloatTimeDomainData(AU.anaBuf);
+      var b = AU.anaBuf, sum = 0;
+      for (var i = 0; i < b.length; i++) sum += b[i] * b[i];
+      rms = Math.sqrt(sum / b.length);
+    } catch (e) { return; }
+    var ducked = rms > 0.012;
+    if (ducked !== AU.ducked){ AU.ducked = ducked; gainTo(AU.duck, ducked ? 0.35 : 1); }
+  }
+
+  function audioInfo(){
+    return {
+      supported: audioSupported(),
+      hasVoice: !!AU.voiceBuf, hasBgm: !!AU.bgmBuf,
+      voiceName: AU.voiceName, bgmName: AU.bgmName,
+      voiceDur: AU.voiceBuf ? +AU.voiceBuf.duration.toFixed(2) : 0,
+      bgmDur: AU.bgmBuf ? +AU.bgmBuf.duration.toFixed(2) : 0,
+      set: { voiceVol:AU.set.voiceVol, bgmVol:AU.set.bgmVol, loop:AU.set.loop, duck:AU.set.duck, fade:AU.set.fade, monitor:AU.set.monitor },
+      ctxState: AU.ctx ? AU.ctx.state : "none",
+      playing: AU.playing, ducked: AU.ducked,
+      voiceActive: !!AU.voiceSrc, bgmActive: !!AU.bgmSrc,
+      time: typeof anim !== "undefined" ? +anim.t.toFixed(2) : 0,
+      gains: AU.ctx ? { voice:+AU.voiceGain.gain.value.toFixed(3), bgm:+AU.bgmGain.gain.value.toFixed(3), duck:+AU.duck.gain.value.toFixed(3), fade:+AU.fade.gain.value.toFixed(3), monitor:+AU.monitor.gain.value.toFixed(3) } : null,
+      recAudioTracks: AU.recDest ? AU.recDest.stream.getAudioTracks().length : 0
+    };
+  }
+
   /* ── 영상 저장 ── */
   var MP4_LIST = ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4;codecs=h264", "video/mp4"];
+  /* 소리가 있을 때 MP4를 쓰려면 AAC(mp4a)까지 돼야 한다 — 아니면 WebM(opus) */
+  var MP4_AV_LIST = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2"];
+  var WEBM_AV_LIST = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm;codecs=opus", "video/webm"];
   var WEBM_LIST = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
-  function pickVideoMime(){
+  function supports(m){ try { return !!(window.MediaRecorder && MediaRecorder.isTypeSupported(m)); } catch (e){ return false; } }
+  function pickVideoMime(withAudio){
     if (typeof window.MediaRecorder === "undefined") return "";
-    var i;
-    for (i = 0; i < MP4_LIST.length; i++){
-      try { if (MediaRecorder.isTypeSupported(MP4_LIST[i])) return MP4_LIST[i]; } catch (e) {}
+    var i, list = withAudio ? MP4_AV_LIST : WEBM_LIST;
+    if (withAudio){
+      for (i = 0; i < MP4_AV_LIST.length; i++){ if (supports(MP4_AV_LIST[i])) return MP4_AV_LIST[i]; }
+      for (i = 0; i < WEBM_AV_LIST.length; i++){ if (supports(WEBM_AV_LIST[i])) return WEBM_AV_LIST[i]; }
+      for (i = 0; i < MP4_LIST.length; i++){ if (supports(MP4_LIST[i])) return MP4_LIST[i]; }
+      return "";
     }
-    for (i = 0; i < WEBM_LIST.length; i++){
-      try { if (MediaRecorder.isTypeSupported(WEBM_LIST[i])) return WEBM_LIST[i]; } catch (e) {}
-    }
+    for (i = 0; i < MP4_LIST.length; i++){ if (supports(MP4_LIST[i])) return MP4_LIST[i]; }
+    for (i = 0; i < list.length; i++){ if (supports(list[i])) return list[i]; }
     return "";
   }
   function isMp4(m){ return /^video\/mp4/i.test(m || ""); }
+  function hasAac(m){ return /mp4a/i.test(m || ""); }
   function extOf(m){ return isMp4(m) ? "mp4" : "webm"; }
   function stamp(){
     var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
@@ -1258,7 +2119,8 @@
   function saveVideo(){
     if (rec.active) return;
     if (!needChecklist()) return;
-    var mime = pickVideoMime();
+    var withAudio = !!(AU.voiceBuf || AU.bgmBuf);
+    var mime = pickVideoMime(withAudio);
     if (!mime){
       toast("이 브라우저는 영상 녹화를 지원하지 않습니다. 크롬·엣지·사파리 최신 버전에서 열어 주세요.");
       return;
@@ -1270,19 +2132,34 @@
     rec.mime = mime;
     rec.chunks = [];
     rec.active = true;
-    try { rec.stream = stage.captureStream(30); }
+    rec.hasAudio = withAudio;
+    /* 사용자 클릭 안에서 AudioContext를 먼저 깨워 둔다(자동재생 정책) */
+    var actx = ensureAudio();
+    if (actx && actx.state === "suspended"){ try { actx.resume(); } catch (e) {} }
+    try {
+      var vstream = stage.captureStream(30);
+      var tracks = vstream.getVideoTracks().slice();
+      /* 소리를 올렸을 때만 오디오 트랙을 붙인다 — 소리 없으면 예전처럼 무음 영상 */
+      if (withAudio && actx && AU.recDest){
+        var ats = AU.recDest.stream.getAudioTracks();
+        for (var ti = 0; ti < ats.length; ti++) tracks.push(ats[ti]);
+      }
+      rec.videoStream = vstream;
+      rec.stream = new MediaStream(tracks);   /* 비디오 (+ 믹싱된 오디오) */
+    }
     catch (e){
       rec.active = false;
       toast("화면 녹화를 시작하지 못했습니다: " + e.message);
       return;
     }
     try {
-      rec.media = new MediaRecorder(rec.stream, { mimeType: mime, videoBitsPerSecond: 8000000 });
+      rec.media = new MediaRecorder(rec.stream, { mimeType: mime, videoBitsPerSecond: 8000000, audioBitsPerSecond: 128000 });
     } catch (e){
       /* mp4 가 거부되면 webm 으로 한 번 더 */
       var alt = "";
-      for (var i = 0; i < WEBM_LIST.length; i++){
-        try { if (MediaRecorder.isTypeSupported(WEBM_LIST[i])){ alt = WEBM_LIST[i]; break; } } catch (e2) {}
+      var fallback = withAudio ? WEBM_AV_LIST : WEBM_LIST;
+      for (var i = 0; i < fallback.length; i++){
+        try { if (MediaRecorder.isTypeSupported(fallback[i])){ alt = fallback[i]; break; } } catch (e2) {}
       }
       if (!alt){
         rec.active = false;
@@ -1290,7 +2167,7 @@
         return;
       }
       rec.mime = alt;
-      try { rec.media = new MediaRecorder(rec.stream, { mimeType: alt, videoBitsPerSecond: 8000000 }); }
+      try { rec.media = new MediaRecorder(rec.stream, { mimeType: alt, videoBitsPerSecond: 8000000, audioBitsPerSecond: 128000 }); }
       catch (e3){
         rec.active = false;
         toast("녹화를 시작하지 못했습니다: " + e3.message);
@@ -1311,7 +2188,7 @@
         var note = isMp4(m)
           ? "MP4 (이 브라우저가 MP4 녹화를 지원합니다)"
           : "WebM (이 브라우저가 MP4 녹화를 지원하지 않아 WebM으로 저장했습니다)";
-        showSaved("<b>영상 저장 완료</b> — " + name + "<br>형식 " + note + "<br>크기 " + fmtMB(blob.size) + " · 길이 " + totalSec() + "초 · " + RATIOS[state.ratio].label + " " + RATIOS[state.ratio].w + "×" + RATIOS[state.ratio].h + "<br><span style='color:#9AAAC6'>내려받기 폴더에서 확인하세요. 위 형식은 이 브라우저가 실제로 만든 파일 형식입니다.</span>");
+        showSaved("<b>영상 저장 완료</b> — " + name + "<br>형식 " + note + "<br>크기 " + fmtMB(blob.size) + " · 길이 " + totalSec() + "초 · " + RATIOS[state.ratio].label + " " + RATIOS[state.ratio].w + "×" + RATIOS[state.ratio].h + "<br>소리 " + (rec.hasAudio ? "포함 — 올린 성우·배경음악이 섞여 들어갔습니다" : "없음 — 4단계에서 성우·배경음악을 올리면 들어갑니다") + "<br><span style='color:#9AAAC6'>내려받기 폴더에서 확인하세요. 위 형식은 이 브라우저가 실제로 만든 파일 형식입니다.</span>");
         toast("영상 저장 완료 — " + ext.toUpperCase() + " · " + fmtMB(blob.size));
       }
       finishCleanup();
@@ -1332,10 +2209,12 @@
       finishCleanup();
       return;
     }
-    /* 첫 프레임이 잡힌 뒤 애니메이션 시작 */
+    /* 첫 프레임이 잡힌 뒤 애니메이션·소리 시작 */
     setTimeout(function(){
       if (!rec.active) return;
       anim.running = true;
+      anim.last = 0;
+      startAudioAt(0);
       anim.raf = requestAnimationFrame(frame);
       /* 안전장치: 3배 이상 길어지면 강제 종료 */
       rec.timer = setTimeout(function(){ if (rec.active && rec.media && rec.media.state !== "inactive") finishRecording(); }, (totalSec() + 8) * 1000);
@@ -1350,11 +2229,15 @@
     anim.recording = false;
     anim.running = false;
     cancelAnimationFrame(anim.raf);
+    stopAudioNow();
     if (rec.timer){ clearTimeout(rec.timer); rec.timer = null; }
-    if (rec.stream && rec.stream.getTracks){
-      rec.stream.getTracks().forEach(function(t){ try { t.stop(); } catch (e) {} });
+    /* 캡처 스트림의 비디오 트랙만 멈춘다 — 오디오 트랙(recDest)은 다음 녹화에도 쓴다 */
+    if (rec.videoStream && rec.videoStream.getTracks){
+      rec.videoStream.getTracks().forEach(function(t){ try { t.stop(); } catch (e) {} });
+    } else if (rec.stream && rec.stream.getVideoTracks){
+      rec.stream.getVideoTracks().forEach(function(t){ try { t.stop(); } catch (e) {} });
     }
-    rec.media = null; rec.stream = null; rec.active = false;
+    rec.media = null; rec.stream = null; rec.videoStream = null; rec.active = false;
     $("#recFlag").classList.remove("on");
     $("#saveVideo").disabled = false;
     $("#savePoster").disabled = false;
@@ -1473,22 +2356,116 @@
     });
   });
 
-  $("#textScale").addEventListener("input", function(){
-    state.textScale = Number(this.value) / 100;
-    $("#textScaleOut").textContent = this.value + "%";
-    if (!anim.running && !rec.active) renderIdle();
+  /* ── 글자 모양 9종 · 대상별 조절 (v2.2) ── */
+  function drawShapePreview(cv, shape, on){
+    var g = cv.getContext("2d");
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, cv.width, cv.height);
+    var size = 28;
+    var L = textChars("가나다", size, 800, g);
+    var x0 = (cv.width - L.total) / 2;
+    drawWarpLine(g, L, x0, (cv.height - size) / 2, size, 800,
+      on ? "#FFFFFF" : "#A8BAD8",
+      { shape:shape, strength:100, size:100, stretch:100, tilt:0, skew:0 });
+  }
+  function buildShapeButtons(){
+    var host = $("#shapeSeg");
+    if (!host || host.getAttribute("data-built") === "1") return;
+    SHAPES.forEach(function(sp){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-shape", sp[0]);
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", sp[1] + " 모양");
+      var cv = document.createElement("canvas");
+      cv.width = 232; cv.height = 64;
+      cv.setAttribute("aria-hidden", "true");
+      var lbl = document.createElement("span");
+      lbl.textContent = sp[1];
+      b.appendChild(cv);
+      b.appendChild(lbl);
+      b.addEventListener("click", function(){
+        var c = cfgOf(state.target);
+        c.shape = sp[0];
+        syncCfgUI();
+        invalidateLayout();
+        toast(TARGET_NAME[state.target] + " 글자 모양 — " + sp[1]);
+      });
+      host.appendChild(b);
+    });
+    host.setAttribute("data-built", "1");
+  }
+  function syncCfgUI(){
+    var c = cfgOf(state.target);
+    $all("#targetSeg button").forEach(function(b){
+      var on = b.getAttribute("data-target") === state.target;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $all("#shapeSeg button").forEach(function(b){
+      var on = b.getAttribute("data-shape") === c.shape;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      var cv = b.querySelector("canvas");
+      if (cv) drawShapePreview(cv, b.getAttribute("data-shape"), on);
+    });
+    $("#shapeName").textContent = SHAPE_NAME[c.shape] || "직선";
+    $("#shapeTargetName").textContent = TARGET_NAME[state.target];
+    $("#cfgStrength").value = String(c.strength);
+    $("#cfgStrengthOut").textContent = Math.round(c.strength) + "%";
+    $("#cfgSize").value = String(c.size);
+    $("#cfgSizeOut").textContent = Math.round(c.size) + "%";
+    $("#cfgStretch").value = String(c.stretch);
+    $("#cfgStretchOut").textContent = Math.round(c.stretch) + "%";
+    $("#cfgTilt").value = String(c.tilt);
+    $("#cfgTiltOut").textContent = (c.tilt > 0 ? "+" : "") + Math.round(c.tilt) + "°";
+    $("#cfgSkew").value = String(c.skew);
+    $("#cfgSkewOut").textContent = (c.skew > 0 ? "+" : "") + Math.round(c.skew) + "°";
+  }
+  function bindCfgSlider(id, outId, key, fmt){
+    $("#" + id).addEventListener("input", function(){
+      var c = cfgOf(state.target);
+      c[key] = Number(this.value);
+      $("#" + outId).textContent = fmt(c[key]);
+      invalidateLayout();
+    });
+  }
+  bindCfgSlider("cfgStrength", "cfgStrengthOut", "strength", function(v){ return Math.round(v) + "%"; });
+  bindCfgSlider("cfgSize", "cfgSizeOut", "size", function(v){ return Math.round(v) + "%"; });
+  bindCfgSlider("cfgStretch", "cfgStretchOut", "stretch", function(v){ return Math.round(v) + "%"; });
+  bindCfgSlider("cfgTilt", "cfgTiltOut", "tilt", function(v){ return (v > 0 ? "+" : "") + Math.round(v) + "°"; });
+  bindCfgSlider("cfgSkew", "cfgSkewOut", "skew", function(v){ return (v > 0 ? "+" : "") + Math.round(v) + "°"; });
+
+  $all("#targetSeg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.target = b.getAttribute("data-target");
+      syncCfgUI();
+      if (state.target === "price" && state.scene !== 2){
+        stopPlay();
+        state.scene = 2;
+        anim.t = state.dur * 2;
+        syncSceneUI();
+        render(1, { guides:state.safe });
+        toast("가격 배지는 3장면에 있어요 — 3장면으로 옮겨 보여 드립니다.");
+      } else {
+        invalidateLayout();
+      }
+    });
   });
-  $("#textTilt").addEventListener("input", function(){
-    state.textTilt = Number(this.value);
-    $("#textTiltOut").textContent = (state.textTilt > 0 ? "+" : "") + this.value + "°";
-    if (!anim.running && !rec.active) renderIdle();
+  $("#cfgResetBtn").addEventListener("click", function(){
+    state.cfg[state.target] = cfgDefault(state.target);
+    syncCfgUI();
+    invalidateLayout();
+    toast(TARGET_NAME[state.target] + " 설정을 처음 값으로 돌렸습니다.");
   });
-  $("#textResetBtn").addEventListener("click", function(){
-    state.textScale = 1; state.textTilt = 0;
-    $("#textScale").value = "100"; $("#textScaleOut").textContent = "100%";
-    $("#textTilt").value = "0"; $("#textTiltOut").textContent = "0°";
-    renderIdle();
+  $("#cfgResetAllBtn").addEventListener("click", function(){
+    ["title", "body", "price"].forEach(function(k){ state.cfg[k] = cfgDefault(k); });
+    syncCfgUI();
+    invalidateLayout();
+    toast("제목·장면 글자·가격 배지를 모두 처음 값으로 돌렸습니다.");
   });
+  buildShapeButtons();
+  syncCfgUI();
 
   bindText("topic", "topic");
   bindText("title", "title");
@@ -1597,6 +2574,56 @@
   });
   $("#promptBox").addEventListener("focus", function(){ this.select(); });
 
+  /* 소리 · 성우·BGM (v2.3) */
+  $("#voiceInput").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    loadAudioFile(f, "voice");
+    e.target.value = "";
+  });
+  $("#bgmInput").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    loadAudioFile(f, "bgm");
+    e.target.value = "";
+  });
+  $("#voiceTestBtn").addEventListener("click", function(){ makeTestTone("voice"); });
+  $("#bgmTestBtn").addEventListener("click", function(){ makeTestTone("bgm"); });
+  $("#voiceClear").addEventListener("click", function(){
+    AU.voiceBuf = null; AU.voiceName = ""; stopAudioNow(); syncAudioUI(); toast("성우 음성을 뺐습니다.");
+  });
+  $("#bgmClear").addEventListener("click", function(){
+    AU.bgmBuf = null; AU.bgmName = ""; stopAudioNow(); syncAudioUI(); toast("배경음악을 뺐습니다.");
+  });
+  $("#voiceVol").addEventListener("input", function(){
+    AU.set.voiceVol = Number(this.value);
+    $("#voiceVolOut").textContent = AU.set.voiceVol + "%";
+    gainTo(AU.voiceGain, AU.set.voiceVol / 100);
+  });
+  $("#bgmVol").addEventListener("input", function(){
+    AU.set.bgmVol = Number(this.value);
+    $("#bgmVolOut").textContent = AU.set.bgmVol + "%";
+    gainTo(AU.bgmGain, AU.set.bgmVol / 100);
+  });
+  $("#audLoop").addEventListener("change", function(){
+    AU.set.loop = this.checked;
+    if (AU.bgmSrc) AU.bgmSrc.loop = this.checked;
+    toast("배경음악 반복 " + (this.checked ? "켬" : "끔"));
+  });
+  $("#audDuck").addEventListener("change", function(){
+    AU.set.duck = this.checked;
+    if (!this.checked){ AU.ducked = false; gainTo(AU.duck, 1); }
+    toast("성우 나올 때 배경음악 줄이기 " + (this.checked ? "켬" : "끔"));
+  });
+  $("#audFade").addEventListener("change", function(){
+    AU.set.fade = this.checked;
+    toast("마지막 1초 페이드아웃 " + (this.checked ? "켬" : "끔"));
+  });
+  $("#audMonitor").addEventListener("change", function(){
+    AU.set.monitor = this.checked;
+    gainTo(AU.monitor, this.checked ? 1 : 0);
+    syncAudioUI();
+    toast(this.checked ? "미리보기 소리 켬 — 저장 영상에도 소리가 들어갑니다." : "미리보기 소리 끔 — 저장 영상에는 소리가 그대로 들어갑니다.");
+  });
+
   /* 재생 · 장면 */
   $("#playBtn").addEventListener("click", startPlay);
   $("#restartBtn").addEventListener("click", function(){
@@ -1642,8 +2669,10 @@
 
   /* 형식 안내 */
   function initFormat(){
-    var m = pickVideoMime();
+    var withAudio = !!(AU.voiceBuf || AU.bgmBuf);
+    var m = pickVideoMime(withAudio);
     var badge = $("#fmtBadge"), note = $("#fmtNote");
+    badge.classList.remove("webm");
     if (!m){
       badge.textContent = "지원 안 함";
       badge.classList.add("webm");
@@ -1651,12 +2680,16 @@
       return;
     }
     if (isMp4(m)){
-      badge.textContent = "MP4";
-      note.textContent = "이 브라우저는 MP4로 저장됩니다.";
+      badge.textContent = withAudio ? (hasAac(m) ? "MP4 · AAC" : "MP4") : "MP4";
+      note.textContent = withAudio
+        ? "이 브라우저는 소리까지 MP4(H.264+AAC)로 저장됩니다."
+        : "이 브라우저는 MP4로 저장됩니다.";
     } else {
-      badge.textContent = "WebM";
+      badge.textContent = withAudio ? "WebM · Opus" : "WebM";
       badge.classList.add("webm");
-      note.textContent = "이 브라우저는 MP4 녹화를 지원하지 않아 WebM(.webm)으로 저장됩니다. 유튜브·쇼츠에 그대로 올릴 수 있습니다.";
+      note.textContent = withAudio
+        ? "이 브라우저는 소리 있는 MP4(AAC)를 만들지 못해 WebM(.webm, Opus)으로 저장합니다. 유튜브·쇼츠에 그대로 올릴 수 있습니다."
+        : "이 브라우저는 MP4 녹화를 지원하지 않아 WebM(.webm)으로 저장됩니다. 유튜브·쇼츠에 그대로 올릴 수 있습니다.";
     }
   }
 
@@ -1667,6 +2700,7 @@
   syncTextInputs();
   syncRatioUI();
   syncImgUI();
+  syncAudioUI();
   initFormat();
   updateChkCount();
   syncSceneUI();
@@ -1675,12 +2709,30 @@
 
   /* 검증용 최소 공개 (읽기 전용 정보) */
   window.AK_TEMPLATE = {
-    version: "1.0",
+    version: "2.3",
     state: state,
     videoMime: pickVideoMime,
     totalSec: totalSec,
     renderIdle: renderIdle,
-    layout: function(){ return layoutFitted(state.scene, safeRect()); },
+    audio: audioInfo,
+    layout: function(){ return currentLayout(); },
+    textBox: function(){
+      var L = currentLayout();
+      var b = L.box;
+      return { box:b, safe:safeRect(), scale:+(L.scaleUsed || 1).toFixed(4),
+        offsetX:+(L.offsetX||0).toFixed(2), offsetY:+(L.offsetY||0).toFixed(2),
+        placed:{ minX:b.minX + (L.offsetX||0), maxX:b.maxX + (L.offsetX||0), minY:b.minY + (L.offsetY||0), maxY:b.maxY + (L.offsetY||0) } };
+    },
+    groupsBox: function(){
+      var L = currentLayout();
+      var o = {};
+      Object.keys(L.groups).forEach(function(k){
+        var b = L.groups[k].box;
+        o[k] = { minX:b.minX + (L.offsetX||0), maxX:b.maxX + (L.offsetX||0), minY:b.minY + (L.offsetY||0), maxY:b.maxY + (L.offsetY||0) };
+      });
+      return o;
+    },
+    shapeNames: function(){ var o = {}; SHAPES.forEach(function(s){ o[s[0]] = s[1]; }); return o; },
     probe: function(t, size, maxW, weight, lh, minSize){
       var b = measureBlock(t, maxW, 1200, size, weight||700, lh||1.32, minSize||24);
       return { font: ctx.font, width: ctx.measureText(t).width, size: b.size, lines: b.lines };
