@@ -381,6 +381,18 @@
     border:1.5px solid rgba(250,204,21,.65); background:rgba(250,204,21,.10);
     color:var(--gold); font-size:12.5px; font-weight:800; white-space:nowrap;
   }
+  /* AI 인식 옆·아래 — 지금은 설계안 안내만 된다는 솔직 표시 (v2.0-alpha) */
+  .ai-wrap{ display:flex; flex-direction:column; align-items:center; gap:2px; flex:0 0 auto; }
+  .ai-soon{
+    font-size:9.5px; font-weight:800; line-height:1.15; color:var(--muted);
+    white-space:nowrap; letter-spacing:-.02em;
+  }
+  @media (max-width:419px){
+    .ai-soon{ font-size:9px; }
+    /* AI 인식 아래 한 줄이 생겨도 비율 칩 3개가 다 보이게 — 좌우 여백만 조금 줄인다 */
+    .chip{ padding:0 9px; font-size:12.5px; }
+    .ratios{ gap:5px; }
+  }
 
   /* ───────── 하단 도구 ───────── */
   .tools{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:10px; }
@@ -676,6 +688,8 @@
 .ak-desig-btn[aria-checked="true"]{ border-color:#eab308; background:rgba(250,204,21,.24); box-shadow:inset 0 0 0 1px #eab308; }
 .ak-desig-btn:active{ transform:translateY(1px); }
 .ak-desig-desc{ margin:8px 0 0; font-size:11.5px; line-height:1.55; color:var(--ak-mut); word-break:keep-all; }
+.ak-webnote{ margin:7px 0 0; font-size:10.5px; font-weight:700; line-height:1.45; color:var(--ak-mut); word-break:keep-all; }
+.ak-webnote b{ color:var(--ak-gold); font-weight:800; }
 button.ak-main{
   width:100%; min-height:50px; margin-top:10px; padding:10px 12px;
   border:0; border-radius:12px; background:var(--royal, #1d4ed8); color:#fff;
@@ -852,7 +866,10 @@ body.ak-modal-open{ overflow:hidden; }
           <button class="chip" type="button" data-ratio="9:16">9:16 숏폼</button>
           <button class="chip" type="button" data-ratio="16:9">16:9 와이드</button>
         </div>
-        <button class="ai-btn" id="btnAI" type="button">🔍 AI 인식</button>
+        <div class="ai-wrap">
+          <button class="ai-btn" id="btnAI" type="button">🔍 AI 인식</button>
+          <span class="ai-soon" title="AI 글자 자동 인식(OCR)은 2단계에서 연결됩니다. 1단계는 글자를 직접 눌러 덧씌워 고칩니다">2단계에서 준비 중입니다</span>
+        </div>
       </div>
 
       <!-- 하단 도구 -->
@@ -899,9 +916,10 @@ body.ak-modal-open{ overflow:hidden; }
     </div>
     <p class="ak-desig-desc" id="akDesigDesc"></p>
         <button type="button" class="ak-main" data-ak-main>💾 내가 직접 제작 — PNG 저장</button>
+        <p class="ak-webnote">💻 웹에서는 <b>클립보드 복사만</b> 됩니다 · 실장님께 바로 전달되는 건 <b>피클 미니앱 안에서만</b> 됩니다</p>
       </section>
 
-      <p class="footnote">사진 위 <b>빈 곳을 톡</b> 누르면 글자 칸이 생기고, <b>글자를 톡</b> 누르면 그 자리에서 바로 고쳐집니다.<br>B.기획실 3차 · C.홍보실 실전 검수(P0 4건) · A.총괄실 P1 2건 · 굵은 글꼴 뭉개짐(P0 1건) 수정 · 굵은 제목 글꼴 내장 · <b>🌀 글자 비틀기(Warp)</b> · <b>v1.7</b> 지우개 Ctrl+Z 한 번 복구 · 저장 해상도 안내</p>
+      <p class="footnote">사진 위 <b>빈 곳을 톡</b> 누르면 새 글자 칸이 생기고, <b>새 글자를 덧씌워</b> 고칩니다(원래 글자는 그대로 두고 위에 올립니다).<br>B.기획실 3차 · C.홍보실 실전 검수(P0 4건) · A.총괄실 P1 2건 · 굵은 글꼴 뭉개짐(P0 1건) 수정 · 굵은 제목 글꼴 내장 · <b>🌀 글자 비틀기(Warp)</b> · <b>v1.7</b> 지우개 Ctrl+Z 한 번 복구 · 저장 해상도 안내</p>
     </div>
 
     <!-- 넓은 화면용 안내 -->
@@ -918,8 +936,8 @@ body.ak-modal-open{ overflow:hidden; }
         <p style="margin-top:8px"><b>PC:</b> Esc 입력 마치기 · 방향키 미세이동 · Ctrl+Z 되돌리기 · 사진을 끌어다 놓아도 됩니다.</p>
       </div>
       <div class="side-card">
-        <div class="h">2단계에서 붙습니다</div>
-        <p>🔍 AI 글자 자동 인식(OCR)과 배경 복원(인페인팅)은 <b>studio.korea24c.com</b> 서버를 열 때 연결됩니다. 버튼을 누르면 설계안을 보실 수 있습니다.</p>
+        <div class="h">2단계에서 준비 중입니다</div>
+        <p>🔍 AI 글자 자동 인식(OCR)과 배경 복원(인페인팅)은 <b>studio.korea24c.com</b> 서버를 열 때 연결됩니다. 1단계(지금)는 글자를 직접 눌러 덧씌워 고치는 방식이고, 버튼을 누르면 2단계 설계안을 보실 수 있습니다.</p>
       </div>
     </aside>
   </div>
@@ -2006,12 +2024,46 @@ body.ak-modal-open{ overflow:hidden; }
     var left = bx + bw / 2;
     left = clamp(left, barW / 2 + 4, wr.width - barW / 2 - 4);
 
-    /* 사진 위·아래에 검은 여백이 넉넉하면(가로 사진을 폰에서 볼 때) 툴바를 그쪽에 둔다 —
-       사진을 30% 가리던 문제 */
+    /* v2.0-alpha · 툴바가 사진을 가리지 않게 — 캔버스가 아니라 '사진이 실제로 그려진 영역'
+       (object-fit: contain 의 레터박스 제외)을 기준으로 위·아래·옆 빈 곳을 찾는다. */
     var canvasTopPx = r.top - wr.top;
+    var canvasBotPx = canvasTopPx + r.height;
+    var canvasLeftPx = r.left - wr.left;
+    var imgAR = (state.img && state.img.naturalHeight) ? (state.img.naturalWidth / state.img.naturalHeight) : (r.width / r.height);
+    var cAR = (r.height > 0) ? (r.width / r.height) : imgAR;
+    var drawnW = r.width, drawnH = r.height;
+    if (imgAR > cAR) { drawnH = r.width / imgAR; } else { drawnW = r.height * imgAR; }
+    var photoTop = canvasTopPx + (r.height - drawnH) / 2;
+    var photoBot = photoTop + drawnH;
+    var photoLeft = canvasLeftPx + (r.width - drawnW) / 2;
+    var photoRight = photoLeft + drawnW;
+
     var top = by - barH - 10;
-    if (by > canvasTopPx + r.height * 0.45 && canvasTopPx > barH + 8) {
-      top = canvasTopPx - barH - 6;
+    var aboveTop = photoTop - barH - 6;
+    var belowTop = photoBot + 6;
+    var aboveOK = aboveTop >= 4;
+    var belowOK = (belowTop + barH) <= (wr.height - 4);
+    var sideTop = clamp(by + bh / 2 - barH / 2, 4, wr.height - barH - 4);
+    var sideRightStart = photoRight + 8;
+    var sideSpaceR = wr.width - sideRightStart - 4;
+    var sideSpaceL = photoLeft - 8 - 4;
+    var placed = false;
+
+    if (Math.abs(photoTop - canvasTopPx) < 1 && Math.abs(photoBot - canvasBotPx) < 1) {
+      /* 사진이 캔버스를 꽉 채우면(레터박스 없음) 위·아래 대신 옆 빈 곳부터 */
+      if (sideSpaceL >= barW) { left = 4 + barW / 2; top = sideTop; placed = true; }
+      else if (sideSpaceR >= barW) { left = sideRightStart + barW / 2; top = sideTop; placed = true; }
+    }
+    if (!placed) {
+      if (top + barH > photoTop && top < photoBot) {
+        if (aboveOK) { top = aboveTop; }
+        else if (belowOK) { top = belowTop; }
+        else if (sideSpaceR >= barW) { left = sideRightStart + barW / 2; top = sideTop; }
+        else if (sideSpaceL >= barW) { left = 4 + barW / 2; top = sideTop; }
+        else if (by > photoTop + drawnH * 0.45) { top = Math.max(4, aboveTop); }
+        else { top = Math.min(wr.height - barH - 4, by + bh + 10); }
+      }
+      if (by > photoTop + drawnH * 0.45 && aboveOK) { top = aboveTop; }
     }
     if (top < 4) { top = Math.min(wr.height - barH - 4, by + bh + 10); }
     if (top < 4) { top = 4; }
@@ -3852,7 +3904,7 @@ window.AK_ORDER_CFG = {
     if (checked('chkSpeech')) {
       var sp = [];
       if (val($('inputSpeech1'))) { sp.push('왕눈이 "' + val($('inputSpeech1')) + '"'); }
-      if (val($('inputSpeech2'))) { sp.push('배추 "' + val($('inputSpeech2')) + '"'); }
+      if (val($('inputSpeech2'))) { sp.push('해남이 "' + val($('inputSpeech2')) + '"'); }
       if (val($('inputSpeech3'))) { sp.push('악바리 "' + val($('inputSpeech3')) + '"'); }
       must.push('말풍선' + (sp.length ? ' (' + sp.join(' / ') + ')' : ''));
     }

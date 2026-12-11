@@ -945,6 +945,8 @@
 .ak-desig-btn[aria-checked="true"]{ border-color:#eab308; background:rgba(250,204,21,.24); box-shadow:inset 0 0 0 1px #eab308; }
 .ak-desig-btn:active{ transform:translateY(1px); }
 .ak-desig-desc{ margin:8px 0 0; font-size:11.5px; line-height:1.55; color:var(--ak-mut); word-break:keep-all; }
+.ak-webnote{ margin:7px 0 0; font-size:10.5px; font-weight:700; line-height:1.45; color:var(--ak-mut); word-break:keep-all; }
+.ak-webnote b{ color:var(--ak-gold); font-weight:800; }
 button.ak-main{
   width:100%; min-height:50px; margin-top:10px; padding:10px 12px;
   border:0; border-radius:12px; background:var(--royal, #1d4ed8); color:#fff;
@@ -1275,7 +1277,7 @@ body.ak-modal-open{ overflow:hidden; }
       <span class="panel-title">5. 공통 필수 요소</span>
     </div>
     <label class="toggle-row">
-      <span>캐릭터 말풍선 노출 (왕눈이·배추·악바리)</span>
+      <span>캐릭터 말풍선 노출 (왕눈이·해남이·악바리)</span>
       <input type="checkbox" id="chkSpeech">
     </label>
     <div id="speechFields" style="margin-top:8px">
@@ -1284,7 +1286,7 @@ body.ak-modal-open{ overflow:hidden; }
         <input id="inputSpeech1" type="text" maxlength="20" placeholder="예: 우~와!">
       </div>
       <div class="field">
-        <label for="inputSpeech2">🥬 배추(해남이) 말풍선 글자</label>
+        <label for="inputSpeech2">🥬 해남이 말풍선 글자</label>
         <input id="inputSpeech2" type="text" maxlength="20" placeholder="예: 저게 뭐꼬?">
       </div>
       <div class="field">
@@ -1335,6 +1337,7 @@ body.ak-modal-open{ overflow:hidden; }
     </div>
     <p class="ak-desig-desc" id="akDesigDesc"></p>
     <button type="button" class="ak-main" data-ak-main>🖼️ 내가 직접 제작 — PNG 저장 (1280×720)</button>
+    <p class="ak-webnote">💻 웹에서는 <b>클립보드 복사만</b> 됩니다 · 실장님께 바로 전달되는 건 <b>피클 미니앱 안에서만</b> 됩니다</p>
   </section>
     </div>
 </main>
@@ -2120,7 +2123,7 @@ window.AK_ORDER_CFG = {
     if (checked('chkSpeech')) {
       var sp = [];
       if (val($('inputSpeech1'))) { sp.push('왕눈이 "' + val($('inputSpeech1')) + '"'); }
-      if (val($('inputSpeech2'))) { sp.push('배추 "' + val($('inputSpeech2')) + '"'); }
+      if (val($('inputSpeech2'))) { sp.push('해남이 "' + val($('inputSpeech2')) + '"'); }
       if (val($('inputSpeech3'))) { sp.push('악바리 "' + val($('inputSpeech3')) + '"'); }
       must.push('말풍선' + (sp.length ? ' (' + sp.join(' / ') + ')' : ''));
     }

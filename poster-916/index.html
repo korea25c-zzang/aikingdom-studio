@@ -89,6 +89,18 @@
     font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer;
   }
   .pin-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+  /* ── 세이프존 가이드 (v2.0-alpha · 2026-12-11) ─────────────────────
+     유튜브 쇼츠·인스타 릴스·네이버 클립 화면 UI가 가리는 상·하단을 점선으로 보여 준다.
+     가이드는 #posterBox 바깥 형제로 두어 저장 PNG 에는 절대 구워지지 않는다. */
+  .safe-guide { position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: 10px; overflow: hidden; }
+  .safe-guide .sg-band { position: absolute; left: 0; right: 0; }
+  .safe-guide .sg-top { top: 0; height: 10%; background: rgba(15,23,42,.34); border-bottom: 2px dashed #fde047; }
+  .safe-guide .sg-bot { bottom: 0; height: 20%; background: rgba(15,23,42,.34); border-top: 2px dashed #fde047; }
+  .safe-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin-top: 6px; width: 100%; }
+  .safe-bar .safe-note { flex: 1 1 180px; min-width: 0; text-align: left; font-size: 10px; font-weight: 700; line-height: 1.3; color: var(--muted); word-break: keep-all; }
+  .safe-bar .safe-note b { color: var(--gold); }
+  .pin-btn.safe-tog.on { background: rgba(250,204,21,.18); border-color: var(--gold); color: var(--gold); }
   .poster-bg-overlay {
     position: absolute; inset: 0; z-index: 1;
   }
@@ -540,6 +552,8 @@
 .ak-desig-btn[aria-checked="true"]{ border-color:#eab308; background:rgba(250,204,21,.24); box-shadow:inset 0 0 0 1px #eab308; }
 .ak-desig-btn:active{ transform:translateY(1px); }
 .ak-desig-desc{ margin:8px 0 0; font-size:11.5px; line-height:1.55; color:var(--ak-mut); word-break:keep-all; }
+.ak-webnote{ margin:7px 0 0; font-size:10.5px; font-weight:700; line-height:1.45; color:var(--ak-mut); word-break:keep-all; }
+.ak-webnote b{ color:var(--ak-gold); font-weight:800; }
 button.ak-main{
   width:100%; min-height:50px; margin-top:10px; padding:10px 12px;
   border:0; border-radius:12px; background:var(--royal, #1d4ed8); color:#fff;
@@ -692,6 +706,10 @@ body.ak-modal-open{ overflow:hidden; }
           <div id="bubbleLayer"></div>
           <div id="posterLayout" style="position:relative;height:100%;z-index:3;"></div>
         </div>
+        <div class="safe-guide" id="safeGuide" aria-hidden="true">
+          <div class="sg-band sg-top"></div>
+          <div class="sg-band sg-bot"></div>
+        </div>
       </div>
     </div>
     <div id="quickLockBar" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px;width:100%">
@@ -699,6 +717,10 @@ body.ak-modal-open{ overflow:hidden; }
       <button type="button" class="pin-btn" id="qLock2">🔓 2번 스티커</button>
       <button type="button" class="pin-btn" id="qLockTxt">🔓 글자</button>
       <button type="button" class="pin-btn" id="qLockBub">🔓 말풍선</button>
+    </div>
+    <div class="safe-bar" id="safeBar">
+      <button type="button" class="pin-btn safe-tog on" id="safeToggle" aria-pressed="true" title="점선 밖(상 10%·하 20%)은 유튜브 쇼츠·인스타 릴스·네이버 클립 화면 UI가 가립니다. 저장 PNG에는 선이 들어가지 않습니다.">📐 세이프존 가이드 ON</button>
+      <span class="safe-note">상 10%·하 20% UI 가림 — <b>이 선 밖은 잘릴 수 있습니다</b></span>
     </div>
   </section>
 
@@ -838,6 +860,7 @@ body.ak-modal-open{ overflow:hidden; }
     </div>
     <p class="ak-desig-desc" id="akDesigDesc"></p>
     <button type="button" class="ak-main" data-ak-main>🖼️ 내가 직접 제작 — PNG 저장 (1080×1920)</button>
+    <p class="ak-webnote">💻 웹에서는 <b>클립보드 복사만</b> 됩니다 · 실장님께 바로 전달되는 건 <b>피클 미니앱 안에서만</b> 됩니다</p>
   </section>
     </div>
 </div>
@@ -1525,6 +1548,29 @@ body.ak-modal-open{ overflow:hidden; }
     noteEl.addEventListener("input", () => localStorage.setItem("kdk_916_pipeNote", noteEl.value));
   }
 
+  /* ── 세이프존 가이드 토글 (v2.0-alpha) ──
+     켜면 1080×1920 미리보기 위에 상·하단 가림 점선이 뜨고, 끄면 사라진다.
+     선택 상태는 이 기기에 기억한다(localStorage: kdk_safezone_v1). */
+  const safeGuideEl = document.getElementById("safeGuide");
+  const safeToggleEl = document.getElementById("safeToggle");
+  let safeOn = true;
+  try { safeOn = localStorage.getItem("kdk_safezone_v1") !== "0"; } catch (e) {}
+  function applySafeZone() {
+    if (!safeGuideEl || !safeToggleEl) return;
+    safeGuideEl.style.display = safeOn ? "block" : "none";
+    safeToggleEl.classList.toggle("on", safeOn);
+    safeToggleEl.setAttribute("aria-pressed", safeOn ? "true" : "false");
+    safeToggleEl.textContent = safeOn ? "📐 세이프존 가이드 ON" : "📐 세이프존 가이드 OFF";
+  }
+  if (safeToggleEl) {
+    safeToggleEl.addEventListener("click", () => {
+      safeOn = !safeOn;
+      try { localStorage.setItem("kdk_safezone_v1", safeOn ? "1" : "0"); } catch (e) {}
+      applySafeZone();
+    });
+  }
+  applySafeZone();
+
   render();
 })();
 </script>
@@ -1681,7 +1727,7 @@ window.AK_ORDER_CFG = {
     if (checked('chkSpeech')) {
       var sp = [];
       if (val($('inputSpeech1'))) { sp.push('왕눈이 "' + val($('inputSpeech1')) + '"'); }
-      if (val($('inputSpeech2'))) { sp.push('배추 "' + val($('inputSpeech2')) + '"'); }
+      if (val($('inputSpeech2'))) { sp.push('해남이 "' + val($('inputSpeech2')) + '"'); }
       if (val($('inputSpeech3'))) { sp.push('악바리 "' + val($('inputSpeech3')) + '"'); }
       must.push('말풍선' + (sp.length ? ' (' + sp.join(' / ') + ')' : ''));
     }

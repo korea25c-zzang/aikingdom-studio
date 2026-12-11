@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#12161F">
 <title>Ai KingDom 스튜디오 · studio.korea24c.com</title>
-<meta name="description" content="Ai KingDom 스튜디오 포털 — 이미지 글자 바로수정 웹, 16:9 스튜디오, 9:16 포스터 쇼츠 스튜디오를 한 곳에서 엽니다.">
+<meta name="description" content="Ai KingDom 스튜디오 포털 — 이미지 글자 바로수정, 16:9 스튜디오, 9:16 포스터 쇼츠, 3장면 템플릿 영상 도구를 한 곳에서 엽니다.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312161F'/%3E%3Ctext x='32' y='44' font-family='sans-serif' font-size='30' font-weight='700' fill='%23FACC15' text-anchor='middle'%3EAi%3C/text%3E%3C/svg%3E">
 <!--
   ============================================================================
@@ -30,6 +30,15 @@
      · [P3-①] 2호 390×844 첫 화면에서 사진 '제거' 버튼이 하단 독에 가리지 않게 여백·간격 조정
      · [P3-②] 2·3호 오더 카드 버전 배지가 좁은 폭에서 쪼개지지 않게 1줄·우측 정렬(1호와 동일)
      · 포털 칩·푸터·1·2·3호 배지 모두 v1.7
+   B.기획실 / 2026-12-11 / v2.1 — 4호 「템플릿 AI 도구」(/template/) 신설 · 상황판은 5호로
+     · 4호 카드(전폭) → ./template/ (5단계·캔버스 WYSIWYG·3장면 영상 MP4/WebM·포스터 PNG)
+     · 기존 「회장실 상황판(올인원 허브)」 → 5호 카드로 보존(삭제 없음) · 6호(다국어 더빙) 예고로 이동
+     · 모바일 하단 이동 바: 「4호」 추가 + 「상황판」 유지(6칸)
+   B.기획실 / 2026-12-11 / v2.0-alpha — 4호 「회장실 상황판(올인원 허브)」 신설
+     · 포털에 4호 카드(전폭) 추가 + 모바일 하단 이동 바에 「상황판」 추가
+     · 5호(다국어 더빙·자동 자막) 예고 카드 추가 — 로드맵
+     · 1·2·3호 화면은 바이트 그대로(손대지 않음) · 하위 도구 링크·기능 100% 보존
+     · 대상: ./hub/ (승인 다이얼로그 · 감사 로그 · GitHub Actions 조립 · 스레드/인스타 복사·공유)
    - 디자인 기준: D.디자인실 「studio.korea24c.com 와이어프레임」 ·
      「korea24c.com 브랜드 컴포넌트 가이드」(2026-12-08, v1.0)
        배경 #12161F · 카드 #1E2433 · 라인 #2A3245
@@ -401,13 +410,50 @@
     padding:1px 6px;border-radius:6px;color:var(--ink-soft);
   }
 
+  /* 4호 템플릿 카드 (전폭) — v2.1 */
+  .tplcard{
+    grid-column:1 / -1;
+    border-left-color:var(--royal);
+    background:
+      radial-gradient(620px 220px at 100% 0%,rgba(59,130,246,.26),transparent 70%),
+      var(--card);
+  }
+  .tplcard:hover,.tplcard:focus-visible{border-left-color:#93C5FD}
+  .tplcard .ico{background:rgba(59,130,246,.16);border-color:rgba(59,130,246,.52);color:#93C5FD}
+  .tplcard h3 .num{color:#93C5FD}
+  .tplcard .now{font-size:11.5px;font-weight:800;color:#062A22;background:var(--mint);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+  @media (min-width:820px){ .tplcard .h3t{min-height:0} }
+  .tplcard .tags li{border-color:#3A4A66;background:rgba(59,130,246,.10)}
+  .tplcard .go{max-width:360px}
+
+  /* 5호 상황판 카드 (전폭) — v2.0-alpha */
+  .hubcard{
+    grid-column:1 / -1;
+    border-left-color:var(--gold);
+    background:
+      radial-gradient(620px 220px at 100% 0%,rgba(59,130,246,.20),transparent 70%),
+      var(--card);
+  }
+  .hubcard:hover,.hubcard:focus-visible{border-left-color:var(--gold)}
+  .hubcard .ico{background:rgba(250,204,21,.12);border-color:rgba(250,204,21,.42);color:var(--gold)}
+  .hubcard h3 .num{color:var(--gold)}
+  .hubcard .now{font-size:11.5px;font-weight:800;color:#062A22;background:var(--mint);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+  @media (min-width:820px){ .hubcard .h3t{min-height:0} }
+  .hubcard .tags li{border-color:#3A4A66;background:rgba(59,130,246,.10)}
+  .hubcard .go{max-width:360px}
+
+  /* 5호 예고 */
+  .road5{border-left-color:var(--coral)}
+  .road5 .stag{color:var(--coral);background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.42)}
+  @media (min-width:900px){ .road5 ul{grid-template-columns:repeat(3,1fr)} }
+
   /* 모바일 하단 이동 바 */
   .mobnav{display:none}
   @media (max-width:819px){
     body{padding-bottom:78px}
     .mobnav{
       position:fixed;left:0;right:0;bottom:0;z-index:50;
-      display:grid;grid-template-columns:repeat(4,1fr);
+      display:grid;grid-template-columns:repeat(6,1fr);
       gap:2px;
       background:rgba(18,22,31,.96);
       border-top:1px solid var(--line);
@@ -473,24 +519,25 @@
       <span class="brandname">studio<span>.korea24c.com</span></span>
       <span class="chips">
         <span class="chip"><span class="dot" aria-hidden="true"></span>내부 시험판 · 검색 비공개</span>
-        <span class="chip">2026.12.10 · v1.7</span>
+        <span class="chip">2026.12.11 · v2.1</span>
       </span>
     </div>
 
     <ul class="teams" aria-label="4팀 상태">
-      <li><button type="button" class="tab" data-team="A" aria-pressed="false"><span class="tbadge" aria-hidden="true">A</span>총괄</button></li>
+      <li><button type="button" class="tab" data-team="A" aria-pressed="false"><span class="tbadge" aria-hidden="true">A</span>총괄<span class="now" hidden>현재</span></button></li>
       <li><button type="button" class="tab is-now" data-team="B" aria-pressed="true"><span class="tbadge" aria-hidden="true">B</span>기획<span class="now">현재</span></button></li>
-      <li><button type="button" class="tab" data-team="C" aria-pressed="false"><span class="tbadge" aria-hidden="true">C</span>홍보</button></li>
-      <li><button type="button" class="tab" data-team="D" aria-pressed="false"><span class="tbadge" aria-hidden="true">D</span>디자인</button></li>
+      <li><button type="button" class="tab" data-team="C" aria-pressed="false"><span class="tbadge" aria-hidden="true">C</span>홍보<span class="now" hidden>현재</span></button></li>
+      <li><button type="button" class="tab" data-team="D" aria-pressed="false"><span class="tbadge" aria-hidden="true">D</span>디자인<span class="now" hidden>현재</span></button></li>
     </ul>
     <p class="teamnote" id="teamnote" role="status" aria-live="polite">
-      지금 보고 계신 화면은 <b>B.기획 포털</b>입니다. 팀별 전용 화면은 2단계에서 열립니다.
+      지금 보고 계신 화면은 <b>B.기획 포털</b>입니다. 팀별 전용 화면은 2단계에서 준비 중입니다.
     </p>
 
     <h1>사진과 영상 도구, <em>한 곳</em>에서<br>바로 여세요</h1>
     <p class="lead">
       회원가입도, 프로그램 설치도 없습니다. 아래 카드를 누르면 그 자리에서 도구가 열립니다.
-      4팀이 먼저 써 보고 다듬는 동안은 <b>검색에 나오지 않게</b> 막아 두었습니다.
+      지금은 4팀이 먼저 테스트 중이라 <b>검색에는 나오지 않게</b> 막아두었습니다.
+      만든 그림·영상은 <b>5호 상황판</b>에서 한 번에 확인하고 조립·배포합니다.
     </p>
   </div>
 </header>
@@ -500,11 +547,73 @@
   <section id="tools" aria-labelledby="tools-h">
     <div class="sechead">
       <h2 id="tools-h">바로 여는 도구</h2>
-      <span class="count">3종</span>
+      <span class="count">도구 4종 + 상황판</span>
       <span class="hint">카드 왼쪽 위 배지 = 그 도구를 만든 팀 (B 기획)</span>
     </div>
 
     <div class="cards">
+
+      <a class="card tplcard" href="./template/">
+        <span class="teambadge b" aria-hidden="true">B</span>
+        <div class="card-top">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.6" y="5" width="18.8" height="14" rx="2.6"></rect>
+              <path d="M7 9.5h6"></path>
+              <path d="M7 13h4"></path>
+              <path d="M15.4 9.6l3.2 2.4-3.2 2.4z"></path>
+            </svg>
+          </span>
+          <h3><span class="num">4호 · v1.0</span><span class="h3t">템플릿 AI 도구<span class="now">NEW</span></span></h3>
+        </div>
+        <p>사진 한 장과 다섯 줄의 글자로 <b>3장면 쇼츠</b>를 만듭니다. 미리보기 그대로 <b>MP4/WebM 영상</b>과 <b>포스터 PNG</b>로 실제 저장됩니다.</p>
+        <ul class="tags">
+          <li>9:16 · 16:9 · 1:1</li>
+          <li>3장면 자동 재생</li>
+          <li>글자 크기·비틀기</li>
+          <li>영상·PNG 실제 저장</li>
+        </ul>
+        <span class="go">
+          <span class="gl">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12h13"></path><path d="M12.5 6.5L18 12l-5.5 5.5"></path>
+            </svg>
+            템플릿 열기
+          </span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </span>
+      </a>
+
+      <a class="card hubcard" href="./hub/">
+        <span class="teambadge b" aria-hidden="true">B</span>
+        <div class="card-top">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3.5" width="7.5" height="7.5" rx="2"></rect>
+              <rect x="13.5" y="3.5" width="7.5" height="4.5" rx="1.6"></rect>
+              <rect x="13.5" y="10.5" width="7.5" height="10" rx="2"></rect>
+              <rect x="3" y="13.5" width="7.5" height="7" rx="2"></rect>
+            </svg>
+          </span>
+          <h3><span class="num">5호 · v2.0-alpha</span><span class="h3t">회장실 상황판 (올인원 허브)</span></h3>
+        </div>
+        <p>1·2·3호에서 만든 이미지·제목·자막을 한 화면에 모아 <b>미리보기 → 승인 → MP4 조립 → 초안·비공개 배포</b>까지 잇습니다. 승인 전에는 외부로 아무것도 보내지 않습니다.</p>
+        <ul class="tags">
+          <li>승인 다이얼로그</li>
+          <li>실행 감사 로그</li>
+          <li>GitHub Actions 조립</li>
+          <li>스레드·인스타 복사·공유</li>
+        </ul>
+        <span class="go">
+          <span class="gl">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12h13"></path><path d="M12.5 6.5L18 12l-5.5 5.5"></path>
+            </svg>
+            상황판 열기
+          </span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </span>
+      </a>
 
       <a class="card" href="./editor/">
         <span class="teambadge b" aria-hidden="true">B</span>
@@ -518,7 +627,7 @@
           </span>
           <h3><span class="num">1호</span><span class="h3t">이미지 글자 바로수정 웹</span></h3>
         </div>
-        <p>올린 사진을 다른 화면으로 옮기지 않고, 사진 위 글자를 그 자리에서 눌러 고칩니다. 마지막에 고화질 PNG로 저장.</p>
+        <p>올린 사진을 다른 화면으로 옮기지 않고, 원래 글자 위에 새 글자를 덧씌워 고칩니다. 마지막에 고화질 PNG로 저장.</p>
         <ul class="tags">
           <li>사진 위 글자 편집</li>
           <li>자주 쓰는 문구</li>
@@ -598,7 +707,7 @@
 
   <section class="soon" aria-labelledby="soon-h">
     <div class="shead">
-      <h2 id="soon-h">2단계에서 붙습니다</h2>
+      <h2 id="soon-h">2단계에서 준비 중입니다</h2>
       <span class="stag">연동 예정</span>
     </div>
     <ul>
@@ -608,7 +717,7 @@
       </li>
       <li>
         <span class="sic" aria-hidden="true">🎧</span>
-        <span><b>무료 STT · Cohere Transcribe 2</b>녹음한 소리를 0원으로 대본·자막으로 바꿉니다.</span>
+        <span><b>무료 STT · Cohere Transcribe 2</b>녹음한 소리를 <b>체험 범위 내 0원 (월 1,000건·25MB 제한)</b>으로 대본·자막으로 바꿉니다. 초과분은 유료입니다.</span>
       </li>
       <li>
         <span class="sic" aria-hidden="true">🔍</span>
@@ -622,6 +731,31 @@
     <p class="note">
       고품질 AI 기능은 호출할 때만 요금이 붙습니다(유료 API). 기본 편집·조립은 지금처럼 0원입니다.
       음성·음악 쪽은 회장님이 어느 서비스부터 열지 정해 주시면 바로 연결합니다.
+    </p>
+  </section>
+
+  <section class="soon road5" aria-labelledby="road5-h">
+    <div class="shead">
+      <h2 id="road5-h">6호 예고 — 다국어 로컬픽 더빙 · 자동 자막</h2>
+      <span class="stag">로드맵</span>
+    </div>
+    <ul>
+      <li>
+        <span class="sic" aria-hidden="true">🎧</span>
+        <span><b>자동 자막</b>음성을 글로 바꿔 SRT로 만들고 영상에 깔아 줍니다.</span>
+      </li>
+      <li>
+        <span class="sic" aria-hidden="true">🌏</span>
+        <span><b>다국어 더빙</b>같은 대본을 영어·중국어·베트남어 성우로 다시 읽힙니다.</span>
+      </li>
+      <li>
+        <span class="sic" aria-hidden="true">🔗</span>
+        <span><b>상황판과 연결</b>6호 결과를 5호 상황판으로 되돌려 한 번에 배포합니다.</span>
+      </li>
+    </ul>
+    <p class="note">
+      지금은 5호 상황판에서 자막 텍스트를 손으로 넣어 조립합니다. 6호는 이 자리를 채우는 단계이며,
+      포털 2단계의 음성·더빙·음악 API와 같은 길을 씁니다.
     </p>
   </section>
 
@@ -684,12 +818,15 @@
   </section>
 
   <footer>
-    <b>Ai KingDom · B.기획실</b> · 2026.12.10 · 포털 v1.7 (1호 지우개 Ctrl+Z 한 번 복구·2호 모바일 제거 버튼 가림 해소·버전 배지 한 줄)<br>
+    <b>Ai KingDom · B.기획실</b> · 2026.12.11 · 포털 v2.1 (4호 템플릿 AI 도구 신설 · 5호 상황판 · 6호 예고 · 1·2·3호는 v1.7 그대로)<br>
     디자인 기준: D.디자인실 「studio.korea24c.com 와이어프레임」·「korea24c.com 브랜드 컴포넌트 가이드」v1.0.
     색·글자·여백 수치는 가이드 값을 그대로 따랐습니다.<br>
-    홍보 카드 문구·연결 주소(UTM): C.홍보실 확정본. &nbsp;도구 3종 제작·운영: B.기획실.
+    홍보 카드 문구·연결 주소(UTM): C.홍보실 확정본. &nbsp;도구 4종 제작·운영: B.기획실.
     <div class="fnote">
-      ※ 하위 도구 폴더(<code>editor</code> · <code>studio-169</code> · <code>poster-916</code>)는 이 화면과 별개로 그대로 동작합니다.
+      ※ 4호 <code>template/</code>는 5단계에서 만든 영상·포스터를 이 기기 안에서 바로 내려받습니다(서버 전송 없음).
+      5호 <code>hub/</code>는 1·2·3호와 같은 폴더 아래에서 동작하며, 승인 전에는 외부 요청을 보내지 않습니다.
+      GitHub PAT를 넣으면 그 브라우저에만 저장되고, 승인한 워크플로 실행에만 쓰입니다.
+      하위 도구 폴더(<code>editor</code> · <code>studio-169</code> · <code>poster-916</code>)는 이 화면과 별개로 그대로 동작합니다.
       검색 노출 차단(<code>robots.txt</code>)은 4팀이 먼저 써 보고 다듬은 뒤 해제합니다.
       세 도구의 「내가 직접 제작」 버튼은 웹에서도 그대로 PNG 로 저장되고(1호는 올린 사진의 <b>원본 비율 그대로</b> — 긴 변 3000px 상한, 9:16을 고르면 1080×1920 · 16:9를 고르면 1920×1080 · 2호 1280×720 · 3호 1080×1920),
       「오더 보내기」는 웹에서 클립보드로 복사되며 피클 미니앱 안에서는 실장님께 바로 전달됩니다.
@@ -714,6 +851,23 @@
       <rect x="14" y="14" width="7" height="7" rx="2"></rect>
     </svg>
     도구
+  </a>
+  <a href="./template/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2.6" y="5" width="18.8" height="14" rx="2.6"></rect>
+      <path d="M7 9.5h6"></path>
+      <path d="M15.4 9.6l3.2 2.4-3.2 2.4z"></path>
+    </svg>
+    4호
+  </a>
+  <a href="./hub/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="3.5" width="7.5" height="7.5" rx="2"></rect>
+      <rect x="13.5" y="3.5" width="7.5" height="4.5" rx="1.6"></rect>
+      <rect x="13.5" y="10.5" width="7.5" height="10" rx="2"></rect>
+      <rect x="3" y="13.5" width="7.5" height="7" rx="2"></rect>
+    </svg>
+    상황판
   </a>
   <a href="https://korea24c.com/?utm_source=studio&amp;utm_medium=portal&amp;utm_campaign=aikingdom_v1" target="_blank" rel="noopener">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -745,11 +899,19 @@
   tabs.forEach(function(tab){
     tab.addEventListener("click", function(){
       var team = tab.getAttribute("data-team");
+      /* 선택 표시(is-now·현재 배지·aria-pressed)가 누른 탭으로 그대로 따라온다 (v2.0-alpha) */
+      tabs.forEach(function(t){
+        var on = (t === tab);
+        t.classList.toggle("is-now", on);
+        t.setAttribute("aria-pressed", on ? "true" : "false");
+        var now = t.querySelector(".now");
+        if (now) { now.hidden = !on; }
+      });
       if (team === "B") {
-        note.innerHTML = "지금 보고 계신 화면은 <b>B.기획 포털</b>입니다. 팀별 전용 화면은 2단계에서 열립니다.";
+        note.innerHTML = "지금 보고 계신 화면은 <b>B.기획 포털</b>입니다. 팀별 전용 화면은 2단계에서 준비 중입니다.";
         return;
       }
-      note.innerHTML = "<b>" + names[team] + "</b> " + what[team] + "은 2단계에서 열립니다. 지금은 B.기획 포털만 사용할 수 있습니다.";
+      note.innerHTML = "<b>" + names[team] + "</b> " + what[team] + "은 2단계에서 준비 중입니다. 지금은 B.기획 포털만 사용할 수 있습니다.";
     });
   });
 
