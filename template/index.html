@@ -2063,18 +2063,21 @@
   function ensureOverlay(){
     var L = currentLayout();
     var key = overlayKeyNow();
-    if (key === overlayKeyCached) return;
     var R = RATIOS[state.ratio];
+    if (key === overlayKeyCached && overlay.width === R.w && overlay.height === R.h) return;
     if (overlay.width !== R.w || overlay.height !== R.h){ overlay.width = R.w; overlay.height = R.h; }
     var prev = ctx;
     ctx = octx;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, R.w, R.h);
-    drawVeil();
-    drawSceneLayout(L, safeRect());
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx = prev;
-    overlayKeyCached = key;
+    try {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, R.w, R.h);
+      drawVeil();
+      drawSceneLayout(L, safeRect());
+    } finally {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx = prev;
+      overlayKeyCached = key;
+    }
   }
 
   function render(p, opts){
@@ -2498,6 +2501,8 @@
     stopPlay();
     rec.startScene = state.scene;
     anim.t = 0; state.scene = 0; syncSceneUI();
+    /* v2.6 — 녹화를 시작할 때 글자 층을 반드시 다시 그린다(첫 장면 글자가 비는 일 방지) */
+    overlayKeyCached = "";
     render(1, { guides:false });
 
     rec.mime = mime;
