@@ -2764,7 +2764,7 @@
     txt.textContent = on ? (TARGET_NAME[state.target] + " 위치 잠김 — 눌러서 풀기") : (TARGET_NAME[state.target] + " 위치 잠금 풀림");
     note.innerHTML = on
       ? "<b>잠겨 있습니다.</b> 미리보기에서 끌어도 이 글자는 움직이지 않습니다. 옮기려면 잠금을 풀어 주세요."
-      : "미리보기에서 이 글자를 <b>끌면 위치가 옮겨집니다.</b> 자리를 굿히면 잠그세요.";
+      : "미리보기에서 이 글자를 <b>끌면 위치가 옮겨집니다.</b> 자리를 잡았으면 잠그세요.";
   }
   $("#cfgLockBtn").addEventListener("click", function(){
     var c = cfgOf(state.target);
