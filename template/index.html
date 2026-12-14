@@ -2575,7 +2575,9 @@
         download(blob, name);
         var note = isMp4(m)
           ? "MP4 (이 브라우저가 MP4 녹화를 지원합니다)"
-          : "WebM (이 브라우저가 MP4 녹화를 지원하지 않아 WebM으로 저장했습니다)";
+          : (isRetry
+            ? "WebM (MP4+AAC가 빈 파일을 내서 같은 설정으로 WebM(Opus)을 다시 만들었습니다)"
+            : "WebM (이 브라우저가 MP4 녹화를 지원하지 않아 WebM으로 저장했습니다)");
         showSaved("<b>영상 저장 완료</b> — " + name + "<br>형식 " + note + "<br>크기 " + fmtMB(blob.size) + " · 길이 " + totalSec() + "초 · " + RATIOS[state.ratio].label + " " + RATIOS[state.ratio].w + "×" + RATIOS[state.ratio].h + "<br>소리 " + (rec.hasAudio ? "포함 — 올린 성우·배경음악이 섞여 들어갔습니다" : "없음 — 4단계에서 성우·배경음악을 올리면 들어갑니다") + "<br><span style='color:#9AAAC6'>내려받기 폴더에서 확인하세요. 위 형식은 이 브라우저가 실제로 만든 파일 형식입니다.</span>");
         toast("영상 저장 완료 — " + ext.toUpperCase() + " · " + fmtMB(blob.size));
       }
