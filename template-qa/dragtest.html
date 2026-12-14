@@ -56,11 +56,13 @@
     };
     ev('pointerdown', p0);
     var afterDownTarget = w.AK_TEMPLATE.state.target;
+    var dragActive = !!d.getElementById('stage').classList.contains('dragging');
     ev('pointermove', p1);
     ev('pointerup', p1);
     var after = JSON.parse(JSON.stringify(w.AK_TEMPLATE.state.cfg[kind]));
-    return { kind: kind, targetAfterDown: afterDownTarget, before: before, after: after,
-             dx: after.dx, dy: after.dy, locked: !!after.locked };
+    return { kind: kind, targetAfterDown: afterDownTarget, dragActive: dragActive,
+             dxBefore: before.dx, dyBefore: before.dy, dxAfter: after.dx, dyAfter: after.dy,
+             locked: !!after.locked };
   }
   window.__qa = { drag: drag, W: W, D: D };
   document.getElementById('dragTitle').addEventListener('click', function(){
@@ -71,13 +73,15 @@
   });
   document.getElementById('lockTitle').addEventListener('click', function(){
     try {
-      var w = W();
-      w.AK_TEMPLATE.state.target = null;               /* 대상 고정 없이 버튼만 눌러 본다 */
-      var btn = D().getElementById('cfgLockBtn');
-      btn.click();
-      log({ locked: !!w.AK_TEMPLATE.state.cfg[w.AK_TEMPLATE.state.target].locked,
-            target: w.AK_TEMPLATE.state.target,
-            btnText: D().getElementById('cfgLockTxt').textContent });
+      var w = W(), d = D();
+      /* 실제 화면과 같은 순서: 제목 대상 단추 → 잠금 단추 */
+      d.querySelector('#targetSeg button[data-target="title"]').click();
+      d.getElementById('cfgLockBtn').click();
+      var t = w.AK_TEMPLATE.state.target;
+      log({ target: t, locked: !!w.AK_TEMPLATE.state.cfg[t].locked,
+            btnText: d.getElementById('cfgLockTxt').textContent,
+            pressed: d.getElementById('cfgLockBtn').getAttribute('aria-pressed'),
+            note: d.getElementById('cfgLockNote').textContent.slice(0, 40) });
     } catch (e){ log({ error: String(e) }); }
   });
   document.getElementById('dragTitleLocked').addEventListener('click', function(){
