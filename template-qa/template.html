@@ -2842,20 +2842,24 @@
     var sy = r.height ? stage.height / r.height : 1;
     return { x:(cx - r.left) * sx, y:(cy - r.top) * sy };
   }
-  /* 지금 그려진 자리(레이아웃 + 캔버스 오프셋 + 끌어 옮긴 자리)에서 대상 찾기 */
+  /* 지금 그려진 자리(레이아웃 + 캔버스 오프셋 + 끌어 옮긴 자리)에서 대상 찾기.
+     대상 묶음의 큰 네모는 서로 겹치므로(제목 위에 장면 글자 묶음이 걸림) → 글자 덩어리마다 재고,
+     겹치면 작은(더 구체적인) 덩어리를 고른다. */
   function hitKind(p){
     var L = currentLayout();
     var ox = L.offsetX || 0, oy = L.offsetY || 0;
-    var order = ["price", "body", "title"];   /* 나중에 그려진(맨 위에 앉힌) 것부터 */
-    for (var i = 0; i < order.length; i++){
-      var k = order[i], g = L.groups[k];
-      if (!g || !g.box) continue;
-      var o = offOf(cfgOf(k)), b = g.box;
-      var pad = Math.max(4, L.min * 0.012);   /* 글자가 없는 사이 공백도 조금은 손이 잡히게 */
-      if (p.x >= b.minX + ox + o.dx - pad && p.x <= b.maxX + ox + o.dx + pad &&
-          p.y >= b.minY + oy + o.dy - pad && p.y <= b.maxY + oy + o.dy + pad) return k;
-    }
-    return null;
+    var best = null, bestArea = 0;
+    var pad = Math.max(4, L.min * 0.008);   /* 글자가 없는 사이 공백도 조금은 손이 잡히게 */
+    L.items.forEach(function(it){
+      if (!it.box) return;
+      var kind = ITEM_KIND[it.k] || "body";
+      var o = offOf(cfgOf(kind)), b = it.box;
+      if (p.x < b.minX + ox + o.dx - pad || p.x > b.maxX + ox + o.dx + pad) return;
+      if (p.y < b.minY + oy + o.dy - pad || p.y > b.maxY + oy + o.dy + pad) return;
+      var area = Math.max(1, (b.maxX - b.minX) * (b.maxY - b.minY));
+      if (!best || area < bestArea - 0.5){ best = kind; bestArea = area; }
+    });
+    return best;
   }
   function beginDrag(kind, p){
     if (anim.running || rec.active) return false;
