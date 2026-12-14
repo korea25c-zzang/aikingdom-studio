@@ -23,7 +23,8 @@
   <button id="read" type="button">⑤ 상태 읽기</button>
 </div>
 <pre id="out">준비됨</pre>
-<iframe id="fr" src="./template.html" title="4호 템플릿"></iframe>
+<iframe id="fr" title="4호 템플릿"></iframe>
+<script>document.getElementById("fr").src = "./template.html?v=" + Date.now();</script>
 <script>
 (function(){
   var fr = document.getElementById('fr');
