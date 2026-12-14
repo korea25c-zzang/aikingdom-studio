@@ -2877,6 +2877,7 @@
 
   /* ── v2.5 — 미리보기에서 글자를 끌어 위치(dx·dy) 옮기기 ── */
   var drag = null;
+  var suppressPlayClick = 0;
   function canvasPoint(cx, cy){
     var r = stage.getBoundingClientRect();
     var sx = r.width ? stage.width / r.width : 1;
@@ -2942,6 +2943,8 @@
     stage.classList.remove("dragging");
     renderIdle();
     if (!moved) return;
+    /* 끌고 난 뒤 따라오는 click으로 재생이 시작되지 않게 잠깐 막는다 */
+    suppressPlayClick = Date.now() + 700;
     scheduleSave();
     toast(TARGET_NAME[kind] + " 위치를 옮겼습니다 — 저장 파일에도 그대로 들어가고, '이 대상 초기화'를 누르면 처음 자리로 돌아갑니다.");
   }
@@ -3171,6 +3174,7 @@
   /* v2.5 — 미리보기 누르면 재생(기존)은 그대로, 다만 글자를 눌렀을 때는 그 대상만 고른다
      (끌어서 옮기는 조작과 부딪치지 않게) */
   stage.addEventListener("click", function(e){
+    if (Date.now() < suppressPlayClick) return;       /* 방금 글자를 끌었다 — 재생 아님 */
     if (hitKind(canvasPoint(e.clientX, e.clientY))) return;
     startPlay();
   });
