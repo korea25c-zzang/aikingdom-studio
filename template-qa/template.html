@@ -2682,7 +2682,7 @@
       b.addEventListener("click", function(){
         var c = cfgOf(state.target);
         c.color = normHex(s.c);
-        syncColorButtons();
+        syncColorUI();
         invalidateLayout();
         toast(TARGET_NAME[state.target] + " 글자 색 — " + s.n);
       });
