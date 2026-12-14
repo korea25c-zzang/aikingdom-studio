@@ -2048,6 +2048,35 @@
     ctx.restore();
   }
 
+  /* v2.6 — 베일·글자 층을 한 번만 그려 두고, 매 프레임은 사진만 그린다.
+     1080×1920에서 글자 그림자·곡선 글자를 프레임마다 다시 그리면 녹화 프레임률이 떨어졌다(실측 11fps). */
+  var overlay = document.createElement("canvas");
+  var octx = overlay.getContext("2d");
+  var overlayKeyCached = "";
+  function overlayKeyNow(){
+    var c = state.cfg;
+    function off(k){ var p = offOf(c[k]); return p.dx + "," + p.dy; }
+    return [layoutCache.key, state.ratio, state.style,
+      normHex(c.title.color), normHex(c.body.color), normHex(c.price.color),
+      off("title"), off("body"), off("price")].join("~");
+  }
+  function ensureOverlay(){
+    var L = currentLayout();
+    var key = overlayKeyNow();
+    if (key === overlayKeyCached) return;
+    var R = RATIOS[state.ratio];
+    if (overlay.width !== R.w || overlay.height !== R.h){ overlay.width = R.w; overlay.height = R.h; }
+    var prev = ctx;
+    ctx = octx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, R.w, R.h);
+    drawVeil();
+    drawSceneLayout(L, safeRect());
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx = prev;
+    overlayKeyCached = key;
+  }
+
   function render(p, opts){
     opts = opts || {};
     var R = RATIOS[state.ratio];
@@ -2060,9 +2089,8 @@
     ctx.fillStyle = "#0A0D14";
     ctx.fillRect(0, 0, R.w, R.h);
     drawPhoto(p == null ? 1 : p);
-    drawVeil();
-    var sr = safeRect();
-    drawSceneLayout(currentLayout(), sr);
+    ensureOverlay();
+    ctx.drawImage(overlay, 0, 0);
     if (opts.guides) drawGuides();
     ctx.restore();
   }
@@ -2070,7 +2098,7 @@
   /* ══════════════════════════════════════════════════════════
      3. 재생 · 녹화
      ══════════════════════════════════════════════════════════ */
-  var anim = { running:false, t:0, last:0, recording:false, raf:0 };
+  var anim = { running:false, t:0, last:0, recording:false, raf:0, frames:0 };
   function totalSec(){ return state.dur * SCENE_COUNT; }
 
   function drawAt(t){
@@ -2091,6 +2119,7 @@
     var dt = Math.min(0.12, (ts - anim.last) / 1000);
     anim.last = ts;
     anim.t += dt;
+    anim.frames = (anim.frames || 0) + 1;
     if (anim.t >= totalSec()){
       anim.t = totalSec();
       drawAt(anim.t);
@@ -3805,6 +3834,7 @@
       return out;
     },
     state: state,
+    fpsProbe: function(){ return { frames: anim.frames || 0, t: +anim.t.toFixed(3) }; },
     videoMime: pickVideoMime,
     totalSec: totalSec,
     renderIdle: renderIdle,
