@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="사진 한 장과 다섯 줄의 글자로 성우·배경음악이 섞인 3장면 쇼츠 영상(MP4/WebM)과 포스터 PNG를 만드는 Ai KingDom 4호 도구">
+<meta name="description" content="사진 다섯 장과 다섯 장면의 글자로 성우·배경음악이 섞인 40~60초 쇼츠 영상(MP4/WebM)과 포스터 PNG를 만드는 Ai KingDom 4호 도구">
 <title>템플릿 AI 도구 · Ai KingDom</title>
 <style>
   :root{
@@ -260,6 +260,19 @@
   .thumb.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(250,204,21,.25)}
   .thumb:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 
+  /* v2.6 — 장면별 사진 5칸 */
+  .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+  .slot{position:relative;display:block;padding:0;border:2px solid #33425E;border-radius:11px;background:#0B101A;cursor:pointer;overflow:hidden;min-width:0}
+  .slot canvas{display:block;width:100%;height:auto;aspect-ratio:3 / 4;background:#070A10}
+  .slot .sn{position:absolute;top:3px;left:3px;background:rgba(8,12,20,.82);border:1px solid rgba(59,130,246,.55);color:#BFDBFE;border-radius:6px;font-size:10px;font-weight:900;padding:0 5px;line-height:1.55}
+  .slot .lb{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,transparent,rgba(4,7,12,.94));font-size:9.5px;font-weight:800;color:#E7EEFF;padding:4px 2px 3px;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slot.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(250,204,21,.25)}
+  .slot.empty canvas{opacity:.42}
+  .slot.empty .lb{color:#9AAAC6}
+  .slot:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+  .slotnote{font-size:11px;font-weight:700;color:var(--mut);line-height:1.45;margin:7px 0 0;word-break:keep-all}
+  .slotnote b{color:#BFDBFE}
+
   .slider{margin-top:10px}
   .slider .shead{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;color:var(--mut);margin-bottom:2px}
   .slider .shead output{color:#BFDBFE;font-variant-numeric:tabular-nums}
@@ -349,7 +362,7 @@
     </a>
     <span class="advisor-badge" id="chiefAdvisorBadge" title='수석자문 : "Muse AI 소희"'>수석자문 : <b>"Muse AI 소희"</b></span>
     <nav class="topnav" aria-label="도구 이동">
-      <span class="ver">v2.5.0</span>
+      <span class="ver">v2.6.0</span>
       <a href="../">홈</a>
       <a href="../editor/">1호</a>
       <a href="../studio-169/">2호</a>
@@ -372,7 +385,7 @@
     <div class="pv-body" id="pvBody">
     <div class="canvas-wrap">
       <span class="rec-flag" id="recFlag"><span class="dot"></span>녹화 중</span>
-      <canvas id="stage" width="1080" height="1920" aria-label="완성될 3장면 영상 미리보기"></canvas>
+      <canvas id="stage" width="1080" height="1920" aria-label="완성될 5장면 영상 미리보기"></canvas>
     </div>
     <div class="pv-barbar">
       <button type="button" class="mini play" id="playBtn" aria-pressed="false">▶ 재생</button>
@@ -380,6 +393,8 @@
         <button type="button" class="mini on" data-scene="0" aria-pressed="true">1</button>
         <button type="button" class="mini" data-scene="1" aria-pressed="false">2</button>
         <button type="button" class="mini" data-scene="2" aria-pressed="false">3</button>
+        <button type="button" class="mini" data-scene="3" aria-pressed="false">4</button>
+        <button type="button" class="mini" data-scene="4" aria-pressed="false">5</button>
       </div>
       <span class="grow"></span>
       <button type="button" class="mini on" id="safeBtn" aria-pressed="true" title="세이프존 가이드는 저장 파일에 들어가지 않습니다">📐 세이프존</button>
@@ -388,13 +403,15 @@
     </div>
 
     <div class="pv-extra">
-      <h3>3장면 흐름 — 눌러서 바로 보기</h3>
+      <h3>5장면 흐름 — 눌러서 바로 보기</h3>
       <div class="flow" role="group" aria-label="장면 흐름">
         <button type="button" data-scene="0" aria-pressed="true"><b>1</b><span>훅 · 첫 3초에 시선 잡기</span></button>
-        <button type="button" data-scene="1" aria-pressed="false"><b>2</b><span>설명 · 무엇이 왜 좋은지</span></button>
-        <button type="button" data-scene="2" aria-pressed="false"><b>3</b><span>가격 · 마무리 한마디</span></button>
+        <button type="button" data-scene="1" aria-pressed="false"><b>2</b><span>소개 · 무엇인지 한눈에</span></button>
+        <button type="button" data-scene="2" aria-pressed="false"><b>3</b><span>특징 · 왜 좋은지</span></button>
+        <button type="button" data-scene="3" aria-pressed="false"><b>4</b><span>신뢰 · 후기·디테일</span></button>
+        <button type="button" data-scene="4" aria-pressed="false"><b>5</b><span>가격 · 마무리 한마디</span></button>
       </div>
-      <p class="tip">저장은 <b>5단계</b>에서 합니다 — 영상(MP4/WebM)과 포스터 PNG.
+      <p class="tip">저장은 <b>5단계</b>에서 합니다 — 영상(MP4/WebM)과 포스터 PNG. 장면당 8·10·12초면 <b>40·50·60초</b>.
         파일은 이 기기 안에서 만들어져 바로 내려받습니다.</p>
     </div>
   </div>
@@ -434,19 +451,25 @@
 
     <!-- 2 이미지 -->
     <section class="step" id="step2" aria-labelledby="h2">
-      <div class="step-h"><span class="n" aria-hidden="true">2</span><h2 id="h2">이미지</h2><span class="tag">사진 한 장</span></div>
-      <p class="hint">내 사진을 올리거나, 아래 예시 3종 중 하나를 고르세요. 사진은 <b>기기 밖으로 나가지 않습니다.</b></p>
-      <div class="uploadrow">
-        <label class="btn" for="fileInput"><span class="ico" aria-hidden="true">🖼️</span>내 이미지 올리기</label>
-        <input id="fileInput" type="file" accept="image/*" hidden>
+      <div class="step-h"><span class="n" aria-hidden="true">2</span><h2 id="h2">이미지</h2><span class="tag">사진 5장</span></div>
+      <p class="hint">장면마다 <b>다른 사진</b>을 넣을 수 있습니다(5장 권장). 사진은 <b>기기 밖으로 나가지 않습니다.</b>
+        여러 장을 한 번에 고르면 <b>1장면부터 차례대로</b> 들어가고, 비어 있는 장면은 앞 장면 사진으로 자연스럽게 이어집니다.</p>
+      <div class="slots" id="slotGrid" role="group" aria-label="장면별 사진 5칸"></div>
+      <p class="slotnote" id="slotNote">지금은 예시 사진 한 가지가 5장면에 모두 들어가 있습니다.</p>
+      <div class="uploadrow" style="margin-top:8px">
+        <label class="btn" for="fileInput"><span class="ico" aria-hidden="true">🖼️</span>내 사진 올리기 (여러 장)</label>
+        <input id="fileInput" type="file" accept="image/*" multiple hidden>
+        <button type="button" class="btn" id="slotClearBtn"><span class="ico" aria-hidden="true">🧽</span>이 장면 사진 비우기</button>
         <button type="button" class="btn" id="resetImgBtn"><span class="ico" aria-hidden="true">↺</span>예시로 되돌리기</button>
       </div>
+      <label class="fl" style="margin-top:12px">예시 사진 <span class="cnt">누르면 5장면에 모두 적용</span></label>
       <div class="thumbs" id="thumbs" role="group" aria-label="예시 이미지">
         <button type="button" class="thumb on" data-key="candle" aria-pressed="true"><canvas width="132" height="176" aria-hidden="true"></canvas><span>따뜻한 캔들</span></button>
         <button type="button" class="thumb" data-key="product" aria-pressed="false"><canvas width="132" height="176" aria-hidden="true"></canvas><span>상품</span></button>
         <button type="button" class="thumb" data-key="cafe" aria-pressed="false"><canvas width="132" height="176" aria-hidden="true"></canvas><span>카페</span></button>
       </div>
 
+      <label class="fl"><span id="imgSceneName">1장면</span> 사진 조절 <span class="cnt">장면마다 따로</span></label>
       <div class="slider">
         <div class="shead"><label for="zoom">확대</label><output id="zoomOut" for="zoom">100%</output></div>
         <input id="zoom" type="range" min="100" max="220" step="1" value="100">
@@ -480,9 +503,9 @@
       <div class="cfgbox" id="cfgBox">
         <label class="fl" style="margin-top:0">조절할 글자</label>
         <div class="seg tgt" id="targetSeg" role="group" aria-label="조절할 글자">
-          <button type="button" class="on" data-target="title" aria-pressed="true">제목<small>1·2·3장면 제목</small></button>
-          <button type="button" data-target="body" aria-pressed="false">장면 글자<small>훅·설명·마무리</small></button>
-          <button type="button" data-target="price" aria-pressed="false">가격 배지<small>3장면 가격</small></button>
+          <button type="button" class="on" data-target="title" aria-pressed="true">제목<small>1~5장면 제목</small></button>
+          <button type="button" data-target="body" aria-pressed="false">장면 글자<small>훅·소개·특징·신뢰·마무리</small></button>
+          <button type="button" data-target="price" aria-pressed="false">가격 배지<small>5장면 가격</small></button>
         </div>
         <div class="lockrow">
           <button type="button" class="lockbtn" id="cfgLockBtn" aria-pressed="false"><span class="lico" aria-hidden="true">🔓</span><span id="cfgLockTxt">위치 잠금 풀림</span></button>
@@ -538,32 +561,43 @@
       <label class="fl" for="hook">1장면 · 훅 <span class="cnt" data-cnt="hook">0자</span></label>
       <textarea class="inp" id="hook" placeholder="첫 3초에 시선을 잡는 한 문장">촛불 하나로 방의 공기가 달라집니다</textarea>
 
-      <label class="fl" for="desc">2장면 · 설명 <span class="cnt" data-cnt="desc">0자</span></label>
+      <label class="fl" for="desc">2장면 · 소개 <span class="cnt" data-cnt="desc">0자</span></label>
       <textarea class="inp" id="desc" placeholder="무엇을, 어떻게, 왜 좋은지">천연 콩왁스와 향료만 골라 담았습니다.
 타는 내내 은은하게, 연기 없이.</textarea>
+
+      <label class="fl" for="point">3장면 · 특징 <span class="cnt" data-cnt="point">0자</span></label>
+      <textarea class="inp" id="point" placeholder="가장 내세울 특징·쓰임새">심지가 타도 그을음이 적고,
+은은한 향이 열두 시간 이어집니다</textarea>
+
+      <label class="fl" for="proof">4장면 · 신뢰 <span class="cnt" data-cnt="proof">0자</span></label>
+      <textarea class="inp" id="proof" placeholder="후기·판매량·디테일 같은 믿을 근거">재구매 1위 · 후기 4.9점,
+선물 포장까지 무료로 해 드립니다</textarea>
 
       <label class="fl" for="price">가격 <span class="cnt" data-cnt="price">0자</span></label>
       <input class="inp" id="price" type="text" autocomplete="off" value="오늘만 9,900원부터" placeholder="예) 오늘만 9,900원부터">
 
-      <label class="fl" for="closing">3장면 · 마무리 <span class="cnt" data-cnt="closing">0자</span></label>
+      <label class="fl" for="closing">5장면 · 마무리 <span class="cnt" data-cnt="closing">0자</span></label>
       <textarea class="inp" id="closing" placeholder="마지막 한마디·행동 요청">지금 주문하면 오늘 바로 보내 드립니다</textarea>
     </section>
 
     <!-- 4 움직임 -->
     <section class="step" id="step4" aria-labelledby="h4">
-      <div class="step-h"><span class="n" aria-hidden="true">4</span><h2 id="h4">움직임·소리</h2><span class="tag" id="totalTag">3장면 · 12초</span></div>
+      <div class="step-h"><span class="n" aria-hidden="true">4</span><h2 id="h4">움직임·소리</h2><span class="tag" id="totalTag">5장면 · 50초</span></div>
       <label class="fl">사진 움직임</label>
       <div class="seg" id="motionSeg" role="group" aria-label="사진 움직임">
         <button type="button" class="on" data-motion="zoom" aria-pressed="true">천천히 확대<small>기본</small></button>
         <button type="button" data-motion="pan" aria-pressed="false">좌우 이동<small>옆으로</small></button>
         <button type="button" data-motion="up" aria-pressed="false">위로 이동<small>아래→위</small></button>
       </div>
-      <label class="fl">장면당 길이</label>
+      <label class="fl">장면당 길이 <span class="cnt" id="durTotal">5장면 · 50초</span></label>
       <div class="seg" id="durSeg" role="group" aria-label="장면당 길이">
-        <button type="button" data-dur="3" aria-pressed="false">3초</button>
-        <button type="button" class="on" data-dur="4" aria-pressed="true">4초</button>
-        <button type="button" data-dur="5" aria-pressed="false">5초</button>
+        <button type="button" data-dur="3" aria-pressed="false">3초<small>15초</small></button>
+        <button type="button" data-dur="5" aria-pressed="false">5초<small>25초</small></button>
+        <button type="button" data-dur="8" aria-pressed="false">8초<small>40초</small></button>
+        <button type="button" class="on" data-dur="10" aria-pressed="true">10초<small>50초</small></button>
+        <button type="button" data-dur="12" aria-pressed="false">12초<small>60초</small></button>
       </div>
+      <p class="fineprint">숏폼·상품 리뷰는 <b>8·10·12초</b>(5장면 40·50·60초)를 권합니다. 소리·글자가 5장면 끝까지 그대로 따라갑니다.</p>
       <div class="subrow">
         <button type="button" class="btn" id="restartBtn"><span class="ico" aria-hidden="true">⟲</span>처음부터</button>
         <button type="button" class="btn" id="jumpBtn"><span class="ico" aria-hidden="true">⏭</span>다음 장면</button>
@@ -639,7 +673,7 @@
         <p class="fl" style="margin:0 0 2px">체크리스트 <span class="cnt" id="chkCount">0 / 3</span></p>
         <label class="chk"><input type="checkbox" id="chk1"><span>글자가 <b>잘리지 않고</b> 세이프존 안에 있습니다.</span></label>
         <label class="chk"><input type="checkbox" id="chk2"><span>작은 화면에서도 <b>읽힙니다</b> (굵기·크기 확인).</span></label>
-        <label class="chk"><input type="checkbox" id="chk3"><span>장면마다 <b>3~5초 안에</b> 다 읽힙니다 (너무 길지 않습니다).</span></label>
+        <label class="chk"><input type="checkbox" id="chk3"><span>장면마다 <b>8~12초 안에</b> 다 읽힙니다 (너무 길지 않습니다).</span></label>
         <p class="fineprint">이 체크리스트는 <b>영상 녹화</b> 기준입니다. 포스터 PNG는 지금 장면을 그대로 저장하므로 <b>체크 없이 바로 저장</b>됩니다.</p>
       </div>
 
@@ -650,7 +684,7 @@
           <span id="fmtNote"></span>
         </div>
         <p class="fmtpre" id="fmtPre" role="status" aria-live="polite">영상 저장 형식을 확인하는 중…</p>
-        <button type="button" class="btn primary" id="saveVideo" style="min-height:54px;font-size:15px"><span class="ico" aria-hidden="true">🎬</span>영상 파일 저장 (3장면 재생 → 저장)</button>
+        <button type="button" class="btn primary" id="saveVideo" style="min-height:54px;font-size:15px"><span class="ico" aria-hidden="true">🎬</span>영상 파일 저장 (5장면 재생 → 저장)</button>
         <button type="button" class="btn gold" id="savePoster" style="min-height:52px"><span class="ico" aria-hidden="true">🖼️</span>포스터 PNG 저장 (지금 장면 · 체크 없이)</button>
         <div class="recbox" id="recBox" role="status" aria-live="polite">
           <div class="recrow">
@@ -675,7 +709,7 @@
 <footer>
   <div class="wrap">
     <div class="foottop">
-      <span><b>Ai KingDom · 4호 템플릿 AI 도구 v2.5.0</b> · B.기획실 · 2026.12.14</span>
+      <span><b>Ai KingDom · 4호 템플릿 AI 도구 v2.6.0</b> · B.기획실 · 2026.12.14</span>
       <span class="advisor">수석자문 : "Muse AI 소희"</span>
     </div>
     미리보기와 저장 파일은 같은 캔버스에서 그립니다(화면에 보이는 그대로). 세이프존 선은 저장 파일에 들어가지 않습니다.<br>
@@ -708,32 +742,43 @@
     poster:"high contrast poster photography, deep shadows with a warm highlight, bold and graphic",
     minimal:"calm minimal photography, lots of negative space, soft natural light, muted tones"
   };
-  var SCENE_NAME = ["1장면 · 훅", "2장면 · 설명", "3장면 · 마무리"];
+  var SCENE_COUNT = 5;
+  var SCENE_NAME = ["1장면 · 훅", "2장면 · 소개", "3장면 · 특징", "4장면 · 신뢰", "5장면 · 가격·마무리"];
+  var SCENE_SHORT = ["1장면", "2장면", "3장면", "4장면", "5장면"];
+  var DUR_CHOICES = [3, 5, 8, 10, 12];
 
   var DEFAULT_TEXT = {
     topic:"따뜻한 캔들 가게 홍보",
     title:"만개의 캔들",
     hook:"촛불 하나로 방의 공기가 달라집니다",
     desc:"천연 콩왁스와 향료만 골라 담았습니다.\n타는 내내 은은하게, 연기 없이.",
+    point:"심지가 타도 그을음이 적고,\n은은한 향이 열두 시간 이어집니다",
+    proof:"재구매 1위 · 후기 4.9점,\n선물 포장까지 무료로 해 드립니다",
     price:"오늘만 9,900원부터",
     closing:"지금 주문하면 오늘 바로 보내 드립니다"
   };
   function defaultText(){ return JSON.parse(JSON.stringify(DEFAULT_TEXT)); }
+
+  /* v2.6 — 장면마다 사진 한 장씩(5칸). 사진마다 확대·위치도 따로 기억한다. */
+  function newSlot(key){
+    return { key: key || "candle", img: null, uploaded: key === "upload", zoom: 1, x: 0, y: 0 };
+  }
+  function defaultSlots(){
+    var a = [];
+    for (var i = 0; i < SCENE_COUNT; i++) a.push(newSlot("candle"));
+    return a;
+  }
 
   var state = {
     ratio:"9:16",
     scene:0,
     style:"candle",
     motion:"zoom",
-    dur:4,
-    zoom:1,
-    x:0,
-    y:0,
+    dur:10,
+    slots: defaultSlots(),
     target:"title",
     cfg:{ title:null, body:null, price:null },
     safe:true,
-    imgKey:"candle",
-    img:null,
     text: defaultText()
   };
   ["title", "body", "price"].forEach(function(k){ state.cfg[k] = cfgDefault(k); });
@@ -1000,7 +1045,10 @@
     assets.candle = makeCandle();
     assets.product = makeProduct();
     assets.cafe = makeCafe();
-    state.img = assets[state.imgKey];
+    /* v2.6 — 예시 사진을 5칸에 기워 넣는다(직접 올린 칸은 그대로) */
+    state.slots.forEach(function(sl){
+      if (sl.key !== "upload") sl.img = assets[sl.key] || null;
+    });
     /* 썸네일 */
     $all("#thumbs .thumb").forEach(function(btn){
       var key = btn.getAttribute("data-key");
@@ -1093,19 +1141,30 @@
 
   /* ── 배경 사진 + 움직임 ── */
   function easeInOut(t){ return (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, t)))) / 2; }
+  function slotAt(i){ return state.slots[i] || state.slots[0]; }
+  /* 사진이 없는 장면은 앞 장면 사진으로, 앞에도 없으면 뒤 장면 사진으로 채운다 */
+  function imageAt(i){
+    var k;
+    for (k = i; k >= 0; k--){ if (state.slots[k] && state.slots[k].img) return state.slots[k].img; }
+    for (k = i + 1; k < SCENE_COUNT; k++){ if (state.slots[k] && state.slots[k].img) return state.slots[k].img; }
+    return null;
+  }
   function drawPhoto(p){
-    var R = RATIOS[state.ratio], img = state.img;
+    var R = RATIOS[state.ratio], img = imageAt(state.scene);
     if (!img) return;
+    var sl = slotAt(state.scene);
     var iw = img.width || img.naturalWidth || 1, ih = img.height || img.naturalHeight || 1;
     var base = Math.max(R.w/iw, R.h/ih);
+    var zoomV = isFinite(sl.zoom) ? sl.zoom : 1;
+    var ex = isFinite(sl.x) ? sl.x : 0, ey = isFinite(sl.y) ? sl.y : 0;
     var ez = easeInOut(p), mz = 1, mx = 0, my = 0;
     if (state.motion === "zoom") mz = 1 + 0.10 * ez;
     else if (state.motion === "pan") mx = (ez * 2 - 1) * 0.045 * R.w;
     else if (state.motion === "up") my = (0.5 - ez) * 0.075 * R.h;
-    var z = base * state.zoom * mz;
+    var z = base * zoomV * mz;
     var dw = iw*z, dh = ih*z;
-    var ox = (state.x / 100) * R.w + mx;
-    var oy = (state.y / 100) * R.h + my;
+    var ox = (ex / 100) * R.w + mx;
+    var oy = (ey / 100) * R.h + my;
     var maxX = Math.max(0, (dw - R.w)/2), maxY = Math.max(0, (dh - R.h)/2);
     ox = Math.max(-maxX, Math.min(maxX, ox));
     oy = Math.max(-maxY, Math.min(maxY, oy));
@@ -1710,9 +1769,27 @@
       y += tb2.lines.length*tb2.size*tb2.lh + min*.018*clamp;
       items.push({ k:"rule", kind:"title", y:y, w:sr.w*.12 });
       y += Math.max(3, min*.005*clamp) + min*.026*clamp;
-      var db = meas(T.desc.trim() || "2장면 설명", sr.y1 - y, min*.074, 700, 1.32, 24, "body");
+      var db = meas(T.desc.trim() || "2장면 소개", sr.y1 - y, min*.074, 700, 1.32, 24, "body");
       items.push({ k:"desc", kind:"body", b:db, y:y });
       y += db.lines.length*db.size*db.lh;
+    } else if (idx === 2){
+      var tbP = meas(T.title.trim() || "제목", min*.13, min*.048, 800, 1.12, 22, "title");
+      items.push({ k:"title2", kind:"title", b:tbP, y:y });
+      y += tbP.lines.length*tbP.size*tbP.lh + min*.018*clamp;
+      items.push({ k:"rule", kind:"title", y:y, w:sr.w*.12 });
+      y += Math.max(3, min*.005*clamp) + min*.026*clamp;
+      var pb2 = meas(T.point.trim() || "3장면 특징", sr.y1 - y, min*.078, 800, 1.30, 24, "body");
+      items.push({ k:"desc", kind:"body", b:pb2, y:y });
+      y += pb2.lines.length*pb2.size*pb2.lh;
+    } else if (idx === 3){
+      var tb4 = meas(T.title.trim() || "제목", min*.13, min*.048, 800, 1.12, 22, "title");
+      items.push({ k:"title2", kind:"title", b:tb4, y:y });
+      y += tb4.lines.length*tb4.size*tb4.lh + min*.018*clamp;
+      items.push({ k:"rule", kind:"title", y:y, w:sr.w*.12 });
+      y += Math.max(3, min*.005*clamp) + min*.026*clamp;
+      var fb = meas(T.proof.trim() || "4장면 신뢰", sr.y1 - y, min*.078, 800, 1.30, 24, "body");
+      items.push({ k:"desc", kind:"body", b:fb, y:y });
+      y += fb.lines.length*fb.size*fb.lh;
     } else {
       var tb3 = meas(T.title.trim() || "제목", min*.12, min*.050, 800, 1.12, 22, "title");
       items.push({ k:"title2", kind:"title", b:tb3, y:y });
@@ -1723,7 +1800,7 @@
       var pm = priceMetrics(pb, innerW);
       items.push({ k:"price", kind:"price", b:pb, y:y, m:pm });
       y += pm.boxH + min*.036*clamp;
-      var cb = meas(T.closing.trim() || "3장면 마무리", sr.y1 - y, min*.055, 800, 1.30, 22, "body");
+      var cb = meas(T.closing.trim() || "5장면 마무리", sr.y1 - y, min*.055, 800, 1.30, 22, "body");
       items.push({ k:"closing", kind:"body", b:cb, y:y });
       y += cb.lines.length*cb.size*cb.lh;
     }
@@ -1837,7 +1914,7 @@
     var sr = safeRect();
     var c = state.cfg;
     var key = [state.scene, state.ratio, state.style, state.text.topic, state.text.title,
-      state.text.hook, state.text.desc, state.text.price, state.text.closing,
+      state.text.hook, state.text.desc, state.text.point, state.text.proof, state.text.price, state.text.closing,
       c.title.shape, c.title.strength, c.title.size, c.title.stretch, c.title.tilt, c.title.skew,
       c.body.shape, c.body.strength, c.body.size, c.body.stretch, c.body.tilt, c.body.skew,
       c.price.shape, c.price.strength, c.price.size, c.price.stretch, c.price.tilt, c.price.skew
@@ -1994,11 +2071,11 @@
      3. 재생 · 녹화
      ══════════════════════════════════════════════════════════ */
   var anim = { running:false, t:0, last:0, recording:false, raf:0 };
-  function totalSec(){ return state.dur * 3; }
+  function totalSec(){ return state.dur * SCENE_COUNT; }
 
   function drawAt(t){
     var dur = state.dur;
-    var idx = Math.min(2, Math.floor(t / dur));
+    var idx = Math.min(SCENE_COUNT - 1, Math.floor(t / dur));
     var p = Math.min(1, (t - idx*dur) / dur);
     if (idx !== state.scene){ state.scene = idx; syncSceneUI(); }
     render(p, { guides:false });
@@ -2061,6 +2138,13 @@
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     $("#pvSceneName").textContent = SCENE_NAME[state.scene];
+    /* v2.6 — 5칸 사진 줄에서도 지금 장면이 빛나게 */
+    var nm = $("#imgSceneName");
+    if (nm) nm.textContent = SCENE_SHORT[state.scene];
+    $all("#slotGrid .slot").forEach(function(btn, i){
+      btn.classList.toggle("on", i === state.scene);
+      btn.setAttribute("aria-pressed", i === state.scene ? "true" : "false");
+    });
   }
   function renderIdle(){
     render(1, { guides: state.safe });
@@ -2344,6 +2428,8 @@
 
   var rec = { active:false, media:null, chunks:[], mime:"", stream:null, timer:null,
               canceled:false, startScene:0, hasAudio:false, videoStream:null };
+  /* v2.6 — 40~60초짜리는 6Mbps로 (50~80MB·화질 균형). 25초 이하는 예전처럼 8Mbps */
+  function videoBps(){ return totalSec() > 25 ? 6000000 : 8000000; }
 
   function allChecked(){
     return $("#chk1").checked && $("#chk2").checked && $("#chk3").checked;
@@ -2399,7 +2485,7 @@
       return;
     }
     try {
-      rec.media = new MediaRecorder(rec.stream, { mimeType: mime, videoBitsPerSecond: 8000000, audioBitsPerSecond: 128000 });
+      rec.media = new MediaRecorder(rec.stream, { mimeType: mime, videoBitsPerSecond: videoBps(), audioBitsPerSecond: 128000 });
     } catch (e){
       /* mp4 가 거부되면 webm 으로 한 번 더 */
       var alt = "";
@@ -2413,7 +2499,7 @@
         return;
       }
       rec.mime = alt;
-      try { rec.media = new MediaRecorder(rec.stream, { mimeType: alt, videoBitsPerSecond: 8000000, audioBitsPerSecond: 128000 }); }
+      try { rec.media = new MediaRecorder(rec.stream, { mimeType: alt, videoBitsPerSecond: videoBps(), audioBitsPerSecond: 128000 }); }
       catch (e3){
         rec.active = false;
         toast("녹화를 시작하지 못했습니다: " + e3.message);
@@ -2519,7 +2605,7 @@
     setPlayUI(false);
     if (opts.canceled) $("#recBox").classList.remove("on");
     else setTimeout(function(){ $("#recBox").classList.remove("on"); }, 900);
-    state.scene = opts.canceled ? backScene : 2;
+    state.scene = opts.canceled ? backScene : SCENE_COUNT - 1;
     anim.t = state.scene * state.dur;
     syncSceneUI();
     renderIdle();
@@ -2559,16 +2645,18 @@
     $("#title").value = state.text.title;
     $("#hook").value = state.text.hook;
     $("#desc").value = state.text.desc;
+    $("#point").value = state.text.point;
+    $("#proof").value = state.text.proof;
     $("#price").value = state.text.price;
     $("#closing").value = state.text.closing;
     countAll();
   }
   function countAll(){
-    [["title", 14], ["hook", 24], ["desc", 60], ["price", 18], ["closing", 24]].forEach(function(pair){
+    [["title", 14], ["hook", 24], ["desc", 60], ["point", 60], ["proof", 60], ["price", 18], ["closing", 24]].forEach(function(pair){
       var key = pair[0], limit = pair[1];
       var el = $('[data-cnt="' + key + '"]');
       if (!el) return;
-      var n = state.text[key].replace(/\n/g, "").length;
+      var n = String(state.text[key] || "").replace(/\n/g, "").length;
       el.textContent = n + "자" + (n > limit ? " (짧게 권장)" : "");
       el.classList.toggle("warn", n > limit);
     });
@@ -2626,11 +2714,17 @@
         o.classList.toggle("on", on);
         o.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      $("#totalTag").textContent = "3장면 · " + totalSec() + "초";
+      syncDurUI();
       anim.t = 0;
       renderIdle();
     });
   });
+  function syncDurUI(){
+    var txt = SCENE_COUNT + "장면 · " + totalSec() + "초";
+    $("#totalTag").textContent = txt;
+    var dt = $("#durTotal");
+    if (dt) dt.textContent = "장면당 " + state.dur + "초 · " + txt;
+  }
 
   /* ── 글자 모양 9종 · 대상별 조절 (v2.2) ── */
   function drawShapePreview(cv, shape, on){
@@ -2847,13 +2941,13 @@
     b.addEventListener("click", function(){
       state.target = b.getAttribute("data-target");
       syncCfgUI();
-      if (state.target === "price" && state.scene !== 2){
+      if (state.target === "price" && state.scene !== SCENE_COUNT - 1){
         stopPlay();
-        state.scene = 2;
-        anim.t = state.dur * 2;
+        state.scene = SCENE_COUNT - 1;
+        anim.t = state.dur * (SCENE_COUNT - 1);
         syncSceneUI();
         render(1, { guides:state.safe });
-        toast("가격 배지는 3장면에 있어요 — 3장면으로 옮겨 보여 드립니다.");
+        toast("가격 배지는 5장면에 있어요 — 5장면으로 옮겨 보여 드립니다.");
       } else {
         invalidateLayout();
       }
@@ -2992,83 +3086,196 @@
   bindText("title", "title");
   bindText("hook", "hook");
   bindText("desc", "desc");
+  bindText("point", "point");
+  bindText("proof", "proof");
   bindText("price", "price");
   bindText("closing", "closing");
 
-  /* 이미지 */
-  $("#fileInput").addEventListener("change", function(e){
-    var f = e.target.files && e.target.files[0];
-    if (!f) return;
-    if (!/^image\//.test(f.type)){ toast("이미지 파일만 올릴 수 있습니다."); return; }
-    var reader = new FileReader();
-    reader.onload = function(){
-      var im = new Image();
-      im.onload = function(){
-        state.img = im;
-        state.imgKey = "upload";
-        state.zoom = 1; state.x = 0; state.y = 0;
+  /* ── 이미지 (v2.6) — 장면마다 사진 한 장 · 5칸 ── */
+  function drawCover(g, img, w, h){
+    var iw = img.width || img.naturalWidth || 1, ih = img.height || img.naturalHeight || 1;
+    var sc = Math.max(w/iw, h/ih), dw = iw*sc, dh = ih*sc;
+    g.clearRect(0, 0, w, h);
+    g.drawImage(img, (w-dw)/2, (h-dh)/2, dw, dh);
+  }
+  function slotLabel(i){
+    var sl = state.slots[i];
+    if (sl && sl.uploaded && sl.img) return "내 사진";
+    if (sl && sl.key && assets[sl.key]) return assetLabel[sl.key] || "예시";
+    return "앞 사진";
+  }
+  function buildSlotGrid(){
+    var host = $("#slotGrid");
+    if (!host || host.getAttribute("data-built") === "1") return;
+    for (var i = 0; i < SCENE_COUNT; i++){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "slot";
+      b.setAttribute("data-slot", String(i));
+      b.setAttribute("aria-pressed", "false");
+      var cv = document.createElement("canvas");
+      cv.width = 120; cv.height = 160;
+      cv.setAttribute("aria-hidden", "true");
+      var sn = document.createElement("b");
+      sn.className = "sn"; sn.textContent = String(i + 1);
+      var lb = document.createElement("span");
+      lb.className = "lb"; lb.textContent = "—";
+      b.setAttribute("aria-label", SCENE_SHORT[i] + " 사진");
+      b.appendChild(cv); b.appendChild(sn); b.appendChild(lb);
+      b.addEventListener("click", function(){
+        var idx = Number(this.getAttribute("data-slot"));
+        stopPlay();
+        state.scene = idx;
+        anim.t = idx * state.dur;
+        syncSceneUI();
         syncImgUI();
-        $all("#thumbs .thumb").forEach(function(t){ t.classList.remove("on"); t.setAttribute("aria-pressed", "false"); });
-        renderIdle();
-        toast("내 이미지를 올렸습니다 — " + im.naturalWidth + "×" + im.naturalHeight);
+        render(1, { guides: state.safe });
+      });
+      host.appendChild(b);
+    }
+    host.setAttribute("data-built", "1");
+  }
+  function drawSlotThumbs(){
+    $all("#slotGrid .slot").forEach(function(btn, i){
+      var cv = btn.querySelector("canvas");
+      var lb = btn.querySelector(".lb");
+      var sl = state.slots[i];
+      var img = imageAt(i);
+      var own = !!(sl && sl.img);
+      btn.classList.toggle("empty", !own);
+      if (cv){
+        var g = cv.getContext("2d");
+        if (img) drawCover(g, img, cv.width, cv.height);
+        else g.clearRect(0, 0, cv.width, cv.height);
+      }
+      if (lb) lb.textContent = own ? slotLabel(i) : "앞 사진";
+    });
+    var note = $("#slotNote");
+    if (note){
+      var up = 0, ex = 0, empty = 0;
+      state.slots.forEach(function(s){ if (s.uploaded && s.img) up++; else if (s.img) ex++; else empty++; });
+      var bits = ["직접 올린 사진 <b>" + up + "장</b>", "예시 <b>" + ex + "칸</b>"];
+      if (empty) bits.push("비어 있는 <b>" + empty + "칸</b>은 앞 장면 사진으로 채웁니다");
+      note.innerHTML = "지금 5칸 — " + bits.join(" · ");
+    }
+  }
+  function setSlotImage(i, img, key){
+    if (i < 0 || i >= SCENE_COUNT) return;
+    var sl = state.slots[i];
+    sl.img = img;
+    sl.key = key;
+    sl.uploaded = key === "upload";
+    sl.zoom = 1; sl.x = 0; sl.y = 0;
+  }
+  function readImageFile(file){
+    return new Promise(function(resolve){
+      if (!file || !/^image\//.test(file.type || "")){ resolve(null); return; }
+      var reader = new FileReader();
+      reader.onload = function(){
+        var im = new Image();
+        im.onload = function(){ resolve(im); };
+        im.onerror = function(){ resolve(null); };
+        im.src = reader.result;
       };
-      im.onerror = function(){ toast("이미지를 읽지 못했습니다. 다른 파일로 시도해 주세요."); };
-      im.src = reader.result;
-    };
-    reader.onerror = function(){ toast("파일을 읽지 못했습니다."); };
-    reader.readAsDataURL(f);
+      reader.onerror = function(){ resolve(null); };
+      reader.readAsDataURL(file);
+    });
+  }
+  $("#fileInput").addEventListener("change", function(e){
+    var files = Array.prototype.slice.call(e.target.files || []);
     e.target.value = "";
+    if (!files.length) return;
+    /* 한 장이면 지금 장면에, 여러 장이면 1장면부터 차례대로 */
+    if (files.length === 1){
+      var idx = state.scene;
+      readImageFile(files[0]).then(function(im){
+        if (!im){ toast("이미지를 읽지 못했습니다. 다른 파일로 시도해 주세요."); return; }
+        setSlotImage(idx, im, "upload");
+        syncImgUI();
+        drawSlotThumbs();
+        renderIdle();
+        toast((idx + 1) + "장면 사진을 올렸습니다 — " + im.naturalWidth + "×" + im.naturalHeight);
+      });
+      return;
+    }
+    var targets = files.slice(0, SCENE_COUNT);
+    Promise.all(targets.map(readImageFile)).then(function(ims){
+      var n = 0;
+      ims.forEach(function(im, i){ if (im){ setSlotImage(i, im, "upload"); n++; } });
+      if (!n){ toast("사진을 읽지 못했습니다. 다른 파일로 시도해 주세요."); return; }
+      state.scene = 0; anim.t = 0;
+      syncSceneUI(); syncImgUI(); drawSlotThumbs(); renderIdle();
+      toast(n + "장을 1장면부터 차례대로 넣었습니다" + (files.length > n ? " — 읽지 못한 파일 " + (files.length - n) + "장" : ""));
+    });
   });
 
   $all("#thumbs .thumb").forEach(function(b){
     b.addEventListener("click", function(){
       var key = b.getAttribute("data-key");
-      state.imgKey = key;
-      state.img = assets[key];
-      state.zoom = 1; state.x = 0; state.y = 0;
-      syncImgUI();
-      $all("#thumbs .thumb").forEach(function(t){
-        var on = (t === b);
-        t.classList.toggle("on", on);
-        t.setAttribute("aria-pressed", on ? "true" : "false");
+      state.slots.forEach(function(sl){
+        sl.key = key; sl.img = assets[key]; sl.uploaded = false; sl.zoom = 1; sl.x = 0; sl.y = 0;
       });
+      syncImgUI();
+      drawSlotThumbs();
       renderIdle();
+      toast("예시 사진 '" + (assetLabel[key] || key) + "'을 5장면에 모두 넣었습니다");
     });
   });
   $("#resetImgBtn").addEventListener("click", function(){
     var b = document.querySelector('#thumbs .thumb[data-key="candle"]');
     if (b) b.click();
   });
+  $("#slotClearBtn").addEventListener("click", function(){
+    var i = state.scene, sl = state.slots[i];
+    sl.img = null; sl.key = null; sl.uploaded = false;
+    sl.zoom = 1; sl.x = 0; sl.y = 0;
+    syncImgUI(); drawSlotThumbs(); renderIdle();
+    toast((i + 1) + "장면 사진을 비웠습니다 — " + (i === 0 ? "앞 장면이 없어 뒤 장면 사진으로 채워집니다" : "앞 장면 사진으로 채워집니다"));
+  });
   function syncImgUI(){
-    $("#zoom").value = String(Math.round(state.zoom * 100));
-    $("#zoomOut").textContent = Math.round(state.zoom * 100) + "%";
-    $("#posX").value = String(state.x);
-    $("#posXOut").textContent = String(state.x);
-    $("#posY").value = String(state.y);
-    $("#posYOut").textContent = String(state.y);
+    var sl = slotAt(state.scene);
+    var zv = isFinite(sl.zoom) ? sl.zoom : 1;
+    var xv = isFinite(sl.x) ? sl.x : 0, yv = isFinite(sl.y) ? sl.y : 0;
+    $("#zoom").value = String(Math.round(zv * 100));
+    $("#zoomOut").textContent = Math.round(zv * 100) + "%";
+    $("#posX").value = String(xv);
+    $("#posXOut").textContent = String(xv);
+    $("#posY").value = String(yv);
+    $("#posYOut").textContent = String(yv);
+    var nm = $("#imgSceneName");
+    if (nm) nm.textContent = SCENE_SHORT[state.scene];
+    var firstKey = state.slots[0] && !state.slots[0].uploaded ? state.slots[0].key : null;
     $all("#thumbs .thumb").forEach(function(t){
-      var on = state.imgKey !== "upload" && t.getAttribute("data-key") === state.imgKey;
+      var on = !!firstKey && t.getAttribute("data-key") === firstKey;
       t.classList.toggle("on", on);
       t.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    $all("#slotGrid .slot").forEach(function(btn, i){
+      btn.classList.toggle("on", i === state.scene);
+      btn.setAttribute("aria-pressed", i === state.scene ? "true" : "false");
+    });
   }
   $("#zoom").addEventListener("input", function(){
-    state.zoom = Number($("#zoom").value) / 100;
-    $("#zoomOut").textContent = Math.round(state.zoom * 100) + "%";
+    var sl = slotAt(state.scene);
+    sl.zoom = Number($("#zoom").value) / 100;
+    $("#zoomOut").textContent = Math.round(sl.zoom * 100) + "%";
     if (!anim.running && !rec.active) renderIdle();
   });
   $("#posX").addEventListener("input", function(){
-    state.x = Number($("#posX").value);
-    $("#posXOut").textContent = String(state.x);
+    var sl = slotAt(state.scene);
+    sl.x = Number($("#posX").value);
+    $("#posXOut").textContent = String(sl.x);
     if (!anim.running && !rec.active) renderIdle();
   });
   $("#posY").addEventListener("input", function(){
-    state.y = Number($("#posY").value);
-    $("#posYOut").textContent = String(state.y);
+    var sl = slotAt(state.scene);
+    sl.y = Number($("#posY").value);
+    $("#posYOut").textContent = String(sl.y);
     if (!anim.running && !rec.active) renderIdle();
   });
   $("#centerImgBtn").addEventListener("click", function(){
-    state.x = 0; state.y = 0;
+    var sl = slotAt(state.scene);
+    sl.x = 0; sl.y = 0;
     syncImgUI();
     renderIdle();
   });
@@ -3157,7 +3364,7 @@
   });
   $("#jumpBtn").addEventListener("click", function(){
     stopPlay();
-    state.scene = (state.scene + 1) % 3;
+    state.scene = (state.scene + 1) % SCENE_COUNT;
     anim.t = state.scene * state.dur;
     syncSceneUI();
     render(1, { guides:state.safe });
@@ -3256,13 +3463,19 @@
     return {
       v:1, at:new Date().toISOString(),
       ratio:state.ratio, style:state.style, motion:state.motion, dur:state.dur,
-      zoom:+(state.zoom.toFixed(3)), x:state.x, y:state.y,
       safe:state.safe, target:state.target,
-      text:{ topic:t.topic, title:t.title, hook:t.hook, desc:t.desc, price:t.price, closing:t.closing },
+      text:{ topic:t.topic, title:t.title, hook:t.hook, desc:t.desc, point:t.point, proof:t.proof, price:t.price, closing:t.closing },
       cfg:{ title:cpCfg(state.cfg.title), body:cpCfg(state.cfg.body), price:cpCfg(state.cfg.price) },
       audio:{ voiceVol:AU.set.voiceVol, bgmVol:AU.set.bgmVol, loop:AU.set.loop, duck:AU.set.duck, fade:AU.set.fade, monitor:AU.set.monitor },
-      imgKey: state.imgKey === "upload" ? "candle" : state.imgKey,
-      imgUploaded: state.imgKey === "upload",
+      slots: state.slots.map(function(sl){
+        return {
+          key: sl.uploaded ? "upload" : (sl.key || ""),
+          uploaded: !!sl.uploaded,
+          zoom: +(isFinite(sl.zoom) ? sl.zoom : 1).toFixed(3),
+          x: isFinite(sl.x) ? sl.x : 0,
+          y: isFinite(sl.y) ? sl.y : 0
+        };
+      }),
       audioFiles:{ voice:!!AU.voiceBuf, bgm:!!AU.bgmBuf },
       collapsed: $("#previewCol").classList.contains("collapsed")
     };
@@ -3314,14 +3527,11 @@
     if (RATIOS[d.ratio]) state.ratio = d.ratio;
     if (STYLE_NAME[d.style]) state.style = d.style;
     if (["zoom", "pan", "up"].indexOf(d.motion) >= 0) state.motion = d.motion;
-    if ([3, 4, 5].indexOf(Number(d.dur)) >= 0) state.dur = Number(d.dur);
-    if (d.zoom != null) state.zoom = clampNum(d.zoom, 1, 2.2);
-    if (d.x != null) state.x = clampNum(d.x, -50, 50);
-    if (d.y != null) state.y = clampNum(d.y, -50, 50);
+    if (DUR_CHOICES.indexOf(Number(d.dur)) >= 0) state.dur = Number(d.dur);
     if (typeof d.safe === "boolean") state.safe = d.safe;
     if (TARGET_NAME[d.target]) state.target = d.target;
     var t = d.text || {};
-    ["topic", "title", "hook", "desc", "price", "closing"].forEach(function(k){
+    ["topic", "title", "hook", "desc", "point", "proof", "price", "closing"].forEach(function(k){
       if (typeof t[k] === "string") state.text[k] = t[k].slice(0, 800);
     });
     var c = d.cfg || {};
@@ -3348,10 +3558,34 @@
       });
     }
     if (assets[d.imgKey]){
-      state.imgKey = d.imgKey;
-      state.img = assets[d.imgKey];
+      /* v2.5 저장본 호환 — 한 장이던 사진을 5칸에 그대로 */
+      var k0 = d.imgKey;
+      state.slots = defaultSlots();
+      state.slots.forEach(function(sl){ sl.key = k0; sl.img = assets[k0]; sl.uploaded = false; });
     }
-    if (d.imgUploaded) notes.push("올렸던 <b>사진</b>은 이 기기 보안상 복원되지 않으니 다시 골라 주세요");
+    /* v2.6 — 장면별 5칸 사진 */
+    if (Array.isArray(d.slots)){
+      state.slots = defaultSlots();
+      d.slots.slice(0, SCENE_COUNT).forEach(function(src, i){
+        if (!src) return;
+        var sl = state.slots[i];
+        if (src.uploaded){ sl.key = "upload"; sl.img = null; sl.uploaded = true; }
+        else if (src.key && assets[src.key]){ sl.key = src.key; sl.img = assets[src.key]; sl.uploaded = false; }
+        else { sl.key = null; sl.img = null; sl.uploaded = false; }
+        sl.zoom = clampNum(src.zoom == null ? 1 : src.zoom, 1, 2.2);
+        sl.x = clampNum(src.x == null ? 0 : src.x, -50, 50);
+        sl.y = clampNum(src.y == null ? 0 : src.y, -50, 50);
+      });
+    }
+    var anyImg = state.slots.some(function(sl){ return !!sl.img; });
+    var upSlots = state.slots.filter(function(sl){ return sl.uploaded; }).length;
+    if (!anyImg && upSlots){
+      /* 올렸던 사진은 다시 올려야 한다 — 전부 비어 보이지 않게 예시로 채워 둔다 */
+      state.slots.forEach(function(sl){ sl.key = "candle"; sl.img = assets.candle; sl.uploaded = false; });
+      notes.push("올렸던 <b>사진</b>은 이 기기 보안상 복원되지 않아 예시 사진으로 채워 두었으니 다시 골라 주세요");
+    } else if (upSlots || d.imgUploaded){
+      notes.push("올렸던 <b>사진</b>은 이 기기 보안상 복원되지 않으니 그 장면에만 다시 올려 주세요");
+    }
     if (d.audioFiles && (d.audioFiles.voice || d.audioFiles.bgm)) notes.push("올렸던 <b>소리 파일</b>도 다시 올려 주세요");
     restoredAt = d.at || "";
     if (d.collapsed) setTimeout(function(){ setPreviewCollapsed(true, { silent:true }); }, 0);
@@ -3371,7 +3605,7 @@
     setSegGroup("#styleSeg", "data-style", state.style);
     setSegGroup("#motionSeg", "data-motion", state.motion);
     setSegGroup("#durSeg", "data-dur", state.dur);
-    $("#totalTag").textContent = "3장면 · " + totalSec() + "초";
+    syncDurUI();
   }
   function syncAudioControls(){
     $("#voiceVol").value = String(AU.set.voiceVol);
@@ -3389,6 +3623,7 @@
     syncRatioUI();
     syncSegs();
     syncImgUI();
+    drawSlotThumbs();
     syncCfgUI();
     syncAudioControls();
     syncAudioUI();
@@ -3466,9 +3701,10 @@
   function resetAll(){
     hideResetConfirm(false);
     try { localStorage.removeItem(DRAFT_KEY); } catch (e){}
-    state.ratio = "9:16"; state.scene = 0; state.style = "candle"; state.motion = "zoom"; state.dur = 4;
-    state.zoom = 1; state.x = 0; state.y = 0; state.target = "title"; state.safe = true;
-    state.imgKey = "candle"; state.img = assets.candle;
+    state.ratio = "9:16"; state.scene = 0; state.style = "candle"; state.motion = "zoom"; state.dur = 10;
+    state.target = "title"; state.safe = true;
+    state.slots = defaultSlots();
+    state.slots.forEach(function(sl){ sl.img = assets.candle; });
     state.text = defaultText();
     ["title", "body", "price"].forEach(function(k){ state.cfg[k] = cfgDefault(k); });
     AU.set = { voiceVol:100, bgmVol:35, loop:true, duck:true, fade:true, monitor:true };
@@ -3506,6 +3742,7 @@
      5. 시작
      ══════════════════════════════════════════════════════════ */
   buildAssets();
+  buildSlotGrid();
   restoreDraft();
   syncAllFromState();
   syncPanelHeight();
@@ -3513,7 +3750,16 @@
 
   /* 검증용 최소 공개 (읽기 전용 정보) */
   window.AK_TEMPLATE = {
-    version: "2.5.0",
+    version: "2.6.0",
+    scenes: SCENE_COUNT,
+    durChoices: DUR_CHOICES.slice(),
+    slotsInfo: function(){
+      return state.slots.map(function(sl, i){
+        return { i:i, key:sl.key, uploaded:!!sl.uploaded, hasImg:!!sl.img,
+                 shownFrom:(function(){ var img = imageAt(i); return img ? (state.slots.findIndex(function(s){ return s.img === img; })) : -1; })(),
+                 zoom:+(isFinite(sl.zoom)?sl.zoom:1).toFixed(2), x:sl.x, y:sl.y };
+      });
+    },
     draft: function(){ return draftSnapshot(); },
     preview: function(){
       var col = $("#previewCol").getBoundingClientRect();
