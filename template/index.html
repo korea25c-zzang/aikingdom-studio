@@ -2678,9 +2678,29 @@
       toast("포스터 PNG 저장 완료 — " + fmtMB(blob.size));
       renderIdle();
     };
-    if (stage.toBlob) stage.toBlob(done, "image/png");
+    /* v2.6 — 화면(캔버스)을 그대로 뜨지 않고, 지금 설정으로 **새 캔버스에 다시 그려** PNG를 만든다.
+       녹화(captureStream)를 한 뒤에는 stage.toBlob 이 검은 화면을 내는 브라우저가 있어(실측) 그 길을 피한다. */
+    var R = RATIOS[state.ratio];
+    var out = document.createElement("canvas");
+    out.width = R.w; out.height = R.h;
+    var g2 = out.getContext("2d");
+    var prev = ctx;
+    ctx = g2;
+    try {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, R.w, R.h);
+      ctx.fillStyle = "#0A0D14";
+      ctx.fillRect(0, 0, R.w, R.h);
+      drawPhoto(1);
+      drawVeil();
+      drawSceneLayout(currentLayout(), safeRect());
+    } finally {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx = prev;
+    }
+    if (out.toBlob) out.toBlob(done, "image/png");
     else {
-      var url = stage.toDataURL("image/png");
+      var url = out.toDataURL("image/png");
       var a = document.createElement("a");
       a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       renderIdle();
