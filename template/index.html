@@ -184,6 +184,32 @@
   .sgrid .shead{font-size:10.5px;gap:4px}
   .sgrid .shead output{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:11px;font-weight:900;color:#DBEAFE;background:rgba(59,130,246,.16);border:1px solid rgba(59,130,246,.42);border-radius:7px;padding:0 6px;line-height:1.5}
 
+  /* v2.5 — 글자 색상 (제목·장면 글자·가격 배지 따로) — 손가락으로 누르기 쉽게 44px */
+  .colorwrap{margin-top:4px}
+  .swatches{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+  .swatches .sw{position:relative;flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1.5px solid #33425E;border-radius:12px;background:#101725;color:var(--ink);cursor:pointer;font-size:12.5px;font-weight:900;line-height:1.2}
+  .swatches .sw:hover{border-color:#3E5A86}
+  .swatches .sw i{display:block;width:28px;height:28px;border-radius:9px;background:var(--c,#fff);border:1px solid rgba(0,0,0,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+  .swatches .sw.on{border-color:#FACC15;box-shadow:0 0 0 2px rgba(250,204,21,.32)}
+  .swatches .sw.on::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 0 4px #000,0 1px 5px #000;pointer-events:none}
+  .swatches .sw.theme{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:104px;height:44px;padding:0 12px}
+  .swatches .sw.theme i{width:20px;height:20px;border-radius:6px;background:conic-gradient(#FACC15,#F472B6,#60A5FA,#4ADE80,#FACC15)}
+  .swatches .sw.theme.on{background:rgba(250,204,21,.12)}
+  .swatches .sw.theme.on::after{content:none}
+  .swatches .sw:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+  .colorrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .colorb{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;border:1.5px solid #33425E;border-radius:12px;background:#101725;color:var(--ink);font-size:12.5px;font-weight:900;cursor:pointer}
+  .colorb:hover{border-color:#3E5A86}
+  .colorb input[type=color]{width:30px;height:30px;padding:0;border:none;border-radius:8px;background:none;cursor:pointer}
+  .colorb input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  .colorb input[type=color]::-webkit-color-swatch{border:1px solid rgba(255,255,255,.35);border-radius:8px}
+  .colornote{font-size:11px;font-weight:700;color:var(--mut);line-height:1.45;margin:7px 0 0;word-break:keep-all}
+  .colornote b{color:#BFDBFE}
+  /* v2.5 — 캔버스에서 글자를 끌어 위치 옮기기 */
+  #stage.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+  .draghint{font-size:11px;font-weight:700;color:var(--mut);line-height:1.45;margin:6px 0 0;word-break:keep-all}
+  .draghint b{color:var(--gold)}
+
   /* 소리 · 성우+BGM 믹싱 (v2.3) */
   .audiobox{margin-top:14px;padding:12px 11px 13px;border:1.5px solid #33425E;border-radius:13px;background:#0E1622;min-width:0}
   .audiobox .lead{font-size:11.5px;font-weight:700;color:var(--mut);line-height:1.5;margin:0 0 9px;word-break:keep-all}
@@ -314,7 +340,7 @@
     </a>
     <span class="advisor-badge" id="chiefAdvisorBadge" title='수석자문 : "Muse AI 소희"'>수석자문 : <b>"Muse AI 소희"</b></span>
     <nav class="topnav" aria-label="도구 이동">
-      <span class="ver">v2.4.3</span>
+      <span class="ver">v2.5.0</span>
       <a href="../">홈</a>
       <a href="../editor/">1호</a>
       <a href="../studio-169/">2호</a>
@@ -349,7 +375,7 @@
       <span class="grow"></span>
       <button type="button" class="mini on" id="safeBtn" aria-pressed="true" title="세이프존 가이드는 저장 파일에 들어가지 않습니다">📐 세이프존</button>
     </div>
-    <p class="pv-note">화면에 보이는 그대로가 결과물입니다. <b>세이프존 선은 저장 파일에 들어가지 않습니다.</b></p>
+    <p class="pv-note">화면에 보이는 그대로가 결과물입니다. <b>글자를 끌면 그 자리로 옮겨집니다.</b> <b>세이프존 선은 저장 파일에 들어가지 않습니다.</b></p>
     </div>
 
     <div class="pv-extra">
@@ -375,7 +401,7 @@
       </span>
     </div>
     <div class="resetconfirm" id="resetConfirm" role="alertdialog" aria-labelledby="resetConfirmMsg" aria-describedby="resetConfirmSub" hidden>
-      <p class="rcmsg" id="resetConfirmMsg"><b>정말 초기화할까요?</b><span id="resetConfirmSub">이미지·글자·소리 설정이 처음 상태(따뜻한 캔들 · 아치형 · 크기 100% · 비틀기 0°)로 돌아가고, 이 기기에 저장해 둔 입력값도 지워집니다.</span></p>
+      <p class="rcmsg" id="resetConfirmMsg"><b>정말 초기화할까요?</b><span id="resetConfirmSub">이미지·글자·소리 설정이 처음 상태(따뜻한 캔들 · 아치형 · 크기 100% · 비틀기 0° · 옮긴 자리 없음 · 원래 색)로 돌아가고, 이 기기에 저장해 둔 입력값도 지워집니다.</span></p>
       <div class="rcacts">
         <button type="button" class="btn rcgo" id="resetConfirmYes">네, 초기화</button>
         <button type="button" class="btn rcno" id="resetConfirmNo">취소</button>
@@ -476,12 +502,21 @@
             <input id="cfgSkew" type="range" min="-25" max="25" step="1" value="0">
           </div>
         </div>
+        <div class="colorwrap">
+          <label class="fl">글자 색상 <span class="cnt" id="colorName">기본(테마)</span></label>
+          <div class="swatches" id="colorSeg" role="group" aria-label="글자 색상"></div>
+          <div class="colorrow">
+            <label class="colorb" for="cfgColor"><span aria-hidden="true">🎨</span>직접 고르기<input id="cfgColor" type="color" value="#ffffff" aria-label="글자 색 직접 고르기"></label>
+          </div>
+          <p class="colornote">지금 고른 <b id="colorTargetName">제목</b>에만 적용됩니다.
+            <b>기본(테마)</b>을 누르면 스타일 원래 색으로 돌아가고, 고른 색은 미리보기·저장 파일에 똑같이 들어갑니다.</p>
+        </div>
         <div class="subrow">
           <button type="button" class="btn" id="cfgResetBtn"><span class="ico" aria-hidden="true">↺</span>이 대상 초기화</button>
           <button type="button" class="btn" id="cfgResetAllBtn">셋 다 초기화</button>
         </div>
-        <p class="fineprint">제목·장면 글자·가격 배지는 <b>따로따로</b> 기억합니다. 저장한 영상·PNG에도 그대로 들어가고,
-          모양을 크게 걸어 세이프존을 넘을 것 같으면 글자를 조금 줄여 맞춥니다.</p>
+          <p class="fineprint">제목·장면 글자·가격 배지는 <b>따로따로</b> 기억합니다. 미리보기에서 글자를 <b>끌어 위치</b>도 옮길 수 있고,
+          저장한 영상·PNG에도 그대로 들어갑니다. 모양을 크게 걸어 세이프존을 넘을 것 같으면 글자를 조금 줄여 맞춥니다.</p>
       </div>
 
       <label class="fl" for="title">제목 <span class="cnt" data-cnt="title">0자</span></label>
@@ -627,7 +662,7 @@
 <footer>
   <div class="wrap">
     <div class="foottop">
-      <span><b>Ai KingDom · 4호 템플릿 AI 도구 v2.4.3</b> · B.기획실 · 2026.12.11</span>
+      <span><b>Ai KingDom · 4호 템플릿 AI 도구 v2.5.0</b> · B.기획실 · 2026.12.14</span>
       <span class="advisor">수석자문 : "Muse AI 소희"</span>
     </div>
     미리보기와 저장 파일은 같은 캔버스에서 그립니다(화면에 보이는 그대로). 세이프존 선은 저장 파일에 들어가지 않습니다.<br>
@@ -1162,10 +1197,42 @@
   function cfgDefault(kind){
     return {
       shape: kind === "title" ? "arch" : "line",
-      strength: 80, size: 100, stretch: 100, tilt: 0, skew: 0
+      strength: 80, size: 100, stretch: 100, tilt: 0, skew: 0,
+      color: "",      /* v2.5 — 빈 값이면 스타일 원래 색(테마) */
+      dx: 0, dy: 0     /* v2.5 — 캔버스에서 끌어 옮긴 자리 */
     };
   }
   function cfgOf(kind){ return state.cfg[kind] || state.cfg.body; }
+
+  /* ── 글자 색상 (v2.5) — 대상별 색이 있으면 그것을, 없으면 스타일 원래 색을 쓴다 ── */
+  function normHex(v){
+    v = String(v == null ? "" : v).trim();
+    return /^#[0-9a-fA-F]{6}$/.test(v) ? v.toUpperCase() : "";
+  }
+  function kindColor(kind, def){
+    var c = cfgOf(kind);
+    return normHex(c && c.color) || def;
+  }
+  /* 끌어 옮긴 자리 — 옛 저장본에는 없으니 없으면 0 */
+  function offOf(cfg){
+    cfg = cfg || {};
+    return {
+      dx: isFinite(cfg.dx) ? Number(cfg.dx) : 0,
+      dy: isFinite(cfg.dy) ? Number(cfg.dy) : 0
+    };
+  }
+  function hexToRgba(hex, a){
+    var h = normHex(hex);
+    if (!h) return "rgba(255,255,255," + a + ")";
+    return "rgba(" + parseInt(h.slice(1,3),16) + "," + parseInt(h.slice(3,5),16) + "," + parseInt(h.slice(5,7),16) + "," + a + ")";
+  }
+  /* '직접 고르기' 색판이 어디서 시작할지 — 지금 대상의 테마 색 */
+  function themeColorOf(kind){
+    var st = STYLES[state.style] || STYLES.candle;
+    if (kind === "title") return normHex(st.title) || "#FFFFFF";
+    if (kind === "price") return normHex(state.style === "poster" ? st.priceFill[0] : st.priceInk) || "#FFFFFF";
+    return normHex(st.body) || "#FFFFFF";
+  }
 
   /* 모양 곡선 — 줄 폭 W(px)·글자 크기 em(px) 위 t(0~1) 위치에서
      좌우 이동 x, 위아래 이동 y, 회전각 ang, 글자 배율 sc.
@@ -1530,8 +1597,11 @@
     var st = STYLES[state.style], b = it.b, m = it.m, cfg = cfgOf("price");
     var stretch = clampNum(cfg.stretch, 70, 150) / 100;
     var warped = cfg.shape !== "line" && clampNum(cfg.strength, 0, 100) > 0.5;
+    /* v2.5 — 가격 글자 색: 고른 색이 있으면 그것, 없으면 스타일 원래 색 */
+    var pc = normHex(cfg.color);
+    var ink = pc || st.priceInk;
     if (state.style === "poster"){
-      drawWarpBlockText(b, x0, it.y, st.priceFill[0], "price",
+      drawWarpBlockText(b, x0, it.y, pc || st.priceFill[0], "price",
         { stroke:"rgba(0,0,0,.92)", lineWidth:Math.max(6, b.size*.14) });
       return;
     }
@@ -1568,13 +1638,14 @@
       }
       ctx.save();
       ctx.shadowColor = "rgba(0,0,0,.30)"; ctx.shadowBlur = Math.max(6, b.size*.12);
-      drawWarpBlockText(b, tx, it.y + m.padY, st.priceInk, "price", { shadow:false });
+      drawWarpBlockText(b, tx, it.y + m.padY, ink, "price", { shadow:false });
       ctx.restore();
     } else {
-      drawWarpBlockText(b, x0, it.y + m.padY, st.priceInk, "price", { shadow:false });
+      drawWarpBlockText(b, x0, it.y + m.padY, ink, "price", { shadow:false });
       var th = Math.max(3, b.size*.05);
+      var ul = pc ? hexToRgba(pc, .8) : "rgba(255,255,255,.88)";
       ctx.save();
-      ctx.fillStyle = "rgba(255,255,255,.88)";
+      ctx.fillStyle = ul;
       if (warped){
         var L0 = textChars(b.lines[b.lines.length-1] || "", b.size, b.weight || 900);
         var pts = curvePoints(L0, x0, it.y + m.padY + (b.lines.length-1)*b.size*b.lh, b.size, cfg, 24);
@@ -1584,7 +1655,7 @@
           if (i) ctx.lineTo(p.x, yy); else ctx.moveTo(p.x, yy);
         });
         ctx.lineWidth = th; ctx.lineJoin = "round";
-        ctx.strokeStyle = "rgba(255,255,255,.88)";
+        ctx.strokeStyle = ul;
         ctx.stroke();
       } else {
         ctx.fillRect(x0, it.y + m.boxH - th, m.textW*stretch, th);
@@ -1788,8 +1859,10 @@
       var g = L.groups[kind];
       if (!g) return;
       var cfg = cfgOf(kind);
+      var o = offOf(cfg);
       var c = g.center;
       ctx.save();
+      ctx.translate(o.dx, o.dy);
       ctx.translate(c.x, c.y);
       if (cfg.skew) ctx.transform(1, 0, Math.tan(clampNum(cfg.skew, -25, 25) * Math.PI/180), 1, 0, 0);
       if (cfg.tilt) ctx.rotate(clampNum(cfg.tilt, -20, 20) * Math.PI/180);
@@ -1797,19 +1870,19 @@
       L.items.forEach(function(it){
         var k = ITEM_KIND[it.k] || "body";
         if (k !== kind) return;
-        if (it.k === "kicker") drawWarpBlockText(it.b, sr.x0, it.y, st.kicker, "body");
+        if (it.k === "kicker") drawWarpBlockText(it.b, sr.x0, it.y, kindColor("body", st.kicker), "body");
         else if (it.k === "title"){
           if (st.titleBand) drawTitleBand(it.b, sr.x0, it.y);
-          drawWarpBlockText(it.b, sr.x0, it.y, st.title, "title");
+          drawWarpBlockText(it.b, sr.x0, it.y, kindColor("title", st.title), "title");
         }
-        else if (it.k === "title2") drawWarpBlockText(it.b, sr.x0, it.y, st.title2, "title");
+        else if (it.k === "title2") drawWarpBlockText(it.b, sr.x0, it.y, kindColor("title", st.title2), "title");
         else if (it.k === "rule"){
-          ctx.fillStyle = st.rule;
+          ctx.fillStyle = kindColor("title", st.rule);
           ctx.fillRect(sr.x0, it.y, it.w, Math.max(3, min*.005));
         }
-        else if (it.k === "hook" || it.k === "desc") drawWarpBlockText(it.b, sr.x0, it.y, st.body, "body");
+        else if (it.k === "hook" || it.k === "desc") drawWarpBlockText(it.b, sr.x0, it.y, kindColor("body", st.body), "body");
         else if (it.k === "price") drawPriceItem(it, sr.x0);
-        else if (it.k === "closing") drawWarpBlockText(it.b, sr.x0, it.y, st.closing, "body");
+        else if (it.k === "closing") drawWarpBlockText(it.b, sr.x0, it.y, kindColor("body", st.closing), "body");
       });
       ctx.restore();
     });
@@ -2584,6 +2657,85 @@
     });
     host.setAttribute("data-built", "1");
   }
+  /* ── 글자 색상 버튼 (v2.5) — 기본(테마) + 대표 색 8종 + 직접 고르기 ── */
+  var COLOR_SWATCHES = [
+    { c:"", n:"기본(테마)" },
+    { c:"#FFFFFF", n:"흰색" },
+    { c:"#111111", n:"검정" },
+    { c:"#FACC15", n:"노랑" },
+    { c:"#E0A33A", n:"골드" },
+    { c:"#EF4444", n:"빨강" },
+    { c:"#60A5FA", n:"하늘" },
+    { c:"#4ADE80", n:"연두" },
+    { c:"#F472B6", n:"분홍" }
+  ];
+  function colorLabelOf(hex){
+    if (!hex) return "기본(테마)";
+    var name = "";
+    COLOR_SWATCHES.forEach(function(s){ if (s.c && s.c.toUpperCase() === hex) name = s.n; });
+    return name || hex;
+  }
+  function buildColorButtons(){
+    var host = $("#colorSeg");
+    if (!host || host.getAttribute("data-built") === "1") return;
+    COLOR_SWATCHES.forEach(function(s){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "sw" + (s.c ? "" : " theme");
+      b.setAttribute("data-color", s.c);
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", s.n === "기본(테마)" ? "기본(테마) 색으로" : s.n);
+      b.title = s.n;
+      var dot = document.createElement("i");
+      if (s.c) dot.style.setProperty("--c", s.c);
+      b.appendChild(dot);
+      if (!s.c){
+        var lb = document.createElement("span");
+        lb.textContent = s.n;
+        b.appendChild(lb);
+      }
+      b.addEventListener("click", function(){
+        var c = cfgOf(state.target);
+        c.color = normHex(s.c);
+        syncColorUI();
+        invalidateLayout();
+        toast(TARGET_NAME[state.target] + " 글자 색 — " + s.n);
+      });
+      host.appendChild(b);
+    });
+    host.setAttribute("data-built", "1");
+  }
+  function syncColorButtons(){
+    var hex = normHex(cfgOf(state.target).color);
+    $all("#colorSeg button").forEach(function(b){
+      var on = normHex(b.getAttribute("data-color")) === hex;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $("#colorName").textContent = colorLabelOf(hex);
+    $("#colorTargetName").textContent = TARGET_NAME[state.target];
+  }
+  function syncColorUI(){
+    syncColorButtons();
+    var hex = normHex(cfgOf(state.target).color);
+    var picker = $("#cfgColor");
+    if (!picker) return;
+    picker.value = hex || themeColorOf(state.target);
+    picker.setAttribute("aria-label", TARGET_NAME[state.target] + " 글자 색 직접 고르기");
+  }
+  $("#cfgColor").addEventListener("input", function(){
+    var hex = normHex(this.value);
+    if (!hex) return;
+    cfgOf(state.target).color = hex;
+    syncColorButtons();
+    invalidateLayout();
+  });
+  $("#cfgColor").addEventListener("change", function(){
+    var hex = normHex(this.value);
+    if (!hex) return;
+    toast(TARGET_NAME[state.target] + " 글자 색 — " + colorLabelOf(hex));
+  });
+
   function syncCfgUI(){
     var c = cfgOf(state.target);
     $all("#targetSeg button").forEach(function(b){
@@ -2610,6 +2762,7 @@
     $("#cfgTiltOut").textContent = (c.tilt > 0 ? "+" : "") + Math.round(c.tilt) + "°";
     $("#cfgSkew").value = String(c.skew);
     $("#cfgSkewOut").textContent = (c.skew > 0 ? "+" : "") + Math.round(c.skew) + "°";
+    syncColorUI();
   }
   function bindCfgSlider(id, outId, key, fmt){
     $("#" + id).addEventListener("input", function(){
@@ -2678,7 +2831,108 @@
     toast("제목·장면 글자·가격 배지를 모두 처음 값으로 돌렸습니다.");
   });
   buildShapeButtons();
+  buildColorButtons();
   syncCfgUI();
+
+  /* ── v2.5 — 미리보기에서 글자를 끌어 위치(dx·dy) 옮기기 ── */
+  var drag = null;
+  function canvasPoint(cx, cy){
+    var r = stage.getBoundingClientRect();
+    var sx = r.width ? stage.width / r.width : 1;
+    var sy = r.height ? stage.height / r.height : 1;
+    return { x:(cx - r.left) * sx, y:(cy - r.top) * sy };
+  }
+  /* 지금 그려진 자리(레이아웃 + 캔버스 오프셋 + 끌어 옮긴 자리)에서 대상 찾기 */
+  function hitKind(p){
+    var L = currentLayout();
+    var ox = L.offsetX || 0, oy = L.offsetY || 0;
+    var order = ["price", "body", "title"];   /* 나중에 그려진(맨 위에 앉힌) 것부터 */
+    for (var i = 0; i < order.length; i++){
+      var k = order[i], g = L.groups[k];
+      if (!g || !g.box) continue;
+      var o = offOf(cfgOf(k)), b = g.box;
+      var pad = Math.max(4, L.min * 0.012);   /* 글자가 없는 사이 공백도 조금은 손이 잡히게 */
+      if (p.x >= b.minX + ox + o.dx - pad && p.x <= b.maxX + ox + o.dx + pad &&
+          p.y >= b.minY + oy + o.dy - pad && p.y <= b.maxY + oy + o.dy + pad) return k;
+    }
+    return null;
+  }
+  function beginDrag(kind, p){
+    if (anim.running || rec.active) return false;
+    if (state.target !== kind){ state.target = kind; syncCfgUI(); }
+    var o = offOf(cfgOf(kind)), L = currentLayout(), R = RATIOS[state.ratio];
+    var g = L.groups[kind], ox = L.offsetX || 0, oy = L.offsetY || 0;
+    var lim = { minX:-4000, maxX:4000, minY:-4000, maxY:4000 };
+    if (g && g.box){
+      /* 캔버스 밖으로 나가 사라져 버리지 않게 — 지금 그려진 자리 기준 */
+      lim.minX = o.dx - (g.box.minX + ox);
+      lim.maxX = o.dx + (R.w - (g.box.maxX + ox));
+      lim.minY = o.dy - (g.box.minY + oy);
+      lim.maxY = o.dy + (R.h - (g.box.maxY + oy));
+    }
+    drag = { kind:kind, x0:p.x, y0:p.y, dx0:o.dx, dy0:o.dy, lim:lim, moved:false };
+    stage.classList.add("dragging");
+    return true;
+  }
+  function moveDrag(p){
+    if (!drag) return;
+    var cfg = cfgOf(drag.kind);
+    var nx = Math.max(drag.lim.minX, Math.min(drag.lim.maxX, drag.dx0 + (p.x - drag.x0)));
+    var ny = Math.max(drag.lim.minY, Math.min(drag.lim.maxY, drag.dy0 + (p.y - drag.y0)));
+    nx = Math.round(nx); ny = Math.round(ny);
+    if (Math.abs(nx - drag.dx0) > 2 || Math.abs(ny - drag.dy0) > 2) drag.moved = true;
+    if (cfg.dx === nx && cfg.dy === ny) return;
+    cfg.dx = nx; cfg.dy = ny;
+    renderIdle();
+  }
+  function endDrag(){
+    if (!drag) return;
+    var moved = drag.moved, kind = drag.kind;
+    drag = null;
+    stage.classList.remove("dragging");
+    renderIdle();
+    if (!moved) return;
+    scheduleSave();
+    toast(TARGET_NAME[kind] + " 위치를 옮겼습니다 — 저장 파일에도 그대로 들어가고, '이 대상 초기화'를 누르면 처음 자리로 돌아갑니다.");
+  }
+
+  /* 마우스·펜 */
+  stage.addEventListener("pointerdown", function(e){
+    if (e.pointerType === "touch" || e.button !== 0) return;
+    var p = canvasPoint(e.clientX, e.clientY);
+    var hit = hitKind(p);
+    if (!hit || !beginDrag(hit, p)) return;
+    e.preventDefault();
+    try { stage.setPointerCapture(e.pointerId); } catch (err){}
+  });
+  stage.addEventListener("pointermove", function(e){
+    if (e.pointerType === "touch") return;
+    if (!drag){
+      stage.style.cursor = (anim.running || rec.active) ? "" : (hitKind(canvasPoint(e.clientX, e.clientY)) ? "grab" : "");
+      return;
+    }
+    moveDrag(canvasPoint(e.clientX, e.clientY));
+  });
+  stage.addEventListener("pointerup", function(e){ if (e.pointerType !== "touch") endDrag(); });
+  stage.addEventListener("pointercancel", function(e){ if (e.pointerType !== "touch") endDrag(); });
+  stage.addEventListener("pointerleave", function(){ if (!drag) stage.style.cursor = ""; });
+
+  /* 손가락 — 글자 위에서 시작한 때만 화면 스크롤을 막고 끈다(다른 때는 그대로 스크롤) */
+  stage.addEventListener("touchstart", function(e){
+    if (e.touches.length !== 1) return;
+    var t = e.touches[0];
+    var p = canvasPoint(t.clientX, t.clientY);
+    var hit = hitKind(p);
+    if (!hit || !beginDrag(hit, p)) return;
+    if (e.cancelable) e.preventDefault();
+  }, { passive:false });
+  stage.addEventListener("touchmove", function(e){
+    if (!drag || !e.touches.length) return;
+    if (e.cancelable) e.preventDefault();
+    moveDrag(canvasPoint(e.touches[0].clientX, e.touches[0].clientY));
+  }, { passive:false });
+  stage.addEventListener("touchend", function(){ endDrag(); });
+  stage.addEventListener("touchcancel", function(){ endDrag(); });
 
   bindText("topic", "topic");
   bindText("title", "title");
@@ -2933,7 +3187,9 @@
   var authTimer = null, restoredAt = "";
 
   function cpCfg(c){
-    return { shape:c.shape, strength:c.strength, size:c.size, stretch:c.stretch, tilt:c.tilt, skew:c.skew };
+    var o = offOf(c);
+    return { shape:c.shape, strength:c.strength, size:c.size, stretch:c.stretch, tilt:c.tilt, skew:c.skew,
+      color:normHex(c.color), dx:o.dx, dy:o.dy };
   }
   function draftSnapshot(){
     var t = state.text;
@@ -3019,6 +3275,9 @@
       dst.stretch = clampNum(src.stretch, 70, 150);
       dst.tilt = clampNum(src.tilt, -20, 20);
       dst.skew = clampNum(src.skew, -25, 25);
+      dst.color = normHex(src.color);
+      dst.dx = clampNum(src.dx == null ? 0 : src.dx, -4000, 4000);
+      dst.dy = clampNum(src.dy == null ? 0 : src.dy, -4000, 4000);
     });
     if (d.audio){
       AU.set.voiceVol = clampNum(d.audio.voiceVol, 0, 150);
@@ -3193,7 +3452,7 @@
 
   /* 검증용 최소 공개 (읽기 전용 정보) */
   window.AK_TEMPLATE = {
-    version: "2.4.3",
+    version: "2.5.0",
     draft: function(){ return draftSnapshot(); },
     preview: function(){
       var col = $("#previewCol").getBoundingClientRect();

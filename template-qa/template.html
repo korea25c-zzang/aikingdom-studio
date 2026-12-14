@@ -205,6 +205,10 @@
   .colorb input[type=color]::-webkit-color-swatch{border:1px solid rgba(255,255,255,.35);border-radius:8px}
   .colornote{font-size:11px;font-weight:700;color:var(--mut);line-height:1.45;margin:7px 0 0;word-break:keep-all}
   .colornote b{color:#BFDBFE}
+  /* v2.5 — 캔버스에서 글자를 끌어 위치 옮기기 */
+  #stage.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+  .draghint{font-size:11px;font-weight:700;color:var(--mut);line-height:1.45;margin:6px 0 0;word-break:keep-all}
+  .draghint b{color:var(--gold)}
 
   /* 소리 · 성우+BGM 믹싱 (v2.3) */
   .audiobox{margin-top:14px;padding:12px 11px 13px;border:1.5px solid #33425E;border-radius:13px;background:#0E1622;min-width:0}
@@ -371,7 +375,7 @@
       <span class="grow"></span>
       <button type="button" class="mini on" id="safeBtn" aria-pressed="true" title="세이프존 가이드는 저장 파일에 들어가지 않습니다">📐 세이프존</button>
     </div>
-    <p class="pv-note">화면에 보이는 그대로가 결과물입니다. <b>세이프존 선은 저장 파일에 들어가지 않습니다.</b></p>
+    <p class="pv-note">화면에 보이는 그대로가 결과물입니다. <b>글자를 끌면 그 자리로 옮겨집니다.</b> <b>세이프존 선은 저장 파일에 들어가지 않습니다.</b></p>
     </div>
 
     <div class="pv-extra">
@@ -397,7 +401,7 @@
       </span>
     </div>
     <div class="resetconfirm" id="resetConfirm" role="alertdialog" aria-labelledby="resetConfirmMsg" aria-describedby="resetConfirmSub" hidden>
-      <p class="rcmsg" id="resetConfirmMsg"><b>정말 초기화할까요?</b><span id="resetConfirmSub">이미지·글자·소리 설정이 처음 상태(따뜻한 캔들 · 아치형 · 크기 100% · 비틀기 0°)로 돌아가고, 이 기기에 저장해 둔 입력값도 지워집니다.</span></p>
+      <p class="rcmsg" id="resetConfirmMsg"><b>정말 초기화할까요?</b><span id="resetConfirmSub">이미지·글자·소리 설정이 처음 상태(따뜻한 캔들 · 아치형 · 크기 100% · 비틀기 0° · 옮긴 자리 없음 · 원래 색)로 돌아가고, 이 기기에 저장해 둔 입력값도 지워집니다.</span></p>
       <div class="rcacts">
         <button type="button" class="btn rcgo" id="resetConfirmYes">네, 초기화</button>
         <button type="button" class="btn rcno" id="resetConfirmNo">취소</button>
@@ -511,8 +515,8 @@
           <button type="button" class="btn" id="cfgResetBtn"><span class="ico" aria-hidden="true">↺</span>이 대상 초기화</button>
           <button type="button" class="btn" id="cfgResetAllBtn">셋 다 초기화</button>
         </div>
-        <p class="fineprint">제목·장면 글자·가격 배지는 <b>따로따로</b> 기억합니다. 저장한 영상·PNG에도 그대로 들어가고,
-          모양을 크게 걸어 세이프존을 넘을 것 같으면 글자를 조금 줄여 맞춥니다.</p>
+          <p class="fineprint">제목·장면 글자·가격 배지는 <b>따로따로</b> 기억합니다. 미리보기에서 글자를 <b>끌어 위치</b>도 옮길 수 있고,
+          저장한 영상·PNG에도 그대로 들어갑니다. 모양을 크게 걸어 세이프존을 넘을 것 같으면 글자를 조금 줄여 맞춥니다.</p>
       </div>
 
       <label class="fl" for="title">제목 <span class="cnt" data-cnt="title">0자</span></label>
@@ -1194,7 +1198,8 @@
     return {
       shape: kind === "title" ? "arch" : "line",
       strength: 80, size: 100, stretch: 100, tilt: 0, skew: 0,
-      color: ""   /* v2.5 — 빈 값이면 스타일 원래 색(테마) */
+      color: "",      /* v2.5 — 빈 값이면 스타일 원래 색(테마) */
+      dx: 0, dy: 0     /* v2.5 — 캔버스에서 끌어 옮긴 자리 */
     };
   }
   function cfgOf(kind){ return state.cfg[kind] || state.cfg.body; }
@@ -1207,6 +1212,14 @@
   function kindColor(kind, def){
     var c = cfgOf(kind);
     return normHex(c && c.color) || def;
+  }
+  /* 끌어 옮긴 자리 — 옛 저장본에는 없으니 없으면 0 */
+  function offOf(cfg){
+    cfg = cfg || {};
+    return {
+      dx: isFinite(cfg.dx) ? Number(cfg.dx) : 0,
+      dy: isFinite(cfg.dy) ? Number(cfg.dy) : 0
+    };
   }
   function hexToRgba(hex, a){
     var h = normHex(hex);
@@ -1846,8 +1859,10 @@
       var g = L.groups[kind];
       if (!g) return;
       var cfg = cfgOf(kind);
+      var o = offOf(cfg);
       var c = g.center;
       ctx.save();
+      ctx.translate(o.dx, o.dy);
       ctx.translate(c.x, c.y);
       if (cfg.skew) ctx.transform(1, 0, Math.tan(clampNum(cfg.skew, -25, 25) * Math.PI/180), 1, 0, 0);
       if (cfg.tilt) ctx.rotate(clampNum(cfg.tilt, -20, 20) * Math.PI/180);
@@ -2819,6 +2834,106 @@
   buildColorButtons();
   syncCfgUI();
 
+  /* ── v2.5 — 미리보기에서 글자를 끌어 위치(dx·dy) 옮기기 ── */
+  var drag = null;
+  function canvasPoint(cx, cy){
+    var r = stage.getBoundingClientRect();
+    var sx = r.width ? stage.width / r.width : 1;
+    var sy = r.height ? stage.height / r.height : 1;
+    return { x:(cx - r.left) * sx, y:(cy - r.top) * sy };
+  }
+  /* 지금 그려진 자리(레이아웃 + 캔버스 오프셋 + 끌어 옮긴 자리)에서 대상 찾기 */
+  function hitKind(p){
+    var L = currentLayout();
+    var ox = L.offsetX || 0, oy = L.offsetY || 0;
+    var order = ["price", "body", "title"];   /* 나중에 그려진(맨 위에 앉힌) 것부터 */
+    for (var i = 0; i < order.length; i++){
+      var k = order[i], g = L.groups[k];
+      if (!g || !g.box) continue;
+      var o = offOf(cfgOf(k)), b = g.box;
+      var pad = Math.max(4, L.min * 0.012);   /* 글자가 없는 사이 공백도 조금은 손이 잡히게 */
+      if (p.x >= b.minX + ox + o.dx - pad && p.x <= b.maxX + ox + o.dx + pad &&
+          p.y >= b.minY + oy + o.dy - pad && p.y <= b.maxY + oy + o.dy + pad) return k;
+    }
+    return null;
+  }
+  function beginDrag(kind, p){
+    if (anim.running || rec.active) return false;
+    if (state.target !== kind){ state.target = kind; syncCfgUI(); }
+    var o = offOf(cfgOf(kind)), L = currentLayout(), R = RATIOS[state.ratio];
+    var g = L.groups[kind], ox = L.offsetX || 0, oy = L.offsetY || 0;
+    var lim = { minX:-4000, maxX:4000, minY:-4000, maxY:4000 };
+    if (g && g.box){
+      /* 캔버스 밖으로 나가 사라져 버리지 않게 — 지금 그려진 자리 기준 */
+      lim.minX = o.dx - (g.box.minX + ox);
+      lim.maxX = o.dx + (R.w - (g.box.maxX + ox));
+      lim.minY = o.dy - (g.box.minY + oy);
+      lim.maxY = o.dy + (R.h - (g.box.maxY + oy));
+    }
+    drag = { kind:kind, x0:p.x, y0:p.y, dx0:o.dx, dy0:o.dy, lim:lim, moved:false };
+    stage.classList.add("dragging");
+    return true;
+  }
+  function moveDrag(p){
+    if (!drag) return;
+    var cfg = cfgOf(drag.kind);
+    var nx = Math.max(drag.lim.minX, Math.min(drag.lim.maxX, drag.dx0 + (p.x - drag.x0)));
+    var ny = Math.max(drag.lim.minY, Math.min(drag.lim.maxY, drag.dy0 + (p.y - drag.y0)));
+    nx = Math.round(nx); ny = Math.round(ny);
+    if (Math.abs(nx - drag.dx0) > 2 || Math.abs(ny - drag.dy0) > 2) drag.moved = true;
+    if (cfg.dx === nx && cfg.dy === ny) return;
+    cfg.dx = nx; cfg.dy = ny;
+    renderIdle();
+  }
+  function endDrag(){
+    if (!drag) return;
+    var moved = drag.moved, kind = drag.kind;
+    drag = null;
+    stage.classList.remove("dragging");
+    renderIdle();
+    if (!moved) return;
+    scheduleSave();
+    toast(TARGET_NAME[kind] + " 위치를 옮겼습니다 — 저장 파일에도 그대로 들어가고, '이 대상 초기화'를 누르면 처음 자리로 돌아갑니다.");
+  }
+
+  /* 마우스·펜 */
+  stage.addEventListener("pointerdown", function(e){
+    if (e.pointerType === "touch" || e.button !== 0) return;
+    var p = canvasPoint(e.clientX, e.clientY);
+    var hit = hitKind(p);
+    if (!hit || !beginDrag(hit, p)) return;
+    e.preventDefault();
+    try { stage.setPointerCapture(e.pointerId); } catch (err){}
+  });
+  stage.addEventListener("pointermove", function(e){
+    if (e.pointerType === "touch") return;
+    if (!drag){
+      stage.style.cursor = (anim.running || rec.active) ? "" : (hitKind(canvasPoint(e.clientX, e.clientY)) ? "grab" : "");
+      return;
+    }
+    moveDrag(canvasPoint(e.clientX, e.clientY));
+  });
+  stage.addEventListener("pointerup", function(e){ if (e.pointerType !== "touch") endDrag(); });
+  stage.addEventListener("pointercancel", function(e){ if (e.pointerType !== "touch") endDrag(); });
+  stage.addEventListener("pointerleave", function(){ if (!drag) stage.style.cursor = ""; });
+
+  /* 손가락 — 글자 위에서 시작한 때만 화면 스크롤을 막고 끈다(다른 때는 그대로 스크롤) */
+  stage.addEventListener("touchstart", function(e){
+    if (e.touches.length !== 1) return;
+    var t = e.touches[0];
+    var p = canvasPoint(t.clientX, t.clientY);
+    var hit = hitKind(p);
+    if (!hit || !beginDrag(hit, p)) return;
+    if (e.cancelable) e.preventDefault();
+  }, { passive:false });
+  stage.addEventListener("touchmove", function(e){
+    if (!drag || !e.touches.length) return;
+    if (e.cancelable) e.preventDefault();
+    moveDrag(canvasPoint(e.touches[0].clientX, e.touches[0].clientY));
+  }, { passive:false });
+  stage.addEventListener("touchend", function(){ endDrag(); });
+  stage.addEventListener("touchcancel", function(){ endDrag(); });
+
   bindText("topic", "topic");
   bindText("title", "title");
   bindText("hook", "hook");
@@ -3072,8 +3187,9 @@
   var authTimer = null, restoredAt = "";
 
   function cpCfg(c){
+    var o = offOf(c);
     return { shape:c.shape, strength:c.strength, size:c.size, stretch:c.stretch, tilt:c.tilt, skew:c.skew,
-      color:normHex(c.color) };
+      color:normHex(c.color), dx:o.dx, dy:o.dy };
   }
   function draftSnapshot(){
     var t = state.text;
@@ -3160,6 +3276,8 @@
       dst.tilt = clampNum(src.tilt, -20, 20);
       dst.skew = clampNum(src.skew, -25, 25);
       dst.color = normHex(src.color);
+      dst.dx = clampNum(src.dx == null ? 0 : src.dx, -4000, 4000);
+      dst.dy = clampNum(src.dy == null ? 0 : src.dy, -4000, 4000);
     });
     if (d.audio){
       AU.set.voiceVol = clampNum(d.audio.voiceVol, 0, 150);
